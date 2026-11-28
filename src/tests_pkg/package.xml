@@ -8,6 +8,8 @@
   <buildtool_depend>ament_python</buildtool_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>communication_pkg</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
   <depend>std_srvs</depend>
   <depend>sensor_msgs</depend>
   <depend>robot_interfaces</depend>

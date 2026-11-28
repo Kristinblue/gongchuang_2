@@ -29,6 +29,11 @@ start_stm32_sim() {
   fi
 }
 
+if [[ ${1:-} == data_collector ]]; then
+  shift
+  exec ros2 run tests_pkg data_collector "$@"
+fi
+
 if [[ ${1:-} == serial ]]; then
   export ROS_DOMAIN_ID=28 ROS_LOCALHOST_ONLY=1
   namespace="/serial_test_$$"

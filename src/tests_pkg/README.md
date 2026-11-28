@@ -45,6 +45,21 @@ bash tools/preview.sh start camera_test
 journalctl _SYSTEMD_USER_UNIT=gongchuang-preview.service -f
 ```
 
+## 图像采集
+
+`DataCollector` 订阅 `/camera/image` 并保存原始画面。仓库根目录编译后，如果相机预览已运行，直接启动采集。需要单独启动相机时，在另一个终端加载 ROS 2 工作区并运行 `ros2 run vision_pkg camera_node`。
+
+```bash
+bash tools/build.sh
+bash tools/run.sh data_collector
+```
+
+1. 保存路径预填 `assets/data`。直接按回车使用默认目录，也可在末尾追加 `/11_29_7` 或 `\11_29_7`，保存到 `assets/data/11_29_7`。
+2. 输入文件名前缀。按回车使用 `frame`，输入 `rescue` 则生成 `rescue_0000.jpg`、`rescue_0001.jpg`。重用同一目录和前缀时从已有最大编号往后保存。
+3. 输入 `start` 开始采集，`pause` 暂停，再输入 `start` 继续。`stop` 显示本次保存数量并返回路径输入。用 `quit` 或 Ctrl+C 退出。
+
+默认每收到 10 张图保存 1 张。需要修改间隔时，在启动命令末尾加 `--ros-args -p interval:=5`。
+
 ## 串口动作测试
 
 在客户端点「测试节点 → 运行串口测试」，选模拟串口或实车串口。右侧终端出现 `cmd>` 后直接输入命令。
