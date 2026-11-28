@@ -7,6 +7,8 @@ scatter次数最多三次，否则一直前进打散会走的很偏
 整个check失败就回退到search
 """
 
+import math
+
 from vision_pkg.detect.objs import bottom_center
 from vision_pkg.my_filter.bg_filter import project_row
 from ..utils.move_runner import MoveRunner
@@ -426,16 +428,18 @@ class Grabber:
         expect_y = (project_row(old_y, height, width, self.camera_deg - self.anchor_deg)
                     if adjusting_view and self.anchor_deg is not None else None)
         if adjusting_view and old_y >= height-3:
-            # 旧框贴底时只知道原目标很近。按新旧俯角投影确定近处下界，远处同类框不应让唯一近处候选失效。
+            # 旧框贴底时只知道原目标很近。按新旧俯角投影确定近处下界，按到投影点的距离区分并排块与近前块。
             min_y = .55*height if expect_y is None else max(.30*height, min(.55*height, expect_y - 35))
+            ref_y = .55*height if expect_y is None else expect_y
             close = sorted(
-                (obj for _, obj in nearby if obj['box'][3] >= min_y),
-                key=lambda obj: (-obj['box'][3], abs(bottom_center(obj)[0] - x)),
+                ((math.hypot(bottom_center(obj)[0] - x, obj['box'][3] - ref_y), obj)
+                 for _, obj in nearby if obj['box'][3] >= min_y),
+                key=lambda pair: pair[0],
             )
-            if not close or (len(close) > 1 and close[0]['box'][3] - close[1]['box'][3] < 35):
+            if not close or (len(close) > 1 and close[1][0] - close[0][0] < 25):
                 self.reacquire_key, self.reacquire_hits = None, 0
                 return None
-            target = close[0]
+            target = close[0][1]
             key = target['name'], target['id']
             self.reacquire_hits = self.reacquire_hits+1 if key == self.reacquire_key else 1
             self.reacquire_key = key
