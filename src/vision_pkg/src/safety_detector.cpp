@@ -78,10 +78,11 @@ void classify_color(const cv::Mat &image, const cv::Mat &purple, const cv::Rect 
   }
   int red_count = cv::countNonZero(red), blue_count = cv::countNonZero(blue);
   const double min_pixels = area * min_color_fraction;
-  if (red_count < min_pixels) red_count = 0;
-  if (blue_count < min_pixels) blue_count = 0;
-  if (red_count != blue_count) {
-    safety.flag = red_count > blue_count ? "r_safety" : "b_safety";
+  if (red_count >= min_pixels && red_count >= 2 * blue_count) {
+    safety.flag = "r_safety";
+    safety.status.ok = safety.status.full;
+  } else if (blue_count >= min_pixels && blue_count >= 2 * red_count) {
+    safety.flag = "b_safety";
     safety.status.ok = safety.status.full;
   }
 }

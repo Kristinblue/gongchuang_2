@@ -797,9 +797,7 @@ private:
       ? QString::number(serial.value("angle_deg").toInt()) + "°" : "—");
     QStringList frames;
     for (const auto &frame : serial.value("frames").toArray()) {
-      auto line = frame.toString();
-      if (line.startsWith("TX [SIM] ")) line.remove(3, 6);
-      frames.append(line);
+      frames.append(frame.toString());
     }
     const qint64 seq = serial.value("seq").toInteger(-1);
     if (frames.isEmpty()) {
@@ -874,7 +872,7 @@ private:
     else scroll->setValue(previousPosition);
   }
 
-  // 帧格式：TX [SIM] AA 55 06 00 00 05，AA 55 后面第一个字节是命令位。
+  // 帧格式：TX AA 55 06 00 00 05，AA 55 后面第一个字节是命令位。
   static QString commandOf(const QString &line) {
     const auto parts = line.split(' ', Qt::SkipEmptyParts);
     const int at = parts.indexOf("AA");

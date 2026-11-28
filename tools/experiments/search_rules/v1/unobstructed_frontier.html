@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搜寻第一层无遮挡物块 — 俯视交互演示 (v1)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --fg: #0f172a;
+        --muted: #64748b;
+        --primary: #2563eb;
+        --primary-fg: #ffffff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      user-select: none;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button.preset-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+    button.preset-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+    }
+    .right-controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--fg);
+    }
+    .canvas-box {
+      padding: 12px 0;
+    }
+    canvas {
+      width: 100%;
+      height: 460px;
+      display: block;
+      border-radius: 8px;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .box-icon { width: 10px; height: 10px; border-radius: 2px; border: 2px solid #fbbf24; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="title">搜寻第一层无遮挡物块 — 射线 + 进爪通道法（俯视离线演示）</div>
+        <div class="subtitle">不用固定圆圈、不用 search_near_y 截断：沿车头到目标射线留出进爪通道，前方无更近块（含蓝块）挡路即为第一层</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group" id="preset-btns">
+        <button data-preset="sketch" class="preset-btn active">手绘图同款</button>
+        <button data-preset="uneven" class="preset-btn">远近不均(非圆圈)</button>
+        <button data-preset="blue" class="preset-btn">蓝块挡路</button>
+        <button data-preset="random" class="preset-btn">随机散布</button>
+      </div>
+      <div class="right-controls">
+        <label>
+          <input id="first-trip" type="checkbox" />
+          <span>首趟仅抓绿块</span>
+        </label>
+        <label>
+          <span>通道半宽</span>
+          <input id="claw-half" type="range" min="4.0" max="11.0" step="0.5" value="6.0" />
+          <span id="claw-val" class="mono">6.0 cm</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="topdown"></canvas>
+    </div>
+
+    <div class="footer">
+      <div class="legend">
+        <span class="legend-item"><span class="box-icon"></span>最优锁定</span>
+        <span class="legend-item"><span class="dot" style="background:#10b981;"></span>第一层无遮挡</span>
+        <span class="legend-item"><span class="dot" style="background:#f59e0b;"></span>无前挡但紧贴旁块</span>
+        <span class="legend-item"><span style="color:#f43f5e;font-weight:700;">✕</span>被前块挡住通道</span>
+      </div>
+      <div id="summary" class="mono">拖动任意物块可实时测试</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('topdown');
+    const ctx = canvas.getContext('2d');
+    const firstTripEl = document.getElementById('first-trip');
+    const clawHalfEl = document.getElementById('claw-half');
+    const clawValEl = document.getElementById('claw-val');
+    const summaryEl = document.getElementById('summary');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    const BLOCK_COLORS = {
+      green:  { fill: '#22c55e', stroke: '#15803d', label: '绿', r: 0.036, w: 0.052, h: 0.052 },
+      orange: { fill: '#f97316', stroke: '#c2410c', label: '橙', r: 0.045, w: 0.088, h: 0.048 },
+      black:  { fill: '#334155', stroke: '#64748b', label: '黑', r: 0.036, w: 0.052, h: 0.052 },
+      blue:   { fill: '#3b82f6', stroke: '#1d4ed8', label: '蓝(障)', r: 0.036, w: 0.052, h: 0.052 },
+    };
+
+    const PRESETS = {
+      sketch: () => [
+        { id: 'G1', name: 'green',  x: -0.24, y: 0.46 },
+        { id: 'G2', name: 'green',  x: -0.35, y: 0.72 },
+        { id: 'O1', name: 'orange', x:  0.05, y: 0.54 },
+        { id: 'G3', name: 'green',  x:  0.15, y: 0.70 },
+        { id: 'O2', name: 'orange', x:  0.36, y: 0.38 },
+      ],
+      uneven: () => [
+        { id: 'G1', name: 'green',  x: -0.26, y: 0.42 },
+        { id: 'K1', name: 'black',  x: -0.34, y: 0.62 },
+        { id: 'O1', name: 'orange', x: -0.07, y: 0.48 },
+        { id: 'G2', name: 'green',  x:  0.38, y: 1.08 },
+        { id: 'B1', name: 'blue',   x:  0.22, y: 0.52 },
+        { id: 'K2', name: 'black',  x:  0.25, y: 0.76 },
+      ],
+      blue: () => [
+        { id: 'B1', name: 'blue',   x:  0.02, y: 0.46 },
+        { id: 'G1', name: 'green',  x:  0.03, y: 0.66 },
+        { id: 'B2', name: 'blue',   x: -0.36, y: 0.63 },
+        { id: 'G2', name: 'green',  x: -0.28, y: 0.62 },
+        { id: 'G3', name: 'green',  x: -0.15, y: 0.86 },
+        { id: 'K1', name: 'black',  x:  0.28, y: 0.56 },
+        { id: 'O1', name: 'orange', x:  0.35, y: 0.78 },
+      ],
+      random: () => {
+        const types = ['green', 'green', 'orange', 'black', 'blue', 'green', 'orange', 'blue'];
+        const list = [];
+        for (let i = 0; i < types.length; i++) {
+          let placed = null;
+          for (let tries = 0; tries < 50; tries++) {
+            const y = 0.36 + Math.random() * 0.74;
+            const maxX = Math.tan((32 * Math.PI) / 180) * y;
+            const x = (Math.random() * 2 - 1) * Math.min(0.68, maxX);
+            if (list.every(b => Math.hypot(b.x - x, b.y - y) >= 0.12)) {
+              placed = { id: `${types[i][0].toUpperCase()}${i + 1}`, name: types[i], x, y };
+              break;
+            }
+          }
+          if (placed) list.push(placed);
+        }
+        return list;
+      }
+    };
+
+    let currentPreset = 'sketch';
+    let blocks = PRESETS.sketch();
+    let dragIdx = -1;
+
+    function themeColors() {
+      const style = getComputedStyle(document.documentElement);
+      const isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      return {
+        fg: style.getPropertyValue('--fg').trim() || (isLight ? '#0f172a' : '#f1f5f9'),
+        muted: style.getPropertyValue('--muted').trim() || (isLight ? '#64748b' : '#94a3b8'),
+        grid: isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(226, 232, 240, 0.12)',
+        carBody: isLight ? '#cbd5e1' : '#334155',
+        carStroke: isLight ? '#475569' : '#94a3b8',
+        corridor: isLight ? 'rgba(245, 158, 11, 0.16)' : 'rgba(251, 191, 36, 0.16)',
+        rayClear: isLight ? 'rgba(16, 185, 129, 0.85)' : 'rgba(52, 211, 153, 0.85)',
+        rayBlocked: isLight ? 'rgba(148, 163, 184, 0.45)' : 'rgba(148, 163, 184, 0.30)',
+        frontier: '#f59e0b',
+      };
+    }
+
+    function evaluateBlocks() {
+      const clawHalf = parseFloat(clawHalfEl.value) / 100.0;
+      const firstOnly = firstTripEl.checked;
+
+      const results = blocks.map((t, i) => {
+        const rT = Math.hypot(t.x, t.y);
+        const ux = t.x / Math.max(1e-4, rT);
+        const uy = t.y / Math.max(1e-4, rT);
+        let blocker = null;
+        let minBlockS = Infinity;
+        let crowded = false;
+
+        for (let j = 0; j < blocks.length; j++) {
+          if (i === j) continue;
+          const b = blocks[j];
+          const bSpec = BLOCK_COLORS[b.name];
+          const dist = Math.hypot(b.x - t.x, b.y - t.y);
+          if (dist < 0.095) crowded = true;
+
+          const s = b.x * ux + b.y * uy;
+          if (s <= 0.05 || s >= rT - 0.025) continue;
+          const h = Math.abs(b.x * uy - b.y * ux);
+          if (h < clawHalf + bSpec.r && s < minBlockS) {
+            minBlockS = s;
+            blocker = b;
+          }
+        }
+
+        const isRescue = t.name !== 'blue' && (!firstOnly || t.name === 'green');
+        const unobstructed = blocker === null;
+        const angle = Math.atan2(t.x, t.y);
+        return { block: t, r: rT, ux, uy, angle, unobstructed, blocker, crowded, isRescue };
+      });
+
+      const candidates = results.filter(r => r.unobstructed && r.isRescue);
+      candidates.sort((a, b) => {
+        if (a.crowded !== b.crowded) return a.crowded ? 1 : -1;
+        return (a.r + 0.12 * Math.abs(a.angle)) - (b.r + 0.12 * Math.abs(b.angle));
+      });
+      const chosen = candidates[0] || null;
+      return { results, chosen, clawHalf };
+    }
+
+    function getViewport() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(320, Math.round(rect.width));
+      const h = Math.max(320, Math.round(rect.height));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const scale = Math.min(h / 1.38, w / 1.85);
+      const ox = w / 2;
+      const oy = h - 46;
+      return {
+        w, h, scale, ox, oy,
+        toPx: (x, y) => [ox + x * scale, oy - y * scale],
+        toWorld: (px, py) => [(px - ox) / scale, (oy - py) / scale],
+      };
+    }
+
+    function draw() {
+      const c = themeColors();
+      const vp = getViewport();
+      const { results, chosen, clawHalf } = evaluateBlocks();
+      ctx.clearRect(0, 0, vp.w, vp.h);
+
+      const [cx, cy] = vp.toPx(0, 0);
+      ctx.save();
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      ctx.font = '12px monospace';
+      ctx.fillStyle = c.muted;
+      for (const dist of [0.4, 0.8, 1.2]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, dist * vp.scale, -Math.PI * 0.88, -Math.PI * 0.12);
+        ctx.stroke();
+        const [lx, ly] = vp.toPx(0, dist);
+        ctx.fillText(`${dist.toFixed(1)}m`, lx + 4, ly - 4);
+      }
+      ctx.setLineDash([5, 5]);
+      const fovRad = (35 * Math.PI) / 180;
+      for (const sgn of [-1, 1]) {
+        const [fx, fy] = vp.toPx(sgn * Math.sin(fovRad) * 1.35, Math.cos(fovRad) * 1.35);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (chosen) {
+        const perpX = -chosen.uy;
+        const perpY = chosen.ux;
+        const hw = clawHalf + 0.036;
+        const p1 = vp.toPx(perpX * hw, perpY * hw);
+        const p2 = vp.toPx(-perpX * hw, -perpY * hw);
+        const p3 = vp.toPx(chosen.block.x - perpX * hw, chosen.block.y - perpY * hw);
+        const p4 = vp.toPx(chosen.block.x + perpX * hw, chosen.block.y + perpY * hw);
+        ctx.save();
+        ctx.fillStyle = c.corridor;
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.lineTo(p3[0], p3[1]);
+        ctx.lineTo(p4[0], p4[1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const item of results) {
+        const [bx, by] = vp.toPx(item.block.x, item.block.y);
+        ctx.save();
+        if (item.unobstructed) {
+          ctx.strokeStyle = c.rayClear;
+          ctx.lineWidth = item === chosen ? 2.5 : 1.6;
+        } else {
+          ctx.strokeStyle = c.rayBlocked;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const frontier = results.filter(r => r.unobstructed).sort((a, b) => a.angle - b.angle);
+      if (frontier.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = c.frontier;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        frontier.forEach((f, idx) => {
+          const [px, py] = vp.toPx(f.block.x, f.block.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.save();
+      const bodyW = 0.19 * vp.scale;
+      const bodyH = 0.17 * vp.scale;
+      ctx.fillStyle = c.carBody;
+      ctx.strokeStyle = c.carStroke;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(cx - bodyW / 2, cy - 0.04 * vp.scale, bodyW, bodyH, 5);
+      ctx.fill();
+      ctx.stroke();
+      const jawW = clawHalf * vp.scale;
+      ctx.strokeStyle = c.fg;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - jawW * 0.7, cy - 0.04 * vp.scale);
+      ctx.lineTo(cx - jawW, cy - 0.10 * vp.scale);
+      ctx.moveTo(cx + jawW * 0.7, cy - 0.04 * vp.scale);
+      ctx.lineTo(cx + jawW, cy - 0.10 * vp.scale);
+      ctx.stroke();
+      ctx.restore();
+
+      results.forEach((item) => {
+        const b = item.block;
+        const spec = BLOCK_COLORS[b.name];
+        const [px, py] = vp.toPx(b.x, b.y);
+        const bw = spec.w * vp.scale;
+        const bh = spec.h * vp.scale;
+
+        ctx.save();
+        if (!item.unobstructed) ctx.globalAlpha = 0.55;
+        ctx.fillStyle = spec.fill;
+        ctx.strokeStyle = item === chosen ? '#fbbf24' : spec.stroke;
+        ctx.lineWidth = item === chosen ? 3.2 : 1.5;
+        ctx.beginPath();
+        ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
+        if (!item.unobstructed) {
+          ctx.fillStyle = '#f43f5e';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.fillText('✕', px + bw / 2 + 3, py + 4);
+        } else {
+          ctx.fillStyle = item.crowded ? '#f59e0b' : '#10b981';
+          ctx.beginPath();
+          ctx.arc(px + bw / 2 + 6, py - bh / 2 + 2, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = c.fg;
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        const tag = item === chosen ? `${b.id} ★锁定` : b.id;
+        ctx.fillText(tag, px, py - bh / 2 - 6);
+        ctx.restore();
+      });
+
+      presetBtns.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === currentPreset);
+      });
+
+      const layerCount = results.filter(r => r.unobstructed).length;
+      const blockedCount = results.length - layerCount;
+      summaryEl.textContent = chosen
+        ? `第一层 ${layerCount} 块 | 遮挡 ${blockedCount} 块 | 当前锁定: ${chosen.block.id}(${(chosen.r * 100).toFixed(0)}cm)`
+        : `第一层 ${layerCount} 块 | 无符合条件目标(需转>360°补救)`;
+    }
+
+    function pointerPos(ev) {
+      const rect = canvas.getBoundingClientRect();
+      const pt = ev.touches ? ev.touches[0] : ev;
+      return [pt.clientX - rect.left, pt.clientY - rect.top];
+    }
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      const [px, py] = pointerPos(ev);
+      const vp = getViewport();
+      const [wx, wy] = vp.toWorld(px, py);
+      let best = -1, bestD = 0.09;
+      blocks.forEach((b, i) => {
+        const d = Math.hypot(b.x - wx, b.y - wy);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) {
+        dragIdx = best;
+        canvas.setPointerCapture(ev.pointerId);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      if (dragIdx < 0) return;
+      const [px, py] = pointerPos(ev);
+      const vp = getViewport();
+      const [wx, wy] = vp.toWorld(px, py);
+      blocks[dragIdx].x = Math.max(-0.78, Math.min(0.78, wx));
+      blocks[dragIdx].y = Math.max(0.22, Math.min(1.22, wy));
+      draw();
+    });
+
+    const endDrag = () => { dragIdx = -1; };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPreset = btn.dataset.preset;
+        blocks = PRESETS[currentPreset]();
+        draw();
+      });
+    });
+    firstTripEl.addEventListener('change', draw);
+    clawHalfEl.addEventListener('input', () => {
+      clawValEl.textContent = `${parseFloat(clawHalfEl.value).toFixed(1)} cm`;
+      draw();
+    });
+    window.addEventListener('resize', draw);
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', draw);
+    }
+    draw();
+  </script>
+</body>
+</html>

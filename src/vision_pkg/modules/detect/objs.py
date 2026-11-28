@@ -23,13 +23,6 @@ def pixel_distance(first, second):
     return math.dist(bottom_center(first),bottom_center(second))
 
 
-def nearest_same_kind(target, objs, max_dist=150):
-    """在当前可见的同类物体中找最近邻。"""
-    candidates = [obj for obj in objs if obj['name']==target['name'] and obj.get('observed',True)]
-    nearest = min(candidates,key=lambda obj:pixel_distance(target,obj),default=None)
-    return nearest if nearest is not None and pixel_distance(target,nearest)<=max_dist else None
-
-
 def make_target(box, class_id, name, score=1.):
     """把一次真实检测整理成后续模块共用的字典。"""
     return {'box':[float(value) for value in box],'class_id':int(class_id),'name':name,'score':float(score),'observed':True}
@@ -71,7 +64,7 @@ class Objs:
             item = dict(obj,id=number,observed=True)
             stable = self.filters.setdefault(key,TargetStablizer(self.max_dist,self.lost_frames))
             x1,y1,x2,y2 = item['box']
-            stable.update((x1,y1,x2,y2,(x1+x2)/2,(y1+y2)/2))
+            stable.update((x1,y1,x2,y2,*bottom_center(item)))
             current.append(item)
         for old in self.objects:
             key = old['name'], old['id']

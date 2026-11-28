@@ -51,7 +51,7 @@ class TargetStablizer:
                 self._record_valid(current_target)
                 return current_target
 
-            dist = math.sqrt((curr_c[0] - last_c[0]) ** 2 + (curr_c[1] - last_c[1]) ** 2)
+            dist = math.hypot(curr_c[0] - last_c[0], curr_c[1] - last_c[1])
             if dist <= self.max_dist:
                 self._record_valid(current_target)
                 return current_target
@@ -67,9 +67,6 @@ class TargetStablizer:
         if center is not None:
             return center
 
-        if hasattr(target, "x") and hasattr(target, "y") and hasattr(target, "w") and hasattr(target, "h"):
-            return target.x + target.w // 2, target.y + target.h // 2
-
         if isinstance(target, (tuple, list)) and len(target) > max(self.center_indexes):
             return target[self.center_indexes[0]], target[self.center_indexes[1]]
 
@@ -79,8 +76,6 @@ class TargetStablizer:
         """记录合法目标。"""
 
         self.last_target = target
-        if hasattr(target, "approx") and hasattr(target.approx, "copy"):
-            self.last_target.approx = target.approx.copy()
         self.lost_frame_count = 0
 
     def _handle_lost(self):

@@ -13,6 +13,66 @@ import math
 import numpy as np
 
 
+def focal_length(width: float, horizontal_fov_deg: float = 70.0) -> float:
+    """按水平视场角计算针孔模型等效焦距（像素）。
+
+    Args:
+        width: 图像宽度（像素）。
+        horizontal_fov_deg: 相机水平视场角（度）。
+
+    Returns:
+        等效像素焦距。
+    """
+    return width / (2.0 * math.tan(math.radians(horizontal_fov_deg) / 2.0))
+
+
+def ground_points(pixels, width: float, height: float, degrees: float, camera=(0.122, 0.149)):
+    """把图像坐标投到车前地面，返回前向和右向距离（米）。
+
+    Args:
+        pixels: N×2 像素坐标数组 [(x, y), ...]。
+        width: 图像宽度（像素）。
+        height: 图像高度（像素）。
+        degrees: 相机当前俯角（度，向下为正）。
+        camera: 相机相对车体参考点（驱动轮轴中点）的 (前向偏置, 离地高度) 米数。
+
+    Returns:
+        (ground_xy, down) 二元组，其中 ground_xy 为 (前向, 右向) 米坐标。
+    """
+    f = focal_length(width)
+    u, v = ((np.asarray(pixels, dtype=float) - [width / 2, height / 2]) / f).T
+    a = math.radians(degrees)
+    down = math.sin(a) + v * math.cos(a)
+    scale = camera[1] / np.maximum(down, .02)
+    return np.column_stack((camera[0] + scale * (math.cos(a) - v * math.sin(a)), scale * u)), down
+
+
+def project_row(
+    y: float,
+    height: float,
+    width: float,
+    delta_pitch_deg: float,
+    horizontal_fov_deg: float = 70.0,
+    cy_ratio: float = 0.5,
+) -> float:
+    """估算相机俯角变化后同一地面特征在图像中的纵坐标。
+
+    Args:
+        y: 原俯角画面中的纵坐标（像素）。
+        height: 图像高度（像素）。
+        width: 图像宽度（像素）。
+        delta_pitch_deg: 新俯角减旧俯角（度，向下压低为正）。
+        horizontal_fov_deg: 相机水平视场角（度）。
+        cy_ratio: 主点纵坐标占图像高度的比例。
+
+    Returns:
+        新俯角画面中对应的预测纵坐标（像素）。
+    """
+    center_y = height * cy_ratio
+    focus = focal_length(width, horizontal_fov_deg)
+    return center_y + focus * math.tan(math.atan2(y - center_y, focus) - math.radians(delta_pitch_deg))
+
+
 class BackgroundFilter:
     """按镜头俯角过滤地平线上方的检测，不依赖仿真坐标或模型类型。"""
 
@@ -42,7 +102,7 @@ class BackgroundFilter:
         pitch = float(pitch_deg)+self.pitch_offset
         if not -89.<pitch<89.:
             return 0. if pitch>=89. else float(height)
-        focal = width/(2*math.tan(math.radians(self.horizontal_fov_deg)/2))
+        focal = focal_length(width, self.horizontal_fov_deg)
         return max(0.,min(float(height),height*self.cy_ratio-focal*math.tan(math.radians(pitch))-self.margin))
 
     def filter(self, boxes, classes, scores, image_shape, pitch_deg):

@@ -21,7 +21,6 @@ perception_node:
       enabled: true
       horizontal_fov_deg: 70.0
       horizon_margin_px: 16.0
-    supplies_on_left: true
 
 safety_detector_node:
   ros__parameters:
@@ -63,7 +62,6 @@ task_node:
       confirm_frames: 3
       align_px: 20
       camera_settle_ms: 400
-      search_near_y: 360  # 30° 搜寻角度，忽略底边在此行以上的远处物块。
       lost_move: 200
       lost_move_ms: 1000
       track_gate_px: 150
@@ -90,9 +88,14 @@ task_node:
       timeout_ms: 25000
       verify_deg: 72   # 合爪后从更低的视角重新确认爪口里只有一个目标。
       scatter_attempts: 3
-      scatter_back_cm: 8            # 直推后退开的距离，厘米。
+      scatter_back_cm: 16           # 直推后退开的距离，厘米。
       scatter_push_cm: 17           # 开爪直推距离，厘米。
       scatter_drive_timeout_ms: 3000 # 等 07 直行到位回包的上限。
+    delivery:
+      enabled: false                # 实车标定安全区投放后可设为 true；仿真在 safety_detector 开启时自动启用。
+      camera_deg: 25
+      camera_settle_ms: 700
+      timeout_ms: 90000
 
 approach_test_node:
   ros__parameters:

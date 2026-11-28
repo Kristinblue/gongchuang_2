@@ -8,20 +8,22 @@
 #第二个赛道x分量控制转向。这里我们搭配出一个比较合适的打散方法
 BASE_FORWARD = -100
 
-from .utils.my_timer import MyTimer
+from .utils.move_runner import MoveRunner
+from .utils.my_timer import MyTimer, _ticks_ms
 
 
 class InitDisributor:
     """先开到物块堆附近，再按航向和距离反馈逐步打散。"""
 
-    def __init__(self, cmd, config=None):
+    def __init__(self, cmd, config=None, now_ms=_ticks_ms):
         self.cmd = cmd
         config = config or {}
         self.base_forward = -abs(int(config.get('base_forward', BASE_FORWARD)))
         self.move_ms = config.get('move_ms', 5000)
         self.angle = config.get('angle', 0)
         self.red_home_deg = config.get('red_home_deg', 0)
-        self.timer = MyTimer()
+        self.timer = MyTimer(now_ms)
+        self.runner = MoveRunner(cmd, now_ms=now_ms)
         self.reset()
 
     def run(self, team):
@@ -50,39 +52,35 @@ class InitDisributor:
             turn = (self.cmd.angle - opponent + 180) % 360 - 180
             turn = 180 if turn == -180 else round(turn)
             direction = 1 if turn >= 0 else -1
-            self.moves = [('face_opponent', turn), ('push_short', 5), ('sweep_120', direction*120),
-                          ('push', 15), ('sweep_180', direction*180)]
-            self.next_move()
+            self.runner.load([
+                ('face_opponent', 'turn', turn, 3000 + abs(turn) * 95),
+                ('push_short', 'drive', 5, 5000),
+                ('sweep_120', 'turn', direction * 120, 3000 + 120 * 95),
+                ('push', 'drive', 15, 5000),
+                ('sweep_180', 'turn', direction * 180, 3000 + 180 * 95),
+            ])
+            self._sync_runner_note()
             return False
 
-        if not self.moves:
+        if not self.runner.active:
             return self.done
-        phase, value = self.moves[0]
-        driving = phase in ('push_short', 'push')
-        ready = self.cmd.straight_done if driving else self.cmd.turn_done
-        timeout_ms = 5000 if driving else 3000 + abs(value)*95
-        if not ready:
-            if self.timer.is_timeout(timeout_ms):
-                self.fail(f'开局打散 {phase} 未收到到位反馈')
+        current = self.runner.current_name
+        status = self.runner.step()
+        if status == 'timeout':
+            self.fail(f'开局打散 {current} 未收到到位反馈')
             return False
-        self.moves.pop(0)
-        self.next_move()
+        self._sync_runner_note()
         return self.done
 
-    def next_move(self):
-        self.cmd.move_stop()
-        self.timer.restart()
-        if not self.moves:
+    def _sync_runner_note(self):
+        if not self.runner.active:
             self.done, self.note = True, '开局打散结束'
             return
-        self.phase, value = self.moves[0]
-        self.note = f'开局打散 {self.phase} {value}'
-        if self.phase in ('push_short', 'push'):
-            self.cmd.move_straight_dis(value)
-        else:
-            self.cmd.move_turn_angle(value)
+        self.phase = self.runner.current_name
+        self.note = f'开局打散 {self.phase} {self.runner.current_value}'
 
     def fail(self, note):
+        self.runner.reset()
         self.cmd.move_stop()
         self.failed, self.note = True, note
 
@@ -90,5 +88,5 @@ class InitDisributor:
         """重置开局步骤和计时。"""
         self.phase, self.done, self.failed = 'approach', False, False
         self.note = '准备初次打散'
-        self.moves = []
+        self.runner.reset()
         self.timer.reset()

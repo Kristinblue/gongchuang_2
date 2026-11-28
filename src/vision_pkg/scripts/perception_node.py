@@ -70,7 +70,6 @@ class PerceptionNode(Node):
         qos = QoSProfile(depth=4, reliability=ReliabilityPolicy.BEST_EFFORT)
         self.preview = self.create_publisher(Image, 'vision/preview', qos)
         self.objects = self.create_publisher(Objects, 'vision/objects', qos)
-        self.regions = self.create_publisher(SafetyRegions, 'vision/safety_regions', qos)
         # callback：开了推理就分别收原图和检测；只开预览时把相机图直接转发。
         if self.declare_parameter('detect', False).value:
             self.create_subscription(Image, 'vision/inference_image',
@@ -128,12 +127,12 @@ class PerceptionNode(Node):
         boxes, classes, scores = [], [], []
         for obj in detections.items:
             if obj.name in COLORS and obj.name in processor.labels:
-                if ready and angle == 45 and obj.name == 'orange' and not orange_at_claw(frame, obj):
+                if ready and angle is not None and angle >= 45 and obj.name == 'orange' and not orange_at_claw(frame, obj):
                     continue
                 boxes.append((obj.x1,obj.y1,obj.x2,obj.y2))
                 classes.append(processor.labels.index(obj.name))
                 scores.append(obj.score)
-        objects, _ = processor.process(frame, boxes, classes, scores, self.robot.team, ready, angle)
+        objects = processor.process(frame, boxes, classes, scores, ready, angle)
         polygons = [np.asarray([(p.x,p.y) for p in region.polygon], dtype=np.float32)
                     for region in zones.regions if len(region.polygon) >= 3]
 
@@ -162,15 +161,11 @@ class PerceptionNode(Node):
         cutoff = processor.background_filter.last['cutoff_y']
         if cutoff is not None and 0 < cutoff < height:
             cv2.line(frame, (0,int(cutoff)), (width-1,int(cutoff)), (0,255,255), 1)
-        for region in zones.regions:
-            # 供搜寻阶段评分的标志来自 OpenCV，物块排除只使用上面的多边形。
-            output.items.append(Object(name=region.name, observed=True))
         for polygon in polygons:
             cv2.polylines(frame, [polygon.astype(np.int32)], True, (255,210,40), 2)
 
-        # 动作节点读物块，安全区单独发布，HTTP 预览用画好框和线的图。
+        # 动作节点读物块，HTTP 预览用画好框和线的图。
         self.objects.publish(output)
-        self.regions.publish(zones)
         image.step = width * 3
         # ROS 的 uint8[] 直接接收 array，避免按像素检查整个预览帧。
         image.data = array('B', frame.tobytes())

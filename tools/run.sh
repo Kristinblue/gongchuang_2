@@ -44,17 +44,17 @@ if [[ ${1:-} == serial ]]; then
   ros2 run tests_pkg serial_test_node --ros-args -r "__ns:=$namespace"
   exit
 fi
-launch=robot.launch.py
+extra_args=()
 if [[ ${1:-} == approach ]]; then
-  launch=approach_test.launch.py
+  extra_args=(mode:=approach)
   shift
 fi
 for arg in "$@"; do
   if [[ $arg == simulate_uart:=true ]]; then
     export ROS_DOMAIN_ID=27
     start_stm32_sim
-    ros2 launch robot_launch "$launch" "$@" "uart:=$uart"
+    ros2 launch robot_launch robot.launch.py "${extra_args[@]}" "$@" "uart:=$uart"
     exit
   fi
 done
-exec ros2 launch robot_launch "$launch" "$@"
+exec ros2 launch robot_launch robot.launch.py "${extra_args[@]}" "$@"

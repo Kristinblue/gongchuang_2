@@ -1,18 +1,17 @@
 """ROS 订阅、服务和状态发布。任务顺序见 task_controller.py。"""
-import json
 import time
 
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
-from std_msgs.msg import String, UInt64
+from std_msgs.msg import UInt64
 from std_srvs.srv import Trigger
 
 from communication_pkg.my_cmd import MyCMD
-from robot_interfaces.msg import Command, Feedback, MatchState, Objects, SafetyDetection, State
+from robot_interfaces.msg import Command, Feedback, MatchState, Objects, SafetyDetection, SafetyRegions, State
 from ..task_controller import STOP, Task
-from ..utils.my_timer import MyTimer
+from ..utils.my_timer import _ticks_ms
 
 
 class TaskNode(Node):
@@ -24,8 +23,7 @@ class TaskNode(Node):
         distribute = self.parameters({'angle':0, 'move_ms':5000, 'base_forward':-100, 'red_home_deg':0}, 'distribute.')
         trans = self.parameters({
             'search_camera_1':30, 'search_camera_2':20, 'first':True, 'confirm_frames':3, 'align_px':20,
-            'camera_settle_ms':400, 'search_near_y':360,
-            'lost_move':200, 'lost_move_ms':1000,
+            'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
             'track_gate_px':150, 'turn_only_px':80, 'turn_limit_px':100, 'move_limit_px':180,
         }, 'trans.')
         trans['score'] = self.parameters({'green':4., 'black':4., 'orange':2.}, 'trans.score.')
@@ -37,11 +35,15 @@ class TaskNode(Node):
                                 'timeout_ms':25000, 'verify_deg':72, 'scatter_attempts':3,
                                 'scatter_back_cm':8, 'scatter_push_cm':17,
                                 'scatter_drive_timeout_ms':3000}, 'grab.')
+        delivery = self.parameters({'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000}, 'delivery.')
+        self.use_sim_clock = self.declare_parameter('distribute.use_sim_clock', False).value
+        self.sim_ns, self.sim_clock_at = 0, float('-inf')
+        now_ms = (lambda: self.sim_ns // 1_000_000) if self.use_sim_clock else _ticks_ms
         # Task 调 MyCMD 的动作方法，MyCMD 发话题，SerialNode 才真正写串口。
         self.cmd = MyCMD(self.create_publisher(Command, 'robot/command', 10))
-        deliver = self.declare_parameter('delivery.enabled', False).value
-        self.task = Task(self.cmd, {'point':point,'distribute':distribute,'trans':trans,'grab':grab,'deliver':deliver})
+        self.task = Task(self.cmd, {'point':point,'distribute':distribute,'trans':trans,'grab':grab,'delivery':delivery}, now_ms=now_ms)
         self.safety = None
+        self.safety_regions = None
         self.serial_open = False
         self.robot = State()
         self.vision_timeout_s = self.declare_parameter('vision_timeout_s', .5).value
@@ -56,24 +58,15 @@ class TaskNode(Node):
         self.last_status = None
         state_qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         frames_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.use_sim_clock = self.declare_parameter('distribute.use_sim_clock', False).value
-        self.sim_ns, self.sim_clock_at = 0, float('-inf')
         if self.use_sim_clock:
-            self.task.match_timer = MyTimer(lambda: self.sim_ns // 1_000_000)
-            self.task.distributor.timer = MyTimer(lambda: self.sim_ns // 1_000_000)
-            self.task.grabber.timer = MyTimer(lambda: self.sim_ns // 1_000_000)
-            self.task.grabber.phase_timer = MyTimer(lambda: self.sim_ns // 1_000_000)
-            if self.task.delivery:
-                self.task.delivery.timer = MyTimer(lambda: self.sim_ns // 1_000_000)
-                self.task.delivery.clock = MyTimer(lambda: self.sim_ns // 1_000_000)
             self.create_subscription(UInt64, 'sim/clock', self.sim_clock_callback, 10)
-        self.status = self.create_publisher(String, 'task/state', state_qos)
         self.match_status = self.create_publisher(MatchState, 'match/state', state_qos)
         self.target = self.create_publisher(Objects, 'task/target', frames_qos)
         # 话题 callback：串口状态交给 robot_state，角度回包交给 MyCMD，新检测帧交给 on_frame。
         self.create_subscription(State, 'robot/state', self.robot_state, state_qos)
         self.create_subscription(Feedback, 'robot/feedback', self.feedback_callback, 10)
         self.create_subscription(Objects, 'vision/objects', self.on_frame, frames_qos)
+        self.create_subscription(SafetyRegions, 'vision/safety_regions_raw', self.safety_regions_callback, frames_qos)
         if self.task.delivery:
             self.create_subscription(SafetyDetection, 'vision/safety_detection', self.safety_callback, frames_qos)
         # 服务 callback：等外部明确请求才开始任务。定时 callback watchdog 每 0.1 秒检查一次。
@@ -114,6 +107,13 @@ class TaskNode(Node):
     def safety_callback(self, message):
         self.safety = message
 
+    def safety_regions_callback(self, message):
+        self.safety_regions = message
+
+    def _is_camera_settled(self, capture_ns, target_deg, settle_ms):
+        return (self.robot.camera_known and self.robot.camera_deg == target_deg and
+                capture_ns >= Time.from_msg(self.robot.camera_changed).nanoseconds + settle_ms * 1_000_000)
+
     def on_frame(self, message):
         """收到新感知帧时，推进 Task 一步，并把选中的目标发给预览。"""
         stamp = Time.from_msg(message.header.stamp).nanoseconds
@@ -146,31 +146,29 @@ class TaskNode(Node):
              'observed':obj.observed, 'in_safe_zone':obj.in_safe_zone, 'score':obj.score}
             for obj in message.items
         ]
-        searching = self.task.state in ('search', 'track')
-        angle = self.task.go_to.camera_value if searching else self.task.camera_deg
-        config = self.task.go_to.config if searching else self.task.grabber.config
-        camera_ready = (self.robot.camera_known and self.robot.camera_deg == angle and
-                        stamp >= Time.from_msg(self.robot.camera_changed).nanoseconds + config['camera_settle_ms'] * 1_000_000)
-        safety = self.safety
-        if safety is not None:
-            capture = Time.from_msg(safety.header.stamp).nanoseconds
+        camera_ready = self._is_camera_settled(stamp, self.task.camera_deg, self.task.camera_settle_ms)
+        safety = None
+        if self.safety is not None and self.task.delivery is not None:
+            capture = Time.from_msg(self.safety.header.stamp).nanoseconds
             elapsed = self.get_clock().now().nanoseconds - capture
-            if (not self.robot.camera_known or self.robot.camera_deg != 25 or
-                    capture < Time.from_msg(self.robot.camera_changed).nanoseconds + 700_000_000 or
-                    not 0 <= elapsed <= self.vision_timeout_s * 1e9):
-                safety = None
+            if (0 <= elapsed <= self.vision_timeout_s * 1e9 and
+                    self._is_camera_settled(capture, self.task.delivery.camera_deg, self.task.delivery.settle_ms)):
+                safety = self.safety
+        safety_zones = None
+        if self.safety_regions is not None:
+            reg_ns = Time.from_msg(self.safety_regions.header.stamp).nanoseconds
+            if (0 <= now - reg_ns <= self.vision_timeout_s * 1e9 and
+                    self._is_camera_settled(reg_ns, self.task.camera_deg, self.task.camera_settle_ms)):
+                safety_zones = [[(p.x, p.y) for p in region.polygon]
+                                for region in self.safety_regions.regions if len(region.polygon) >= 3]
         task_time = self.sim_ns / 1e9 if self.use_sim_clock else received_at
-        self.task.process_objects(objs, now=task_time, camera_ready=camera_ready, safety=safety, now_ns=now)
+        self.task.process_objects(objs, now=task_time, camera_ready=camera_ready, safety=safety, now_ns=now,
+                                  safety_zones=safety_zones)
+        locked_key = self.task.selected_key(camera_ready)
         selected = None
-        goto = self.task.go_to
-        target = goto.rank2_target
-        # 锁定当帧就显示黄框，后续只显示同一目标的当前观测。
-        if self.task.state == 'track' and target and not goto.rank2_misses:
-            selected = next((obj for obj in message.items if obj.observed and not obj.in_safe_zone and
-                             obj.name == target['name'] and obj.id == target['id']), None)
-        elif self.task.state == 'grab' and camera_ready:
-            selected = next((obj for obj in message.items if obj.observed and not obj.in_safe_zone
-                             and (obj.name, obj.id) == self.task.grabber.target_key), None)
+        if locked_key is not None:
+            matches = [obj for obj in message.items if not obj.in_safe_zone and (obj.name, obj.id) == locked_key]
+            selected = next((obj for obj in matches if obj.observed), matches[0] if matches else None)
         if selected is not None:
             self.target.publish(Objects(header=message.header, items=[selected]))
 
@@ -180,18 +178,11 @@ class TaskNode(Node):
         stage = 'init_dis' if self.task.state == 'distribute' else self.task.state
         if stage == STOP:
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
-        phase = self.task.grabber.phase if stage == 'grab' else ''
-        if stage == 'init_dis':
-            phase = self.task.distributor.phase
-        if stage in ('deliver', 'align_zone') and self.task.delivery.moves:
-            phase = self.task.delivery.moves[0][0]
-        match = MatchState(stage=stage, phase=phase, frames=self.task.frame_count)
+        match = MatchState(stage=stage, phase=self.task.phase, frames=self.task.frame_count)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id
             match.target_name = selected.name
-        if self.last_status is None or stage != self.last_status.stage:
-            self.status.publish(String(data=json.dumps({'stage':stage}, separators=(',',':'))))
         if match != self.last_status:
             self.match_status.publish(match)
             self.last_status = match
@@ -260,11 +251,11 @@ class TaskNode(Node):
             self.publish_status()
 
 
-def run_node(node_class):
+def main():
     rclpy.init()
     node = None
     try:
-        node = node_class()
+        node = TaskNode()
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
@@ -273,7 +264,3 @@ def run_node(node_class):
             node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
-
-
-def main():
-    run_node(TaskNode)

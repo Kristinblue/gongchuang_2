@@ -70,9 +70,11 @@ S2，计算每个救援目标的
 二级只选一个目标
 
 """
+import math
 import time
 
 from vision_pkg.detect.objs import bottom_center, pixel_distance
+from vision_pkg.my_filter.bg_filter import ground_points, project_row
 
 
 class GoTo:
@@ -85,6 +87,9 @@ class GoTo:
         self.first, self.team, self.cmd = first, team, cmd
         self.config = config or {}
         self.allow_orange = True
+        self.skip_point = None
+        self.skip_name = None
+        self.skip_until = float('-inf')
         self.reset()
 
     def _materials(self, objs):
@@ -100,55 +105,113 @@ class GoTo:
         kinds = ('green',) if self.first else ('green','black','orange')
         return [obj for obj in material if obj['name'] in kinds and (self.allow_orange or obj['name'] != 'orange')]
 
+    def _unobstructed_candidates(self, visible, now=None):
+        """用射线 + 进爪通道法筛选第一层不被遮挡的候选目标，不依赖距离截断。"""
+        if not visible:
+            return []
+        pts = [bottom_center(obj) for obj in visible]
+        ground, down = ground_points(pts, self.width, self.height, self.camera_value, (.122, .149))
+        corridor_half = float(self.config.get('corridor_half_m', .06))
+        radii = {'orange': .045, 'green': .036, 'black': .036, 'blue': .036}
+
+        valid_idx = [i for i in range(len(visible)) if down[i] > .02 and ground[i][0] > .05]
+        eligible = set(id(obj) for obj in self._targets(self._materials(visible)))
+        out = []
+        for i in valid_idx:
+            obj = visible[i]
+            if id(obj) not in eligible:
+                continue
+            x1, y1, x2, y2 = obj['box']
+            if x2 <= x1 or y2 <= y1:
+                continue
+            # 转动时，物块刚从左右边缘露出一条就停车，还看不清旁边有什么。
+            at_side = x1 <= 5 or x2 >= self.width - 6
+            if at_side and x2 - x1 < (y2 - y1) / 2:
+                continue
+            fx, ry = float(ground[i][0]), float(ground[i][1])
+            dist = math.hypot(fx, ry)
+            ux, uy = fx / dist, ry / dist
+            blocked = False
+            crowded = False
+            for j in valid_idx:
+                if i == j:
+                    continue
+                bfx, bry = float(ground[j][0]), float(ground[j][1])
+                if math.hypot(bfx - fx, bry - ry) < .095:
+                    crowded = True
+                proj = bfx * ux + bry * uy
+                if .05 < proj < dist - .025:
+                    perp = abs(bfx * uy - bry * ux)
+                    if perp < corridor_half + radii.get(visible[j]['name'], .036):
+                        blocked = True
+                        break
+            if blocked:
+                continue
+            cx, _ = pts[i]
+            skipped = (now is not None and now < self.skip_until and
+                       ((self.skip_name is not None and obj['name'] == self.skip_name) or
+                        (self.skip_point is not None and math.hypot(cx - self.skip_point[0], y2 - self.skip_point[1]) <= 180)))
+            tier = 0 if skipped else 1
+            angle = abs(math.atan2(ry, fx))
+            out.append((tier, 0 if crowded else 1, -(dist + .12 * angle), dist, obj))
+        return out
+
     def first_rank(self, objs, now=None):
-        """在本帧可见、无遮挡的目标中选一次，达到门槛才停车。"""
-        weights = {'green':4., 'black':4., 'orange':2.}
-        weights.update(self.config.get('score', {}))
-        highest = max(1., max(weights.values()))
+        """在第一层不被遮挡的目标中选最顺手的一块，不设复杂评分门槛。"""
         visible = [obj for obj in objs if obj.get('observed', True)
                    and obj['name'] in ('green','black','orange','blue')]
         self.rank1_target, self.rank1_score = None, 0.
-        best = (0., 0.)
-        near_y = self.config.get('search_near_y', 360)
-        for obj in self._targets(self._materials(visible)):
-            x1, y1, x2, y2 = obj['box']
-            if x2 <= x1 or y2 <= y1 or y2 < near_y:
-                continue
-            # 转动时，物块刚从左右边缘露出一条就停车，还看不清旁边有什么。
-            at_side = x1 <= 5 or x2 >= self.width-1-5
-            if at_side and x2-x1 < (y2-y1)/2:
-                continue
-            # 两框相交、旁块底边更低，说明旁块可能挡在目标前方。
-            if any(other['box'][3] > y2 and other['box'][1] < y2
-                   and other['box'][2] > x1 and other['box'][0] < x2 for other in visible):
-                continue
-            # 同一条进爪路线上的近块，即使框与远块不相交，也会挡住远块。
-            x = (x1+x2)/2
-            if any(other['box'][3] >= y2 + .06*self.height
-                   and other['box'][0] <= x <= other['box'][2] for other in visible):
-                continue
-            score = y2/self.height * (.75 + .25*weights[obj['name']]/highest)
-            rank = (score, -abs((x1+x2)/2-self.x0))
-            if rank > best:
-                best = rank
-                self.rank1_target, self.rank1_score = obj, score
+        candidates = self._unobstructed_candidates(visible, now=now)
+        if not candidates:
+            return None
+        candidates.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
+        chosen = candidates[0]
+        self.rank1_target = chosen[4]
+        self.rank1_score = 1. / max(.1, chosen[3])
         return self.rank1_target
 
+    def _confirm_search_target(self, candidate):
+        """搜寻阶段连续两帧看到同一无遮挡目标才确认锁定，防止单帧跳变。"""
+        if candidate is None:
+            self._cand_key, self._cand_point, self._cand_hits = None, None, 0
+            return None
+        key = candidate['name'], candidate['id']
+        pt = bottom_center(candidate)
+        same = (self._cand_key == key or
+                (self._cand_key is not None and self._cand_key[0] == key[0]
+                 and self._cand_point is not None and math.hypot(pt[0] - self._cand_point[0], pt[1] - self._cand_point[1]) <= 70))
+        self._cand_hits = self._cand_hits + 1 if same else 1
+        self._cand_key, self._cand_point = key, pt
+        need = int(self.config.get('search_confirm_frames', 2))
+        return candidate if self._cand_hits >= need else None
+
     def second_rank(self, objs):
-        """追踪已锁定的类别和 ID，短暂丢失时原地等。"""
+        """追踪已锁定的类别和位置，同位换号自动继承，短暂丢失时原地等。"""
         locked = self.rank2_target
-        target = next((obj for obj in self._targets(self._materials(objs))
+        gate = self.config.get('track_gate_px', 150)
+        eligible = self._targets(self._materials(objs))
+        target = next((obj for obj in eligible
                        if locked and obj['name']==locked['name'] and obj['id']==locked['id']
-                       and pixel_distance(obj,locked)<=self.config.get('track_gate_px',150)), None)
-        confirm_frames = self.config.get('confirm_frames',3)
+                       and pixel_distance(obj,locked)<=gate), None)
+        if target is None and locked is not None:
+            # 转向或短暂遮挡后 YOLO/Objs 可能给同一物理物块换新 ID，按位置唯一性继承。
+            same_spot = sorted(
+                ((pixel_distance(obj, locked), obj) for obj in eligible
+                 if obj['name'] == locked['name'] and pixel_distance(obj, locked) <= min(95., .65 * gate)),
+                key=lambda pair: pair[0],
+            )
+            if len(same_spot) == 1 or (len(same_spot) > 1 and same_spot[1][0] - same_spot[0][0] >= 30):
+                target = same_spot[0][1]
+        confirm_frames = self.config.get('confirm_frames', 3)
         if target is None:
             self.rank2_misses += 1
-            if self.rank2_misses >= confirm_frames:
+            miss_limit = self.config.get('lost_frames', 8) if (self.rank2_hits >= confirm_frames or locked is not None) else confirm_frames
+            if self.rank2_misses >= miss_limit:
                 self.rank2_hits = 0
                 self.rank2_target = self.target_point = None
             elif self.rank2_hits < confirm_frames:
                 self.rank2_hits = 0
-            # 本帧仍停车。已确认的同一 ID 短暂消失后，可以在新帧直接续上。
+            # 本帧仍停车。已确认的同一目标短暂消失后，可以在新帧直接续上。
             return None
         self.rank2_misses = 0
         self.rank2_target = target
@@ -163,6 +226,8 @@ class GoTo:
         self.rank2_target, self.target_point = None, None
         self.rank2_hits = 0
         self.rank2_misses = 0
+        self._cand_key = self._cand_point = None
+        self._cand_hits = 0
 
     def reset(self):
         """下一次run从Search重新开始；不复位物理场景，不在每帧调用。"""
@@ -170,20 +235,23 @@ class GoTo:
         self.rank1_target = self.rank2_target = self.target_point = None
         self.rank2_hits = 0
         self.rank2_misses = 0
+        self._cand_key = self._cand_point = None
+        self._cand_hits = 0
         self.state, self.note = 'search', '准备搜寻'
         self.search_step, self.search_turn_sent = -1, False
-        self.camera_value = self.config.get('search_camera_1',70)
+        self.camera_value = self.config.get('search_camera_1',30)
         self._step_at, self._camera_at = 0., None
         self._track_at = float('-inf')
         self.align_hits = 0
 
-    def run(self, objs, now=None, turn_done=None):
+    def run(self, objs, now=None, turn_done=None, safety_ahead=False):
         """每张新图调用一次，执行Search→Track，到位返回True，否则返回False。
 
         Args:
             objs: 当前检测列表，旧记忆项须标observed=False。
             now: 单调秒数，通常不传；电脑测试可传入仿真时钟。
             turn_done: 本次旋转是否完成，不传则读取cmd.turn_done。
+            safety_ahead: 正前方是否有安全区，避免搜寻挪位冲入安全区。
 
         Returns:
             True表示追踪成功且已停车；False表示本次任务仍在继续。
@@ -201,14 +269,18 @@ class GoTo:
                 return False
             if not self.view_ready(now):
                 return False
-            target = self.first_rank(objs)
+            target = self._confirm_search_target(self.first_rank(objs, now=now))
             if target is not None:
                 self.cmd.move_stop()
                 self.start_track(now)
                 self.rank2_target = target
                 self.note = '发现可用画面，停车进入追踪'
-            elif self.search_step==1:
-                self.cmd.move_straight(-int(self.config.get('lost_move',200)))
+            elif self.search_step==2:
+                if safety_ahead:
+                    self._next_search(now)
+                    return False
+                # 正数为向前挪位；原负值会反向倒车。
+                self.cmd.move_straight(abs(int(self.config.get('lost_move',200))))
                 self.cmd.move_turn(0)
                 duration = self.config.get('camera_settle_ms',400)+self.config.get('lost_move_ms',1000)
                 if (now-self._step_at)*1000>=duration:
@@ -230,6 +302,14 @@ class GoTo:
         if not self.view_ready(now) or now - self._track_at < .25:
             self.cmd.move_stop()
             return False
+        if now - self._track_at > 25.0:
+            self.cmd.move_stop()
+            self.skip_point = bottom_center(self.rank2_target) if self.rank2_target else None
+            self.skip_until = now + 6.0
+            self.reset()
+            self._next_search(now)
+            self.note = '追踪超时，重新搜寻'
+            return False
         target = self.second_rank(objs)
         if target is None:
             self.cmd.move_stop()
@@ -240,12 +320,25 @@ class GoTo:
                 self._next_search(now)
                 self.note = '目标丢失，重新搜寻'
             return False
+        cam1 = int(self.config.get('search_camera_1', 30))
         x,y = bottom_center(target)
+        if self.camera_value != cam1 and y >= .52 * self.height:
+            # 远搜 20° 追近后切回 30°，按俯角差更新锁定框纵坐标以续上同一目标。
+            self.cmd.move_stop()
+            x1, y1, x2, y2 = target['box']
+            dy_proj = project_row(y2, self.height, self.width, cam1 - self.camera_value) - y2
+            self.rank2_target = dict(target, box=(x1, max(0., y1 + dy_proj), x2, max(1., min(self.height - 1., y2 + dy_proj))))
+            self.camera_value = cam1
+            self._camera_at = now
+            self.cmd.camera(cam1)
+            self.align_hits = 0
+            self.note = '远距目标接近，切回标准搜寻视角继续追踪'
+            return False
         dx,dy = x-self.x0,y-self.y0
         tolerance = self.config.get('align_px',20)
         # 搜寻视角只要够近、方向大致对准就低头。精确合爪位置由 Grabber 判断。
         facing = abs(dx)<=self.config.get('turn_only_px',80)
-        if facing and dy>=-tolerance:
+        if self.camera_value == cam1 and facing and dy>=-tolerance:
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
@@ -271,13 +364,14 @@ class GoTo:
 
     def _next_search(self, now):
         """一条转角命令只发一次，步骤变化留在本类。"""
-        self.search_step = (self.search_step+1)%2
+        self.search_step = (self.search_step+1)%3
         self.cmd.move_stop()
-        camera = self.config.get('search_camera_1',70)
+        cam1 = int(self.config.get('search_camera_1', 30))
+        camera = int(self.config.get('search_camera_2', cam1)) if self.search_step == 1 else cam1
         if self.camera_value!=camera or self._camera_at is None:
             self._camera_at = now
             self.camera_value = camera
-            self.cmd.camera(int(camera))
+            self.cmd.camera(camera)
         self.search_turn_sent = False
         self._step_at = now
         self.note = '搜寻救援目标'

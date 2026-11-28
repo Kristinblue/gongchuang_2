@@ -79,6 +79,8 @@ def nodes(context):
                          'distribute.move_ms': 3100,
                          'distribute.red_home_deg': 90,
                          'grab.camera_deg': 50, 'grab.near_y': 650})
+        if value('delivery') in ('true', 'false'):
+            task['delivery.enabled'] = value('delivery') == 'true'
         actions.append(node('action_pkg', 'task_node', **task))
     return actions
 
@@ -103,6 +105,7 @@ def generate_launch_description():
         DeclareLaunchArgument('simulate_uart', default_value='false'),
         DeclareLaunchArgument('mode', default_value='preview'),
         DeclareLaunchArgument('safety_detector', default_value='false'),
+        DeclareLaunchArgument('delivery', default_value=''),
         DeclareLaunchArgument('color', default_value=''),
         OpaqueFunction(function=nodes),
     ])

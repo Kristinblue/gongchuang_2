@@ -5,17 +5,9 @@ import math
 import cv2
 import numpy as np
 
-from .utils.my_timer import MyTimer
-
-
-def ground_points(pixels, width, height, degrees, camera):
-    """把图像坐标投到车前地面，返回前向和右向距离（米）。"""
-    f = width / (2 * math.tan(math.radians(35)))
-    u, v = ((pixels - [width/2, height/2]) / f).T
-    a = math.radians(degrees)
-    down = math.sin(a) + v * math.cos(a)
-    scale = camera[1] / np.maximum(down, .02)
-    return np.column_stack((camera[0] + scale * (math.cos(a) - v * math.sin(a)), scale*u)), down
+from vision_pkg.my_filter.bg_filter import ground_points
+from .utils.move_runner import MoveRunner
+from .utils.my_timer import MyTimer, _ticks_ms
 
 
 def zone_pose(polygon, width, height, degrees, camera):
@@ -55,25 +47,38 @@ def zone_pose(polygon, width, height, degrees, camera):
 class Delivery:
     """从合爪转入搬运，移动指令与原任务共用 MyCMD。"""
 
-    def __init__(self, cmd, config):
+    def __init__(self, cmd, config, now_ms=_ticks_ms):
         self.cmd, self.config = cmd, config
-        self.timer = MyTimer()
-        self.clock = MyTimer()
-        self.camera_deg = 25
+        self.timer = MyTimer(now_ms)
+        self.clock = MyTimer(now_ms)
+        self.runner = MoveRunner(cmd, now_ms=now_ms, allow_heading_goal=True)
+        self.default_camera_deg = int(config.get('camera_deg', 25))
+        self.settle_ms = int(config.get('camera_settle_ms', 700))
+        self.timeout_ms = int(config.get('timeout_ms', 90000))
+        self.camera_deg = self.default_camera_deg
         self.reset()
 
     def reset(self):
         self.phase, self.note = 'seek', ''
-        self.moves = []
-        self.camera_deg = 25
+        self.runner.reset()
+        self.camera_deg = self.default_camera_deg
         self.held = True
         self.samples = []
         self.last_frame = None
-        self.turn_goal = None
         self.zone_heading = None
         self.aligned_at = 0
         self.timer.reset()
         self.clock.reset()
+
+    @property
+    def subphase(self) -> str:
+        """当前动作序列的子步骤类型（turn / drive / open）。"""
+        return self.runner.current_kind
+
+    @property
+    def moves(self):
+        """兼容外部状态查看的待执行步骤列表。"""
+        return self.runner.steps
 
     def start(self, team, kind):
         self.reset()
@@ -94,18 +99,53 @@ class Delivery:
         self.note = '投放前车头偏离方向或角度未知，保持闭爪停车'
         return False
 
+    def _before_step(self, name, kind, _value):
+        if kind == 'open':
+            if not self.check_heading(self.zone_heading):
+                return False
+            self.held = False
+        elif name == 'leave_turn':
+            # 退车退出斜坡后先合爪再掉头，防止开爪下压前导铲挂地或扫到散落块。
+            self.cmd.grab(1)
+        return True
+
     def run(self, detection, now_ns=0):
         """用当前感知帧更新一次搬运动作，返回任务阶段。"""
         # 开爪后最多再短推和退车，时间到也要留出退车动作。
-        if self.held and self.clock.is_timeout(90000):
+        if self.held and self.clock.is_timeout(self.timeout_ms):
             self.note = '投放超时，停车'
             return 'delivery_timeout'
-        if self.moves:
-            return self.run_move(now_ns)
+        if self.runner.active:
+            current_name = self.runner.current_name
+            current_kind = self.runner.current_kind
+            status = self.runner.step(before_next=self._before_step)
+            if status == 'timeout':
+                if current_name == 'push':
+                    self.runner.load([
+                        ('retreat', 'drive', -38, 3000 + 38*150),
+                        ('leave_turn', 'turn', 180, 3000 + 180*95),
+                    ])
+                    self.note = '投放短推触边，直接直线退车离开安全区'
+                    return self.phase
+                if current_name == 'leave_turn':
+                    self.runner.reset()
+                    self.cmd.move_stop()
+                    self.note = '投放后掉头超时，已完成退车，继续搜寻'
+                    return 'delivery_done'
+                self.note = '投放转向超时，停车' if current_kind == 'turn' else '投放直行未收到到位回包，停车'
+                return 'delivery_timeout'
+            if status == 'aborted':
+                return 'delivery_timeout'
+            if status == 'done':
+                self.timer.restart()
+                if self.phase == 'align_zone':
+                    self.aligned_at = now_ns
+                    self.note = '对准动作结束，停车等新画面复核'
+            return self.phase
         if self.phase == 'deliver':
             self.note = '投放和退车动作结束'
             return 'delivery_done'
-        if not self.timer.is_timeout(700):
+        if not self.timer.is_timeout(self.settle_ms):
             return self.phase
 
         pose = self.read_pose(detection)
@@ -136,14 +176,20 @@ class Delivery:
             return self.phase
 
         self.samples.clear()
-        aligned = abs(heading) <= 7 and abs(lateral) <= .055 and .25 < gap < 1.15
+        aligned = abs(heading) <= 4 and abs(lateral) <= .04 and .25 < gap < 1.15
         if self.phase == 'align_zone' and aligned:
             self.phase = 'deliver'
             angle = self.cmd.angle
             self.zone_heading = None if angle is None else (angle-heading)%360
-            # 夹持状态先把物块送过前沿，开爪后再短推，给后退留出余量。
-            self.moves = [('drive', round((gap-.07)*100)), ('open', 550),
-                          ('drive', 12), ('drive', -25)]
+            # 停在紫色斜坡外侧开爪，用前导铲贴坡滑推把物块送进安全区，同时前轮不跨入安全区。
+            drive_cm = max(8, round((gap - .19) * 100))
+            self.runner.load([
+                ('drive', 'drive', drive_cm, 3000 + abs(drive_cm)*150),
+                ('open', 'open', 550, 550),
+                ('push', 'drive', 14, 3200),
+                ('retreat', 'drive', -38, 3000 + 38*150),
+                ('leave_turn', 'turn', 180, 3000 + 180*95),
+            ])
             self.note = '新画面确认安全区已对准，按距离直行投放'
         else:
             self.phase = 'align_zone'
@@ -152,14 +198,23 @@ class Delivery:
             if not aligned:
                 # 对准某一半格后，整个安全区仍须在 70° 视野内。
                 waypoint = target - .85 * direction
-                turn = math.degrees(math.atan2(waypoint[1], waypoint[0]))
+                turn = round(math.degrees(math.atan2(waypoint[1], waypoint[0])))
                 distance = float(np.linalg.norm(waypoint))
                 if distance >= .05:
-                    self.moves = [('turn', round(turn)), ('drive', round(distance*100)),
-                                  ('turn', round((heading-turn+180)%360-180))]
+                    drive_cm = round(distance*100)
+                    final_turn = round((heading-turn+180)%360-180)
+                    steps = [
+                        ('turn', 'turn', turn, 3000 + abs(turn)*95),
+                        ('drive', 'drive', drive_cm, 3000 + abs(drive_cm)*150),
+                        ('turn', 'turn', final_turn, 3000 + abs(final_turn)*95),
+                    ]
                 else:
-                    self.moves = [('turn', round(heading))]
-        self.next_move()
+                    turn_h = round(heading)
+                    steps = [('turn', 'turn', turn_h, 3000 + abs(turn_h)*95)]
+                self.runner.load(steps)
+            else:
+                self.cmd.move_stop()
+        self.timer.restart()
         return self.phase
 
     def read_pose(self, detection):
@@ -172,48 +227,3 @@ class Delivery:
             return None
         polygon = [(p.x, p.y) for p in detection.polygon]
         return zone_pose(polygon, self.config['width'], self.config['height'], self.camera_deg, (.122, .149))
-
-    def run_move(self, now_ns):
-        """到位反馈到达后才发送下一条指令。"""
-        kind, value = self.moves[0]
-        if kind == 'turn':
-            angle = self.cmd.angle
-            ready = self.cmd.turn_done or (
-                angle is not None and self.turn_goal is not None and self.timer.is_timeout(500) and
-                abs((angle-self.turn_goal+180)%360-180) <= 3)
-            if not ready and self.timer.is_timeout(3000 + abs(value)*95):
-                self.note = '投放转向超时，停车'
-                return 'delivery_timeout'
-        elif kind == 'drive':
-            ready = self.cmd.straight_done
-            if not ready and self.timer.is_timeout(3000 + abs(value)*150):
-                self.note = '投放直行未收到到位回包，停车'
-                return 'delivery_timeout'
-        else:
-            ready = self.timer.is_timeout(value)
-        if not ready:
-            return self.phase
-
-        self.moves.pop(0)
-        if self.moves and self.moves[0][0] == 'open' and not self.check_heading(self.zone_heading):
-            return 'delivery_timeout'
-        if self.phase == 'align_zone' and not self.moves:
-            self.aligned_at = now_ns
-            self.note = '对准动作结束，停车等新画面复核'
-        self.next_move()
-        return self.phase
-
-    def next_move(self):
-        self.cmd.move_stop()
-        self.timer.restart()
-        if self.moves:
-            kind, value = self.moves[0]
-            if kind == 'turn':
-                angle = self.cmd.angle
-                self.turn_goal = None if angle is None else (angle-value)%360
-                self.cmd.move_turn_angle(value)
-            elif kind == 'drive':
-                self.cmd.move_straight_dis(value)
-            else:
-                self.held = False
-                self.cmd.grab(0)

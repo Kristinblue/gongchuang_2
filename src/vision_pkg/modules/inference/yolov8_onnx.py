@@ -13,7 +13,7 @@ import ast
 
 import numpy as np
 
-from .yolov8 import nms_boxes, preprocess
+from .yolov8 import multiclass_nms, preprocess, scale_boxes
 
 
 class YOLOv8Onnx:
@@ -118,21 +118,9 @@ class YOLOv8Onnx:
         boxes[:, 2] = centers[:, 0] + centers[:, 2] / 2
         boxes[:, 3] = centers[:, 1] + centers[:, 3] / 2
 
-        # 与 rknn 版一致：按类别分别做 NMS，再按分数从高到低排序。
-        indices = []
-        for class_id in np.unique(classes):
-            picked = np.flatnonzero(classes == class_id)
-            indices.extend(picked[nms_boxes(boxes[picked], scores[picked], iou)])
-        indices = np.asarray(indices, dtype=np.int64)
-        indices = indices[np.argsort(scores[indices])[::-1]]
-        boxes, classes, scores = boxes[indices], classes[indices], scores[indices]
-
-        # 减去补边、除以缩放比例，还原到传入图像的坐标。
-        boxes = boxes - np.asarray([padding[0], padding[1], padding[0], padding[1]])
-        boxes = boxes / ratio
-        boxes[:, [0, 2]] = np.clip(boxes[:, [0, 2]], 0, image.shape[1] - 1)
-        boxes[:, [1, 3]] = np.clip(boxes[:, [1, 3]], 0, image.shape[0] - 1)
-        return boxes.astype(np.float32), classes.astype(np.int64), scores.astype(np.float32)
+        # 与 rknn 版一致：按类别分别做 NMS，再按分数从高到低排序并还原到传入图像的坐标。
+        boxes, classes, scores = multiclass_nms(boxes, classes, scores, iou)
+        return scale_boxes(boxes, image.shape, ratio, padding), classes.astype(np.int64), scores
 
     def name_of(self, class_id: int) -> str:
         """把类别编号换成名字，越界时返回 ``class_编号``。

@@ -4,11 +4,12 @@
 
 import time
 
+from vision_pkg.detect.objs import bottom_center
 from .delivery import Delivery
 from .init_dis import InitDisributor
 from .grab.grabber import Grabber
 from .grab.go_to import GoTo
-from .utils.my_timer import MyTimer
+from .utils.my_timer import MyTimer, _ticks_ms
 
 STOP = 'stop'
 GRAB_CLOSED = 'grab_closed'
@@ -20,26 +21,68 @@ MATCH_DURATION_MS = 180_000
 class Task:
     """逐帧调度出发、搜寻、追踪和抓取。"""
 
-    def __init__(self, cmd, config):
+    def __init__(self, cmd, config, now_ms=_ticks_ms):
         self.cmd = cmd
         self.team, self.note = None, ''
         point = config.get('point',{})
         self.x0, self.y0 = point.get('x0',640.), point.get('y0',550.)
         # Task 管阶段。InitDisributor 按动作反馈打散，GoTo 按每帧的物块位置搜寻和靠近。
-        self.distributor = InitDisributor(cmd,config.get('distribute',{}))
+        self.distributor = InitDisributor(cmd, config.get('distribute',{}), now_ms=now_ms)
         trans = config.get('trans',{})
         grab = config.get('grab', {})
         self.go_to = GoTo(self.x0, self.y0, grab.get('width', 1280), grab.get('height', 720), first=trans.get('first',True), config=trans, cmd=cmd)
-        self.grabber = Grabber(cmd, self.x0, grab)
-        self.delivery = Delivery(cmd, grab) if config.get('deliver') else None
-        self.state, self.camera_deg = STOP, self.distributor.angle
+        self.grabber = Grabber(cmd, self.x0, grab, now_ms=now_ms)
+        delivery_cfg = dict(config.get('delivery') or {})
+        deliver_enabled = delivery_cfg.get('enabled', bool(config.get('deliver', False)))
+        delivery_cfg.setdefault('width', grab.get('width', 1280))
+        delivery_cfg.setdefault('height', grab.get('height', 720))
+        self.delivery = Delivery(cmd, delivery_cfg, now_ms=now_ms) if deliver_enabled else None
+        self.state = STOP
         self.frame_count = 0
-        self.match_timer = MyTimer()
+        self.match_timer = MyTimer(now_ms)
+
+    @property
+    def camera_deg(self) -> int:
+        """当前阶段期望的相机俯角（度）。"""
+        if self.state in ('search', 'track'):
+            return self.go_to.camera_value
+        if self.state == 'grab':
+            return self.grabber.camera_deg
+        if self.state in ('seek', 'align_zone', 'deliver') and self.delivery:
+            return self.delivery.camera_deg
+        return self.distributor.angle
+
+    @property
+    def camera_settle_ms(self) -> int:
+        """当前阶段等待相机画面稳定的时长（毫秒）。"""
+        if self.state in ('search', 'track'):
+            return self.go_to.config.get('camera_settle_ms', 400)
+        if self.state in ('seek', 'align_zone', 'deliver') and self.delivery:
+            return self.delivery.settle_ms
+        return self.grabber.config.get('camera_settle_ms', 700)
+
+    @property
+    def phase(self) -> str:
+        """当前主阶段下的子动作标识，供预览与状态话题展示。"""
+        if self.state == 'distribute':
+            return self.distributor.phase
+        if self.state == 'grab':
+            return self.grabber.phase
+        if self.state in ('deliver', 'align_zone') and self.delivery:
+            return self.delivery.subphase
+        return ''
+
+    def selected_key(self, camera_ready: bool = True):
+        """返回当前追踪或抓取锁定的目标 (name, id)，无锁定时返回 None。"""
+        if self.state == 'track' and self.go_to.rank2_target:
+            return self.go_to.rank2_target['name'], self.go_to.rank2_target['id']
+        if self.state == 'grab' and camera_ready:
+            return self.grabber.target_key
+        return None
 
     def start(self):
         """重置任务，等待新帧推进打散。"""
         self.frame_count = 0
-        self.camera_deg = self.distributor.angle
         self._change_state('distribute')
         self.match_timer.restart()
 
@@ -68,11 +111,10 @@ class Task:
         self.grabber.reset()
         if self.delivery:
             self.delivery.reset()
-        self.camera_deg = self.distributor.angle
         self.frame_count = 0
         self.note = ''
 
-    def process_objects(self, objs, now=None, camera_ready=True, safety=None, now_ns=0):
+    def process_objects(self, objs, now=None, camera_ready=True, safety=None, now_ns=0, safety_zones=None):
         """接收当前帧的感知结果，不在任务内重新做推理。"""
         self._now = time.monotonic() if now is None else now
         if not self.running or self.check_match_time():
@@ -97,7 +139,6 @@ class Task:
                 return
             if self.state in ('seek', 'align_zone', 'deliver'):
                 state = self.delivery.run(safety, now_ns)
-                self.camera_deg = self.delivery.camera_deg
                 self._note(self.delivery.note)
                 if state in ('delivery_done', 'delivery_timeout'):
                     self._change_state(state)
@@ -105,24 +146,26 @@ class Task:
                     self.state = state
                 return
             if self.state == 'grab':
-                state = self.grabber.run(objs,camera_ready)
-                self.camera_deg = self.grabber.camera_deg
+                state = self.grabber.run(objs, camera_ready, safety_zones=safety_zones)
                 self._note(self.grabber.note)
                 if state == GRAB_CLOSED and self.delivery:
                     self._change_state('seek')
                     self.delivery.start(self.team, self.grabber.target_key[0])
-                    self.camera_deg = self.delivery.camera_deg
                 elif state != self.state:
+                    if state == 'search' and self.grabber.aborted_target is not None:
+                        self.go_to.skip_point = bottom_center(self.grabber.aborted_target)
+                        self.go_to.skip_name = self.grabber.aborted_target.get('name')
+                        self.go_to.skip_until = self._now + 12.0
+                        self.grabber.aborted_target = None
                     self._change_state(state)
                 return
             # GoTo 的返回值表示有没有到位。还在运行时，用 GoTo 自己的状态更新当前阶段。
             if self.go_to.search_step >= 0 and not camera_ready:
                 return
-            result = self.go_to.run(objs,now=self._now)
-            self.camera_deg = self.go_to.camera_value
+            safety_ahead = self.grabber._safety_ahead(safety_zones, .26)
+            result = self.go_to.run(objs, now=self._now, safety_ahead=safety_ahead)
             if result:
                 self.grabber.start(self.go_to.rank2_target, self.go_to.camera_value)
-                self.camera_deg = self.grabber.camera_deg
                 self.state = 'grab'
                 self._note(self.grabber.note)
             else:

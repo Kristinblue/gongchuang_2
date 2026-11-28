@@ -230,30 +230,20 @@ public:
 private:
   // 只开预览时没有 YOLO 节点。这时用 nullopt 表示拿不到置信度，客户端会禁用对应的设置。
   std::optional<double> read_confidence() {
-    if (!read_settings_->service_is_ready()) return std::nullopt;
     auto request = std::make_shared<ReadSettings::Request>();
     request->names = {"yolo.conf_threshold"};
-    auto result = read_settings_->async_send_request(request);
-    if (result.wait_for(400ms) != std::future_status::ready) {
-      read_settings_->remove_pending_request(result);
-      return std::nullopt;
-    }
-    const auto reply = result.get();
-    if (reply->values.size() != 1 || reply->values[0].type != rcl_interfaces::msg::ParameterType::PARAMETER_DOUBLE)
+    const auto reply = call_service<ReadSettings>(read_settings_, request, 400ms);
+    if (!reply || reply->values.size() != 1 ||
+        reply->values[0].type != rcl_interfaces::msg::ParameterType::PARAMETER_DOUBLE)
       return std::nullopt;
     return reply->values[0].double_value;
   }
 
   bool write_confidence(double confidence) {
-    if (!write_settings_->service_is_ready()) return false;
     auto request = std::make_shared<WriteSettings::Request>();
     request->parameters.push_back(rclcpp::Parameter("yolo.conf_threshold", confidence).to_parameter_msg());
-    auto result = write_settings_->async_send_request(request);
-    if (result.wait_for(1500ms) != std::future_status::ready) {
-      write_settings_->remove_pending_request(result);
-      return false;
-    }
-    return result.get()->result.successful;
+    const auto reply = call_service<WriteSettings>(write_settings_, request, 1500ms);
+    return reply && reply->result.successful;
   }
 
   // newest_ 还可能留着旧图。两秒没收到新画面，就向客户端报告无视频。
@@ -286,10 +276,10 @@ private:
         stage = stage_;
         angle = camera_angle_;
       }
-      // 目标框和画面必须是同一帧，避免把前一帧的框画到新画面上。
+      // 目标框允许略滞后于最新画面（跨节点流水线延时），避免黄框在 HTTP 轮询间隙闪烁。
       const int quality = quality_;
       const bool has_target = image && (stage == "track" || stage == "grab") && selected &&
-        selected->header.stamp == image->header.stamp && !selected->items.empty();
+        target_stamp_fresh(selected->header, image->header) && !selected->items.empty();
       if (image && (image != last || quality != last_quality || has_target != last_target ||
           stage != last_stage || angle != last_angle) && image->encoding == "bgr8" &&
           image->width && image->height && image->step >= image->width * 3 &&

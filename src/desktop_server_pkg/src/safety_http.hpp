@@ -4,6 +4,7 @@
 #include <charconv>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <future>
 #include <iomanip>
@@ -17,6 +18,26 @@
 #include <rcl_interfaces/srv/set_parameters_atomically.hpp>
 #include <robot_interfaces/msg/objects.hpp>
 #include <sensor_msgs/msg/image.hpp>
+
+inline bool target_stamp_fresh(const std_msgs::msg::Header &selected,
+                               const std_msgs::msg::Header &image,
+                               int64_t max_diff_ns = 350'000'000LL) {
+  const int64_t sel_ns = static_cast<int64_t>(selected.stamp.sec) * 1'000'000'000LL + selected.stamp.nanosec;
+  const int64_t img_ns = static_cast<int64_t>(image.stamp.sec) * 1'000'000'000LL + image.stamp.nanosec;
+  return std::llabs(img_ns - sel_ns) <= max_diff_ns;
+}
+
+template<class Service>
+typename Service::Response::SharedPtr call_service(
+    const std::shared_ptr<rclcpp::Client<Service>> &client,
+    const typename Service::Request::SharedPtr &request,
+    std::chrono::milliseconds timeout = std::chrono::milliseconds(1500)) {
+  if (!client->service_is_ready()) return {};
+  auto future = client->async_send_request(request);
+  if (future.wait_for(timeout) == std::future_status::ready) return future.get();
+  client->remove_pending_request(future);
+  return {};
+}
 
 // 主界面接收原图及同帧检测坐标，阈值以 ROS 安全区节点为准。
 class SafetyHttp {
@@ -68,21 +89,10 @@ private:
     response.set_content(json + "}", "application/json");
   }
 
-  template<class Service>
-  static typename Service::Response::SharedPtr call(
-      const std::shared_ptr<rclcpp::Client<Service>> &client,
-      const typename Service::Request::SharedPtr &request) {
-    if (!client->service_is_ready()) return {};
-    auto future = client->async_send_request(request);
-    if (future.wait_for(std::chrono::milliseconds(1500)) == std::future_status::ready) return future.get();
-    client->remove_pending_request(future);
-    return {};
-  }
-
   void read_hsv(httplib::Response &response) {
     auto request = std::make_shared<Read::Request>();
     for (auto name : names) request->names.push_back("hsv." + std::string(name));
-    auto result = call<Read>(read_, request);
+    auto result = call_service<Read>(read_, request);
     Ranges ranges;
     if (!result || result->values.size() != ranges.size()) {
       response.status = 503;
@@ -115,7 +125,7 @@ private:
       if (ranges[i].size() != 6) { response.status = 400; return; }
       request->parameters.push_back(rclcpp::Parameter("hsv." + std::string(names[i]), ranges[i]).to_parameter_msg());
     }
-    auto result = call<Write>(write_, request);
+    auto result = call_service<Write>(write_, request);
     if (!result) { response.status = 503; return; }
     if (!result->result.successful) { response.status = 400; return; }
     reply_hsv(ranges, response);
@@ -173,7 +183,7 @@ private:
     }
     json << "],\"point\":[" << point_x_ << ',' << point_y_ << ']';
     const auto selected = target_();
-    if (selected && selected->header == image.header && !selected->items.empty()) {
+    if (selected && target_stamp_fresh(selected->header, image.header) && !selected->items.empty()) {
       const auto &box = selected->items.front();
       if (std::isfinite(box.x1) && std::isfinite(box.y1) && std::isfinite(box.x2) && std::isfinite(box.y2)) {
         json << ",\"target\":";
