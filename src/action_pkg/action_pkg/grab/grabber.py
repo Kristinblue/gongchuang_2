@@ -275,8 +275,9 @@ class Grabber:
             obj = carried[0]
             x1, y1, x2, y2 = obj['box']
             x, y = bottom_center(obj)
-            # 72° 爪口深处物块底边可贴至画面最底行 y2=height。
-            complete = (1 <= x1 < x2 <= width - 1 and 1 <= y1 < y2 <= height and
+            # 72° 爪口深处物块底边可贴至画面最底行 y2=height；纵置橙块较长，顶边可贴至 y1=0。
+            top_ok = y1 >= 1 or (obj['name'] == 'orange' and y >= .50*height)
+            complete = (1 <= x1 < x2 <= width - 1 and top_ok and y2 <= height and
                         y >= .23*height and
                         (obj['name'] != 'green' or x2-x1 <= .55*width))
             key = obj['name'], obj['id']

@@ -152,9 +152,14 @@ class Delivery:
         if pose is None:
             self.samples.clear()
             if self.phase == 'seek':
-                self.cmd.move_turn(650)
+                if self.timer.is_timeout(8000):
+                    self.runner.load([('seek_back', 'drive', -25, 5000)])
+                    self.note = '搜寻安全区超时未看全，后退拉开视野'
+                else:
+                    self.cmd.move_turn(650)
             elif self.timer.is_timeout(4500):
                 self.phase = 'seek'
+                self.timer.restart()
             return self.phase
 
         self.cmd.move_stop()
@@ -181,12 +186,12 @@ class Delivery:
             self.phase = 'deliver'
             angle = self.cmd.angle
             self.zone_heading = None if angle is None else (angle-heading)%360
-            # 停在紫色斜坡外侧开爪，用前导铲贴坡滑推把物块送进安全区，同时前轮不跨入安全区。
-            drive_cm = max(8, round((gap - .19) * 100))
+            # 停在紫色斜坡外侧开爪，用前导铲把物块推过 1.17m 坡顶，铲尖停在坡面内侧不跨坡顶挂钩，前轮不进安全区。
+            drive_cm = max(8, round((gap - .20) * 100))
             self.runner.load([
                 ('drive', 'drive', drive_cm, 3000 + abs(drive_cm)*150),
                 ('open', 'open', 550, 550),
-                ('push', 'drive', 14, 3200),
+                ('push', 'drive', 12, 4500),
                 ('retreat', 'drive', -38, 3000 + 38*150),
                 ('leave_turn', 'turn', 180, 3000 + 180*95),
             ])
