@@ -102,7 +102,7 @@ private:
       }
       publisher_->publish(detection);
 
-      // 先保留已有的主轮廓供投放使用，再屏蔽它找另一方的安全区。
+      // 保留主轮廓供投放和感知节点过滤物块使用。
       robot_interfaces::msg::SafetyRegions regions;
       regions.header = image.header;
       auto add = [&regions](const vision_pkg::Safety &zone) {
@@ -117,12 +117,6 @@ private:
         }
       };
       add(safety);
-      if (paired_ && safety.polygon.size() >= 3) {
-        auto other_frame = frame.clone();
-        cv::fillConvexPoly(other_frame, safety.polygon, cv::Scalar::all(0));
-        const auto other = detector_.detect(other_frame, ranges, nullptr, true);
-        if (other.flag != safety.flag) add(other);
-      }
       regions_->publish(regions);
     } catch (const std::exception &error) {
       RCLCPP_WARN(get_logger(), "[SafetyDetector] %s", error.what());
