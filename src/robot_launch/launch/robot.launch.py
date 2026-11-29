@@ -21,10 +21,10 @@ def nodes(context):
     yolo = settings.get('inference_node', {}).get('ros__parameters', {}).get('yolo', {})
     if mode != 'camera_test':
         model = model or yolo.get('model_path', '')
-    trans = settings.get('task_node', {}).get('ros__parameters', {}).get('trans', {})
-    # 预览上画的参考点跟当前模式保持一致：靠近测试用 approach_test_node，其余用任务节点。
-    point_section = 'approach_test_node' if mode == 'approach' else 'task_node'
-    point = settings.get(point_section, {}).get('ros__parameters', {}).get('point', {})
+    task_params = settings.get('task_node', {}).get('ros__parameters', {})
+    trans = task_params.get('trans', {})
+    # 靠近测试、正式任务和预览上的十字使用同一参考点。
+    point = task_params.get('point', {})
     point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 550.0))
     camera = settings.get('camera_node', {}).get('ros__parameters', {})
     raw_calib = {} if (source == 'http' or value('sim_distribute') == 'true') else (camera.get('calibration') or {})
@@ -81,12 +81,12 @@ def nodes(context):
         actions.append(node('communication_pkg', 'serial_node', team=value('team'), max_pitch_deg=camera.get('max_pitch_deg', 80), **{'uart.device': uart}))
     if mode == 'approach':
         overrides = {'drive': bool(uart) and not simulate_uart, 'publish_motion': simulate_uart,
+                     'point.x0': point_x, 'point.y0': point_y, 'camera_deg': trans.get('search_camera_1', 30),
                      'camera_settle_ms': trans.get('camera_settle_ms', 400)}
         if value('color'):
             overrides['color'] = value('color')
         for name in ('dx_thres', 'dy_thres'):
-            if value(name):
-                overrides[name] = int(value(name))
+            overrides[name] = int(value(name) or trans.get(name, trans.get('align_px', 20)))
         actions.append(node('tests_pkg', 'approach_test_node', **overrides))
     elif mode == 'camera_test':
         actions.append(node('tests_pkg', 'camera_test_node'))

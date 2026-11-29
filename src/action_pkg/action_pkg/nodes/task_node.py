@@ -24,8 +24,9 @@ class TaskNode(Node):
         trans = self.parameters({
             'search_camera_1':30, 'search_camera_2':20, 'first':True, 'confirm_frames':3, 'align_px':20,
             'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
-            'track_gate_px':150, 'turn_only_px':80, 'turn_limit_px':100, 'move_limit_px':180,
+            'track_gate_px':150, 'turn_only_px':80,
         }, 'trans.')
+        trans.update(self.parameters({'dx_thres':trans['align_px'], 'dy_thres':trans['align_px']}, 'trans.'))
         trans['score'] = self.parameters({'green':4., 'black':4., 'orange':2.}, 'trans.score.')
         grab = self.parameters({'width':1280, 'height':720, 'camera_deg':55, 'camera_settle_ms':700,
                                 'near_camera_deg':67, 'near_y':575,

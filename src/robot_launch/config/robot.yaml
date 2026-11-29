@@ -66,19 +66,18 @@ task_node:
       angle: 0
       approach_cm: 80  # 开局定距前进到物块堆附近的距离（厘米）
     trans:
-      # 候选参数：实际速度由STM32的PID决定，以下是像素误差限幅。
+      # 候选参数：实际速度由STM32的PID决定。
       search_camera_1: 30
       search_camera_2: 20
       first: true
       confirm_frames: 3
-      align_px: 20
+      dx_thres: 20
+      dy_thres: 20
       camera_settle_ms: 400
       lost_move: 200
       lost_move_ms: 1000
       track_gate_px: 150
       turn_only_px: 80
-      turn_limit_px: 100
-      move_limit_px: 180
       score:
         green: 4.0
         black: 4.0
@@ -123,9 +122,3 @@ task_node:
 approach_test_node:
   ros__parameters:
     color: orange
-    camera_deg: 30
-    dx_thres: 20
-    dy_thres: 20
-    point:
-      x0: 640.0
-      y0: 600.0

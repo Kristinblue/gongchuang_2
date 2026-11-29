@@ -336,9 +336,12 @@ class GoTo:
             return False
         dx,dy = x-self.x0,y-self.y0
         tolerance = self.config.get('align_px',20)
+        dx_thres = self.config.get('dx_thres', tolerance)
+        dy_thres = self.config.get('dy_thres', tolerance)
+        x_aligned = abs(dx) < dx_thres
         # 搜寻视角只要够近、方向大致对准就低头。精确合爪位置由 Grabber 判断。
         facing = abs(dx)<=self.config.get('turn_only_px',80)
-        if self.camera_value == cam1 and facing and dy>=-tolerance:
+        if self.camera_value == cam1 and x_aligned and dy > -dy_thres:
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
@@ -346,12 +349,10 @@ class GoTo:
                 return True
             return False
         self.align_hits = 0
-        turn_limit = self.config.get('turn_limit_px',100)
-        move_limit = self.config.get('move_limit_px',180)
-        turn = 0 if abs(dx)<=tolerance else int(max(-turn_limit,min(turn_limit,dx)))
+        turn = 0 if x_aligned else int(dx)
         forward = 0
-        if facing and dy < -tolerance:
-            forward = int(max(-move_limit,min(move_limit,dy)))
+        if facing and dy <= -dy_thres:
+            forward = int(dy)
         self.cmd.move_turn(turn)
         # 图像纵向误差前负后正，发给 STM32 时取反。
         self.cmd.move_straight(-forward)
