@@ -10,8 +10,10 @@
 
 ```bash
 bash tools/build.sh
-bash tools/run.sh approach color:=orange model:="$PWD/assets/models/train5.rknn"
+bash tools/run.sh approach color:=orange dx_thres:=20 dy_thres:=20 model:="$PWD/assets/models/train5.rknn"
 ```
+
+`color` 可用 `orange`、`blue`、`green`、`black`。长期默认值可以改 `robot.yaml` 里的 `approach_test_node.ros__parameters.color`。测试已启动时，在加载 ROS 环境和工作区的终端运行 `ros2 param set /approach_test_node color green`，下一帧就会按新颜色选目标。
 
 另开一个派上的终端查看输出：
 
@@ -19,15 +21,36 @@ bash tools/run.sh approach color:=orange model:="$PWD/assets/models/train5.rknn"
 source /opt/ros/humble/setup.bash
 source install/local_setup.bash
 ros2 topic echo /approach_test/command
+ros2 topic echo /approach_test/error
 ```
+
+靠近预览默认在画面内画出原图像素误差 `(Δx, Δy)`，向零截断为整数显示。Δx 是物块框底边中点相对参考点的水平偏差，向右为正。Δy 是相对参考点的竖直偏差，向下为正。无目标时界面显示「未看到目标」，终端消息的 `target_visible` 为 `false`。`/approach_test/command` 里的前后指令会反转 Δy 的符号，发送值受协议的 `int16` 字段范围约束。
+
+`dx_thres` 和 `dy_thres` 默认各为 20 px。`abs(Δx) < dx_thres` 时转向指令 `02` 的误差发 0。`abs(Δy) < dy_thres` 时前后指令 `01` 的误差发 0。两轴同时满足才显示已对齐，这时仍分别发送 `02, 0` 和 `01, 0`。等于阈值的轴继续发送误差。画面和 `/approach_test/error` 继续显示原始误差。
+
+运行中可用 `ros2 param set /approach_test_node dx_thres 25` 和 `ros2 param set /approach_test_node dy_thres 15` 分别调整。实车模式用 `ROS_DOMAIN_ID=0`，模拟串口用 `ROS_DOMAIN_ID=27`。`ros2 param set` 只改当前运行的节点，重启后重新读取启动参数和 `robot.yaml`。可在启动时传 `dx_thres:=25 dy_thres:=15`，也可在 `robot.yaml` 的 `approach_test_node.ros__parameters` 下保存常用值。
 
 `command: 2` 是转向误差，`command: 1` 是前后误差，`command: 7` 是按厘米直行，`command: 8` 表示停车。命令位常量定义在 [Command.msg](../robot_interfaces/msg/Command.msg)，节点里用 `Command.TURN`、`Command.STRAIGHT`、`Command.STOP`，不写字面量。候选框可查看 `/approach_test/target`。已有视觉节点在跑时，也可单独运行 `ros2 run tests_pkg approach_test_node --ros-args --params-file src/robot_launch/config/robot.yaml`。
 
-需要实车动起来时，先关闭其他动作节点，再给上述启动命令加 `uart:=/dev/ttyS6`。这个模式只启动靠近测试，不启动完整任务。用 `ros2 service call /approach_test/start std_srvs/srv/Trigger '{}'` 开始，`/approach_test/stop` 停止。测试沿用原来逐帧靠近的做法，加了误差限幅、丢目标及断流停车。
+需要实车动起来时，先关闭其他动作节点，再给上述启动命令加 `uart:=/dev/ttyS6`。这个模式只启动靠近测试，不启动完整任务。用 `ros2 service call /approach_test/start std_srvs/srv/Trigger '{}'` 开始，`/approach_test/stop` 停止。丢目标及断流时会发停车指令。
 
-## 客户端靠近测试的模拟串口
+串口就绪时会自动发送 `camera_deg`（默认 30°，相对于水平向下），收到舵机稳定后拍摄的新检测帧才可以启动底盘。需要改启动角度时，编辑 `robot.yaml` 中靠近节点的 `camera_deg`。模拟串口可查看同一条舵机指令，实车舵机由 `/dev/ttyS6` 控制。
 
-点「测试节点」里的靠近测试会启动模拟串口。命令行在上面的靠近测试命令末尾加 `simulate_uart:=true` 即可。`tools/run.sh` 会启动 STM32 模拟器，把生成的 `/dev/pts/N` 交给 `serial_node`，仍走同一套串口收发。在香橙派加载工作区后，可以查看运动话题和打包出的帧。
+仓库使用 `--symlink-install`。如果只改已有 Python 文件，且安装入口仍链接到源码，保存后重启节点即可。改 Python 里的参数默认值时，检查 `robot.yaml` 是否给同一参数设置了值。若改了消息定义、C++、包依赖或节点入口，在香橙派仓库根目录运行 `bash tools/build.sh` 再重启。只改 YAML 时，可直接传 `config:="$PWD/src/robot_launch/config/robot.yaml"` 并重启。
+
+## 客户端靠近测试的串口模式
+
+点「测试节点 → 运行靠近测试」，打开 `/dev/ttyS6` 并发送启动俯角。等到摄像头出图后，再点同一菜单里的「开始靠近」。点「停车」可停止底盘并继续观察画面。
+
+也可以在客户端终端切换实车模式并启停靠近。
+
+```bash
+bash ~/.local/bin/gongchuang-preview start approach
+bash ~/.local/bin/gongchuang-preview start-approach
+bash ~/.local/bin/gongchuang-preview stop-approach
+```
+
+命令行启动模拟串口时，在 `tools/run.sh approach` 的参数末尾加 `simulate_uart:=true`。脚本会启动 STM32 模拟器，把生成的 `/dev/pts/N` 交给 `serial_node`。在香橙派加载工作区后，可以查看运动话题和打包出的帧。
 
 ```bash
 ROS_DOMAIN_ID=27 ros2 topic echo /robot/command
@@ -62,7 +85,7 @@ bash tools/run.sh data_collector
 
 ## 串口动作测试
 
-在客户端点「测试节点 → 运行串口测试」，选模拟串口或实车串口。右侧终端出现 `cmd>` 后直接输入命令。
+在客户端点「测试节点 → 运行串口测试」。客户端先停止预览服务，释放 `/dev/ttyS6`。右侧终端出现 `cmd>` 后直接输入命令。
 
 也可以从香橙派的仓库根目录启动：
 

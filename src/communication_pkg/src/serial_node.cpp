@@ -109,6 +109,9 @@ void SerialNode::command_callback(const Command &msg, int64_t max_pitch) {
     case Command::CAMERA:
       valid = value >= 0 && value <= max_pitch;
       break;
+    case Command::ANGLE_CALIB:
+      valid = value >= 0 && value <= 360;
+      break;
     case Command::STRAIGHT:
     case Command::TURN:
     case Command::TURN_ANGLE:
@@ -116,7 +119,6 @@ void SerialNode::command_callback(const Command &msg, int64_t max_pitch) {
     case Command::STOP:
       break;
     case Command::RESERVED:
-    case Command::ANGLE_CALIB:
     default:
       valid = false;
       break;

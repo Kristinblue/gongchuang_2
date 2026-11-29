@@ -203,8 +203,6 @@ class Grabber:
             self.hits += 1
             if self.hits >= self.config['confirm_frames']:
                 if near:
-                    if self.jaw_blocked(objs, target):
-                        return self.start_scatter('有旁块挡在爪口正前方', safety_zones)
                     self.cmd.grab(1)
                     self.timer.restart()  # 合爪后的后退、复核有自己的时间，避免吃完对准的剩余时间。
                     self.phase = 'close'

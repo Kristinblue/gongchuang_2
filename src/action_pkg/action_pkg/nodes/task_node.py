@@ -20,7 +20,7 @@ class TaskNode(Node):
         super().__init__('task_node')
         # 从 robot.yaml 读取参数，再拼回原 Task 使用的 point / distribute / trans。
         point = self.parameters({'x0':640., 'y0':550.}, 'point.')
-        distribute = self.parameters({'angle':0, 'move_ms':5000, 'base_forward':-100, 'red_home_deg':0}, 'distribute.')
+        distribute = self.parameters({'angle':0, 'approach_cm':80, 'red_to_blue_deg':0}, 'distribute.')
         trans = self.parameters({
             'search_camera_1':30, 'search_camera_2':20, 'first':True, 'confirm_frames':3, 'align_px':20,
             'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
@@ -35,7 +35,14 @@ class TaskNode(Node):
                                 'timeout_ms':25000, 'verify_deg':72, 'scatter_attempts':3,
                                 'scatter_back_cm':8, 'scatter_push_cm':17,
                                 'scatter_drive_timeout_ms':3000}, 'grab.')
-        delivery = self.parameters({'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000}, 'delivery.')
+        delivery = self.parameters({
+            'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000,
+            'clear_enabled':True, 'check_remain_cm':15, 'check_camera_deg':43,
+            'clear_min_forward_m':0.21, 'clear_max_forward_m':0.42, 'clear_half_width_m':0.12,
+            'clear_pre_turn_deg':15, 'clear_sweep_deg':80, 'clear_sweep_reach_m':0.120,
+            'clear_max_attempts':2, 'clear_confirm_frames':2,
+            'angle_calib_enabled':True,
+        }, 'delivery.')
         calibration = self.parameters({
             'calib_width': 1280, 'calib_height': 720,
             'fx': 0.0, 'fy': 0.0, 'cx': 0.0, 'cy': 0.0,

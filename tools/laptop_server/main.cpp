@@ -13,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QHostAddress>
 #include <QImage>
+#include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -46,6 +47,7 @@
 #include <QTextCursor>
 #include <QToolTip>
 #include <QUrlQuery>
+#include <QUuid>
 #include <QVBoxLayout>
 #include <functional>
 
@@ -74,9 +76,10 @@ public:
   }
 
   void setPrompt(const QString &text) { prompt_ = text; }
-  void setTestPrompt(bool enabled) {
-    if (enabled == testPrompt_) return;
+  void setTestPrompt(bool enabled, const QString &text = "cmd>", bool acceptEmpty = false) {
     testPrompt_ = enabled;
+    testPromptText_ = text;
+    acceptEmptyInput_ = acceptEmpty;
     resetHistoryPosition();
   }
   void waitForOutput() {
@@ -104,17 +107,18 @@ public:
     if (!data.endsWith('\n')) data += '\n';
     ansi(data);
   }
-  void finish() {
+  void finish(const QString &prefill = {}) {
     if (ready_) return;
     busy_ = false;
-    const auto prompt = (testPrompt_ ? QString("cmd>") : prompt_) + " ";
+    const auto prompt = (testPrompt_ ? testPromptText_ : prompt_) + " ";
     writeText(prompt, promptFormat());
     promptCursor_ = QTextCursor(document());
     promptCursor_.movePosition(QTextCursor::End);
     promptCursor_.setPosition(promptCursor_.position() - prompt.size());
     promptLength_ = prompt.size();
     ready_ = true;
-    if (!textCursor().hasSelection()) moveCursor(QTextCursor::End);
+    if (!textCursor().hasSelection() || !prefill.isEmpty()) moveCursor(QTextCursor::End);
+    if (!prefill.isEmpty()) insertInput(prefill);
   }
 
 protected:
@@ -150,7 +154,10 @@ protected:
         if (!textCursor().hasSelection() && textCursor().position() == inputStart()) return;
         break;
       case Qt::Key_Return:
-      case Qt::Key_Enter: submit(); return;
+      case Qt::Key_Enter:
+        if (!testPrompt_ && key->modifiers().testFlag(Qt::ShiftModifier)) insertInput("\n");
+        else submit();
+        return;
       case Qt::Key_Home:
       case Qt::Key_End: {
         auto cursor = textCursor();
@@ -191,7 +198,8 @@ private:
   }
 
   void insertInput(QString text) {
-    text.replace('\r', ' ').replace('\n', ' ');
+    text.replace("\r\n", "\n").replace('\r', '\n');
+    if (testPrompt_) text.replace('\n', ' ');
     auto cursor = inputCursor();
     cursor.insertText(text, base_);
     setTextCursor(cursor);
@@ -202,10 +210,13 @@ private:
     auto cursor = promptCursor_;
     cursor.setPosition(inputStart());
     cursor.movePosition(QTextCursor::End, QTextCursor::KeepAnchor);
-    return cursor.selectedText();
+    return cursor.selectedText().replace(QChar::ParagraphSeparator, '\n');
   }
 
-  QStringList &history() { return testPrompt_ ? testHistory_ : shellHistory_; }
+  QStringList &history() {
+    if (acceptEmptyInput_) return collectorHistory_;
+    return testPrompt_ ? testHistory_ : shellHistory_;
+  }
 
   void resetHistoryPosition() {
     historyIndex_ = history().size();
@@ -225,16 +236,19 @@ private:
 
   void submit() {
     const auto command = commandText();
-    if (!command.trimmed().isEmpty() && !onCommand) return;
+    const bool empty = command.trimmed().isEmpty();
+    if ((!empty || acceptEmptyInput_) && !onCommand) return;
     ready_ = false;
     writeText("\n", base_);
-    if (command.trimmed().isEmpty()) {
+    if (empty && !acceptEmptyInput_) {
       finish();
       return;
     }
-    auto &entries = history();
-    if (entries.isEmpty() || entries.last() != command) entries.append(command);
-    if (entries.size() > 100) entries.removeFirst();
+    if (!empty) {
+      auto &entries = history();
+      if (entries.isEmpty() || entries.last() != command) entries.append(command);
+      if (entries.size() > 100) entries.removeFirst();
+    }
     waitForOutput();
     onCommand(command);
   }
@@ -327,12 +341,14 @@ private:
   }
 
   QString prompt_{"$"};
+  QString testPromptText_{"cmd>"};
   QString draft_;
-  QStringList shellHistory_, testHistory_;
+  QStringList shellHistory_, testHistory_, collectorHistory_;
   qsizetype historyIndex_{0};
   bool busy_{false};
   bool ready_{false};
   bool testPrompt_{false};
+  bool acceptEmptyInput_{false};
   QTextCursor promptCursor_;
   int promptLength_{0};
   bool blinkOn_{true};
@@ -350,6 +366,7 @@ public:
     http_.setProxy(QNetworkProxy::NoProxy);
     ssh_.setProcessChannelMode(QProcess::MergedChannels);
     shell_.setProcessChannelMode(QProcess::MergedChannels);
+    collector_.setProcessChannelMode(QProcess::MergedChannels);
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(12, 10, 12, 12);
@@ -377,15 +394,21 @@ public:
     connection->addWidget(connect_);
     auto *tests = new QMenu(previewStart_);
     auto *approachTest = tests->addAction("运行靠近测试 · approach_test_node", this, [this] { runPreview("start approach"); });
+    auto *startApproach = tests->addAction("开始靠近", this, [this] { runPreview("start-approach"); });
+    auto *stopApproach = tests->addAction("停车", this, [this] { runPreview("stop-approach"); });
+    tests->addSeparator();
     auto *cameraTest = tests->addAction("运行摄像头测试 · camera_test_node", this, [this] { runPreview("start camera_test"); });
-    auto *serialTests = tests->addMenu("运行串口测试 · serial_test_node");
+    auto *collectorTest = tests->addAction("图像采集 · DataCollector");
+    auto *serialTest = tests->addAction("运行串口测试 · serial_test_node");
     tests->addSeparator();
     tests->addAction("结束测试", this, [this] {
-      if (serialTest_) execute("quit");
+      if (collectorTest_) stopCollectorTest();
+      else if (serialTest_) execute("quit");
       else runPreview("start preview");
     });
-    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, cameraTest, serialTests] {
-      for (auto *action : {approachTest, cameraTest, serialTests->menuAction()}) action->setEnabled(!serialTest_);
+    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, startApproach, stopApproach, cameraTest, collectorTest, serialTest] {
+      for (auto *action : {approachTest, startApproach, stopApproach, cameraTest, collectorTest, serialTest})
+        action->setEnabled(!interactiveTest());
     });
     previewStart_->setObjectName("testMenu");
     previewStart_->setText("测试节点  ▼");
@@ -450,11 +473,11 @@ public:
     auto *rightTabs = new QTabWidget;
     rightTabs->setObjectName("rightTabs");
     rightTabs->addTab(right, "终端");
-    serialTests->addAction("模拟串口", this, [this, rightTabs] {
+    connect(collectorTest, &QAction::triggered, this, [this, rightTabs] {
       rightTabs->setCurrentIndex(0);
-      startSerialTest();
+      startCollectorTest();
     });
-    serialTests->addAction("实车串口 · /dev/ttyS6", this, [this, rightTabs] {
+    connect(serialTest, &QAction::triggered, this, [this, rightTabs] {
       rightTabs->setCurrentIndex(0);
       startSerialTest("/dev/ttyS6");
     });
@@ -490,7 +513,7 @@ public:
     connect(serialClear_, &QPushButton::clicked, this, [this] {
       // 只清显示和本地缓存；seq 保留，所以旧帧不会在下一次轮询又冒出来。
       serialLines_.clear();
-      serialFrames_->clear();
+      renderSerial();
     });
     serialFrames_->setReadOnly(true);
     serialFrames_->setLineWrapMode(QPlainTextEdit::NoWrap);
@@ -544,14 +567,17 @@ public:
     connect(&poll_, &QTimer::timeout, this, [this] { poll(); });
     connect(apply_, &QPushButton::clicked, this, [this] { apply(); });
     term_->onCommand = [this](const QString &text) { execute(text); };
-    term_->onInterrupt = [this] { shell_.kill(); };
+    term_->onInterrupt = [this] {
+      if (collectorTest_) stopCollectorTest();
+      else shell_.write("\x03", 1);
+    };
     connect(&ssh_, &QProcess::readyRead, this, [this] {
       const auto text = QString::fromUtf8(ssh_.readAll()).trimmed();
       if (!text.isEmpty()) sshError_ = text;
     });
     connect(&ssh_, &QProcess::started, this, [this] {
       updateControls();
-      term_->showNotice("连接中…");
+      if (!shellReady_) term_->showNotice("连接中…");
       who_.start(sshPath_, sshArgs_ + QStringList{"--", target_, "whoami; hostname"});
     });
     connect(&who_, &QProcess::finished, this, [this](int code, QProcess::ExitStatus) {
@@ -561,10 +587,6 @@ public:
         term_->setPrompt(lines[0].trimmed() + "@" + lines[1].trimmed() + ":~$");
       else
         term_->setPrompt(target_);
-      if (!pending_ && !serialTest_) {
-        term_->reset();
-        term_->showPrompt();
-      }
     });
     connect(&ssh_, &QProcess::finished, this, [this](int, QProcess::ExitStatus) {
       if (active_) {
@@ -576,57 +598,18 @@ public:
     connect(&ssh_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
       if (error == QProcess::FailedToStart && active_) disconnectServer(ssh_.errorString());
     });
-    connect(&shell_, &QProcess::started, this, [this] {
-      shellBuffer_.clear();
-      shellReady_ = false;
-      shell_.write("printf '\\n__GC_READY__\\n'\n");
-    });
     // callback：SSH 有输出就读取。命令结束标记可能分几次到达，所以先攒到 shellBuffer_。
-    connect(&shell_, &QProcess::readyRead, this, [this] {
-      const auto output = shell_.readAll();
-      logTerminal(output);
-      shellBuffer_ += output;
-      if (!shellReady_) {
-        const QByteArray ready = "\n__GC_READY__";
-        const int at = shellBuffer_.indexOf(ready);
-        if (at < 0) return;
-        const int end = shellBuffer_.indexOf('\n', at + ready.size());
-        if (end < 0) return;
-        shellBuffer_.remove(0, end + 1);
-        shellReady_ = true;
-        updateControls();
-      }
-      if (serialTest_ && !readTestFrames()) return;
-      static const QByteArray marker = "\n__GC_DONE__";
-      const int at = shellBuffer_.indexOf(marker);
-      if (at < 0) {
-        // Python 的 input() 输出提示符后等待输入，此时将终端交给测试节点。
-        if (serialTest_ && pending_ && shellBuffer_.endsWith("cmd> ")) {
-          shellBuffer_.chop(5);
-          if (!shellBuffer_.isEmpty()) term_->writeData(QString::fromUtf8(shellBuffer_));
-          shellBuffer_.clear();
-          pending_ = false;
-          term_->setTestPrompt(true);
-          term_->finish();
-          updateControls();
-        }
-        return;
-      }
-      const int end = shellBuffer_.indexOf('\n', at + marker.size());
-      if (end < 0) return;
-      const auto commandOutput = shellBuffer_.left(at);
-      shellBuffer_.remove(0, end + 1);
-      if (!pending_) return;
-      pending_ = false;
-      if (serialTest_) serialSeq_ = -1;
-      serialTest_ = false;
-      term_->setTestPrompt(false);
-      if (!commandOutput.isEmpty()) term_->writeData(QString::fromUtf8(commandOutput));
-      term_->finish();
-      updateControls();
-    });
+    connect(&shell_, &QProcess::readyRead, this, [this] { readShellOutput(); });
     connect(&shell_, &QProcess::finished, this, [this](int, QProcess::ExitStatus) {
       if (active_) disconnectServer("SSH 会话已断开");
+    });
+    connect(&collector_, &QProcess::readyRead, this, [this] { readCollectorOutput(); });
+    connect(&collector_, &QProcess::finished, this, [this](int, QProcess::ExitStatus) { finishCollectorTest(); });
+    connect(&collector_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+      if (collectorTest_ && error == QProcess::FailedToStart) {
+        term_->writeData(collector_.errorString());
+        finishCollectorTest();
+      }
     });
     updateControls();
     QTimer::singleShot(0, this, [this] { selectInputSource(); });
@@ -638,6 +621,7 @@ protected:
     shell_.kill();
     if (shell_.state() != QProcess::NotRunning) shell_.waitForFinished(500);
     if (ssh_.state() != QProcess::NotRunning) ssh_.waitForFinished(500);
+    if (collector_.state() != QProcess::NotRunning) collector_.waitForFinished(500);
     QWidget::closeEvent(event);
   }
 
@@ -664,13 +648,14 @@ private:
   }
 
   void updateControls() {
+    const bool shellAvailable = shellReady_ && !pending_ && !interactiveTest();
     mode_->setEnabled(!active_);
     connect_->setText(active_ ? "断开" : "连接");
     previewStart_->setEnabled(shellReady_ && !pending_);
-    taskTeam_->setEnabled(shellReady_ && !pending_);
-    prepareTask_->setEnabled(shellReady_ && !pending_);
-    startTask_->setEnabled(shellReady_ && !pending_ && online_ && videoAvailable_ && taskStage_ == "waiting_start");
-    resetTask_->setEnabled(shellReady_ && !pending_ && online_ && taskStage_ != "preview");
+    taskTeam_->setEnabled(shellAvailable);
+    prepareTask_->setEnabled(shellAvailable);
+    startTask_->setEnabled(shellAvailable && online_ && videoAvailable_ && taskStage_ == "waiting_start");
+    resetTask_->setEnabled(shellAvailable && online_ && taskStage_ != "preview");
     confidence_->setEnabled(online_ && hasDetector_);
     apply_->setEnabled(online_ && hasDetector_ && !setting_);
   }
@@ -719,13 +704,26 @@ private:
     shellBuffer_.clear();
     pending_ = false;
     shellReady_ = false;
-    shell_.start(sshPath_, sshArgs_ + QStringList{"-T", "--", target_});
+    const auto nonce = QUuid::createUuid().toString(QUuid::Id128).toLatin1();
+    const QByteArray done = "__GC_DONE_" + nonce + "__";
+    const QByteArray password = "__GC_SUDO_" + nonce + "__";
+    shellDone_ = '\x1f' + done;
+    sudoPrompt_ = '\x1f' + password;
+    const auto remoteShell = QStringLiteral(
+      "stty -echo -onlcr; export TERM=dumb PS1='' PS2='' PAGER=cat SYSTEMD_PAGER=cat; "
+      "export SUDO_PROMPT=\"$(printf '\\037%2')\"; "
+      "export PROMPT_COMMAND='printf \"\\n\\037%1%s\\n\" \"$?\"'; "
+      "exec bash --noprofile --norc --noediting -i").arg(QString::fromLatin1(done), QString::fromLatin1(password));
+    shell_.start(sshPath_, sshArgs_ + QStringList{"-tt", "--", target_, remoteShell});
     poll_.start(750);
     poll();
   }
 
   void disconnectServer(const QString &message = "未连接") {
     active_ = online_ = hasDetector_ = videoAvailable_ = false;
+    collectorTest_ = false;
+    collector_.kill();
+    collectorBuffer_.clear();
     poll_.stop();
     for (const auto &reply : {statusReply_, setting_})
       if (reply) reply->abort();
@@ -736,9 +734,10 @@ private:
     shellBuffer_.clear();
     shellReady_ = false;
     serialTest_ = false;
+    closePasswordPrompt();
     serialLines_.clear();
     serialSeq_ = -1;
-    serialFrames_->clear();
+    renderSerial();
     term_->setPrompt("$");
     term_->setTestPrompt(false);
     term_->showNotice("未连接");
@@ -766,7 +765,7 @@ private:
         status_->setText(shellReady_ ? "等待画面服务" : "正在连接香橙派");
         stageLabel_->setText("阶段  —");
         showSerial();
-        if (shellReady_ && !pending_ && !serialTest_ && !previewRequested_) runPreview("ensure-preview");
+        if (shellReady_ && !pending_ && !interactiveTest() && !previewRequested_) runPreview("ensure-preview");
       } else {
         const auto confidence = data.value("confidence");
         if (!hasDetector_ && confidence.isDouble()) confidence_->setValue(confidence.toDouble());
@@ -782,6 +781,7 @@ private:
         status_->setText(videoAvailable_ ? "已连接" : "已连接 · 最近 2 秒未收到新画面");
       }
       if (serialTest_) stageLabel_->setText("阶段  serial_test_node");
+      if (collectorTest_) stageLabel_->setText("阶段  DataCollector");
       updateVideoMode();
       updateControls();
     });
@@ -800,14 +800,7 @@ private:
       frames.append(frame.toString());
     }
     const qint64 seq = serial.value("seq").toInteger(-1);
-    if (frames.isEmpty()) {
-      serialSeq_ = -1;
-      if (!serialLines_.isEmpty()) {
-        serialLines_.clear();
-        serialFrames_->clear();
-      }
-      return;
-    }
+    if (frames.isEmpty()) return;
     if (serialSeq_ >= 0 && seq >= serialSeq_) {
       // seq 是服务端累计帧数，两次轮询之间新来的帧一定在列表末尾。
       const int fresh = static_cast<int>(qMin<qint64>(seq - serialSeq_, frames.size()));
@@ -816,7 +809,7 @@ private:
       serialLines_ = frames;
     }
     serialSeq_ = seq;
-    while (serialLines_.size() > 300) serialLines_.removeFirst();
+    trimSerialHistory();
     renderSerial();
   }
 
@@ -837,10 +830,18 @@ private:
       start = shellBuffer_.indexOf('\x1e', start);
     }
     if (changed) {
-      while (serialLines_.size() > 300) serialLines_.removeFirst();
+      trimSerialHistory();
       renderSerial();
     }
     return start < 0;
+  }
+
+  void trimSerialHistory() {
+    int sent = 0, received = 0;
+    for (qsizetype i = serialLines_.size(); i > 0; --i) {
+      auto &count = serialLines_[i - 1].startsWith("TX ") ? sent : received;
+      if (++count > 300) serialLines_.removeAt(i - 1);
+    }
   }
 
   void renderSerial() {
@@ -852,6 +853,8 @@ private:
       if (command != "全部" && commandOf(line) != command) continue;
       shown.append(line);
     }
+    if (shown == renderedSerialLines_) return;
+    renderedSerialLines_ = shown;
     auto *scroll = serialFrames_->verticalScrollBar();
     const bool atEnd = scroll->value() == scroll->maximum();
     const auto previousPosition = scroll->value();
@@ -907,8 +910,109 @@ private:
     });
   }
 
+  void readShellOutput() {
+    auto output = shell_.readAll();
+    logTerminal(output);
+    shellBuffer_ += output;
+    if (serialTest_ && !readTestFrames()) return;
+    const auto done = shellBuffer_.indexOf(shellDone_);
+    if (done >= 0) {
+      const auto end = shellBuffer_.indexOf('\n', done + shellDone_.size());
+      if (end < 0) return;
+      const auto beforePrompt = shellBuffer_.left(done);
+      shellBuffer_.remove(0, end + 1);
+      if (!shellReady_) {
+        shellReady_ = true;
+        term_->reset();
+      } else {
+        pending_ = false;
+        closePasswordPrompt();
+        if (serialTest_) serialSeq_ = -1;
+        serialTest_ = false;
+        term_->setTestPrompt(false);
+        if (!beforePrompt.trimmed().isEmpty()) term_->writeData(QString::fromUtf8(beforePrompt));
+      }
+      term_->finish();
+      updateControls();
+    }
+    if (!shellReady_) return;
+    if (pending_ && shellBuffer_.endsWith(sudoPrompt_)) {
+      shellBuffer_.chop(sudoPrompt_.size());
+      if (!shellBuffer_.isEmpty()) term_->writeData(QString::fromUtf8(shellBuffer_));
+      shellBuffer_.clear();
+      showPasswordPrompt();
+      return;
+    }
+    // Python 的 input() 输出提示符后等待输入，此时将终端交给测试节点。
+    if (serialTest_ && pending_ && shellBuffer_.endsWith("cmd> ")) {
+      shellBuffer_.chop(5);
+      if (!shellBuffer_.isEmpty()) term_->writeData(QString::fromUtf8(shellBuffer_));
+      shellBuffer_.clear();
+      pending_ = false;
+      term_->setTestPrompt(true);
+      term_->finish();
+      updateControls();
+      return;
+    }
+    const auto complete = shellBuffer_.lastIndexOf('\n') + 1;
+    if (complete > 0) {
+      term_->writeData(QString::fromUtf8(shellBuffer_.left(complete)));
+      shellBuffer_.remove(0, complete);
+    }
+  }
+
+  void showPasswordPrompt() {
+    if (passwordDialog_) return;
+    auto *dialog = new QInputDialog(this);
+    passwordDialog_ = dialog;
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowModality(Qt::WindowModal);
+    dialog->setWindowTitle("sudo 密码");
+    dialog->setLabelText("请输入香橙派账户的 sudo 密码");
+    dialog->setTextEchoMode(QLineEdit::Password);
+    connect(dialog, &QDialog::finished, this, [this, dialog](int result) {
+      if (passwordDialog_ != dialog) return;
+      passwordDialog_.clear();
+      if (result == QDialog::Accepted) {
+        auto password = dialog->textValue().toUtf8();
+        dialog->setTextValue({});
+        password += '\n';
+        shell_.write(password);
+        password.fill('\0');
+      } else {
+        shell_.write("\x03", 1);
+      }
+    });
+    dialog->show();
+  }
+
+  void closePasswordPrompt() {
+    auto dialog = passwordDialog_;
+    passwordDialog_.clear();
+    if (dialog) dialog->reject();
+  }
+
+  void sendShellCommand(const QString &text) {
+    // PTY 按行读取。短行传输整段脚本，解码后在当前 Bash 执行，保留换行及 source 的效果。
+    const auto encoded = text.toUtf8().toBase64();
+    QByteArray command = "eval \"$(base64 -d <<'__GC_COMMAND__'\n";
+    for (qsizetype at = 0; at < encoded.size(); at += 512) command += encoded.mid(at, 512) + '\n';
+    command += "__GC_COMMAND__\n)\"\n";
+    shell_.write(command);
+  }
+
   // 远端执行完会输出 __GC_DONE__ 和退出码，收到标记后才允许输入下一条命令。
   void execute(const QString &text) {
+    if (collectorTest_) {
+      if (!pending_ && collector_.state() == QProcess::Running) {
+        pending_ = true;
+        term_->waitForOutput();
+        logTerminal((collectorPrompt_ + text + "\n").toUtf8());
+        collector_.write((text + "\n").toUtf8());
+        updateControls();
+      }
+      return;
+    }
     if (text.trimmed().isEmpty() || !active_ || !shellReady_ || shell_.state() != QProcess::Running || pending_) {
       term_->finish();
       return;
@@ -928,11 +1032,11 @@ private:
     pending_ = true;
     logTerminal(("$ " + text + "\n").toUtf8());
     updateControls();
-    shell_.write((remote + "\nprintf '\\n__GC_DONE__%s\\n' $?\n").toUtf8());
+    sendShellCommand(remote);
   }
 
-  void startSerialTest(const QString &device = {}) {
-    if (!shellReady_ || pending_ || serialTest_) return;
+  void startSerialTest(const QString &device) {
+    if (!shellReady_ || pending_ || interactiveTest()) return;
     term_->setFocus();
     term_->waitForOutput();
     serialTest_ = pending_ = true;
@@ -943,18 +1047,101 @@ private:
     angleLabel_->setText("—");
     stageLabel_->setText("阶段  serial_test_node");
     updateControls();
-    // 结束标记与启动命令在同一行解析，避免测试节点把它读成第一条输入。
+    // 启动命令执行完，Bash 回到提示符时再输出结束标记。
     const auto command = QStringLiteral(
       "test_ready() { [ -x \"$1/install/tests_pkg/lib/tests_pkg/serial_test_node\" ]; }; "
-      "ws=\"$HOME/my_ws/gongchuang_ros2\"; "
+      "preview=$(readlink -f \"$HOME/.local/bin/gongchuang-preview\"); "
+      "ws=\"${preview%/tools/preview.sh}\"; "
+      "if ! test_ready \"$ws\"; then ws=\"$HOME/my_ws/gongchuang_ros2\"; fi; "
       "if ! test_ready \"$ws\"; then ws=\"$HOME/.local/share/gongchuang_ros2_sync\"; fi; "
-      "if test_ready \"$ws\"; then GONGCHUANG_SERIAL_FRAMES=1 bash \"$ws/tools/run.sh\" serial %1; "
-      "else echo '请先在香橙派编译串口测试节点'; false; fi; "
-      "printf '\\n__GC_DONE__%s\\n' $?\n").arg(device);
-    shell_.write(command.toUtf8());
+      "if test_ready \"$ws\"; then "
+      "{ ! systemctl --user is-active --quiet gongchuang-preview.service || systemctl --user stop gongchuang-preview.service; } && "
+      "GONGCHUANG_SERIAL_FRAMES=1 bash \"$ws/tools/run.sh\" serial %1; "
+      "else echo '请先在香橙派编译串口测试节点'; false; fi").arg(device);
+    sendShellCommand(command);
+  }
+
+  bool interactiveTest() const { return serialTest_ || collectorTest_; }
+
+  void startCollectorTest() {
+    if (!shellReady_ || pending_ || interactiveTest() || collector_.state() != QProcess::NotRunning) return;
+    term_->setFocus();
+    term_->waitForOutput();
+    collectorBuffer_.clear();
+    collectorTest_ = pending_ = true;
+    stageLabel_->setText("阶段  DataCollector");
+    updateControls();
+    // 单独的 SSH 进程允许结束采集时给节点发 EOF，右侧的普通 SSH 会话可以继续使用。
+    const QString command = QStringLiteral(R"(
+for ws in "$HOME/.local/share/gongchuang_ros2_current" "$HOME/my_ws/gongchuang_ros2" "$HOME/.local/share/gongchuang_ros2_sync" "$HOME/.local/share/gongchuang_ros2_preview"; do
+  [ -x "$ws/install/tests_pkg/lib/tests_pkg/data_collector" ] || continue
+  if ! pgrep -x camera_node >/dev/null; then
+    bash "$ws/tools/preview.sh" ensure-preview </dev/null || exit $?
+  fi
+  domain=$(systemctl --user show gongchuang-preview.service -p Environment --value 2>/dev/null | tr ' ' '\n' | sed -n 's/^ROS_DOMAIN_ID=\([0-9][0-9]*\)$/\1/p')
+  if [ -n "$domain" ]; then export ROS_DOMAIN_ID="$domain"; fi
+  export FASTRTPS_DEFAULT_PROFILES_FILE="$ws/tools/preview_fastdds.xml"
+  exec bash "$ws/tools/run.sh" data_collector
+done
+echo '请先在香橙派编译图像采集节点 data_collector'
+exit 1
+)");
+    logTerminal("[DataCollector] 启动图像采集\n");
+    collector_.start(sshPath_, sshArgs_ + QStringList{"-T", "-o", "ServerAliveInterval=10", "-o", "ServerAliveCountMax=2",
+      "--", target_, command});
+  }
+
+  void readCollectorOutput() {
+    const auto output = collector_.readAll();
+    if (!collectorTest_) return;
+    logTerminal(output);
+    collectorBuffer_ += output;
+    if (pending_) {
+      static const QByteArray pathPrompt = "保存路径 [assets/data]> ";
+      static const QByteArray namePrompt = "文件名前缀 [frame]> ";
+      static const QByteArray commandPrompt = "collect> ";
+      for (const auto &prompt : {pathPrompt, namePrompt, commandPrompt}) {
+        const auto at = collectorBuffer_.indexOf(prompt);
+        if (at < 0 || (at > 0 && collectorBuffer_[at - 1] != '\n')) continue;
+        if (at > 0) term_->writeData(QString::fromUtf8(collectorBuffer_.left(at)));
+        collectorBuffer_.remove(0, at + prompt.size());
+        pending_ = false;
+        collectorPrompt_ = QString::fromUtf8(prompt);
+        term_->setTestPrompt(true, collectorPrompt_.chopped(1), true);
+        term_->finish(prompt == pathPrompt ? QStringLiteral("assets/data") : QString());
+        updateControls();
+        break;
+      }
+    }
+    const auto end = collectorBuffer_.lastIndexOf('\n');
+    if (end >= 0) {
+      term_->writeData(QString::fromUtf8(collectorBuffer_.left(end + 1)));
+      collectorBuffer_.remove(0, end + 1);
+    }
+  }
+
+  void stopCollectorTest() {
+    pending_ = true;
+    term_->waitForOutput();
+    collector_.closeWriteChannel();
+    updateControls();
+  }
+
+  void finishCollectorTest() {
+    if (!collectorTest_) return;
+    readCollectorOutput();
+    collectorTest_ = pending_ = false;
+    term_->waitForOutput();
+    if (!collectorBuffer_.isEmpty()) term_->writeData(QString::fromUtf8(collectorBuffer_));
+    collectorBuffer_.clear();
+    term_->setTestPrompt(false);
+    term_->finish();
+    updateControls();
+    poll();
   }
 
   void runPreview(const QString &action) {
+    if (interactiveTest()) return;
     previewRequested_ = true;
     execute(QStringLiteral(
       "if [ -x \"$HOME/.local/bin/gongchuang-preview\" ]; then "
@@ -984,18 +1171,24 @@ private:
   QComboBox *serialDirection_{new QComboBox}, *serialCommand_{new QComboBox};
   QPushButton *serialClear_{new QPushButton("清除")};
   QStringList serialLines_;
+  QStringList renderedSerialLines_;
   qint64 serialSeq_{-1};
   QLabel *status_{new QLabel("未连接")};
   Terminal *term_{new Terminal};
   QNetworkAccessManager http_;
   SafetyTuning *safety_{};
   QPointer<QNetworkReply> statusReply_, setting_;
-  QProcess ssh_, shell_, who_;
+  QProcess ssh_, shell_, who_, collector_;
+  QPointer<QInputDialog> passwordDialog_;
   QFile terminalLog_;
   QTimer poll_;
   QByteArray shellBuffer_;
+  QByteArray shellDone_, sudoPrompt_;
+  QByteArray collectorBuffer_;
+  QString collectorPrompt_;
   bool pending_{false};
   bool serialTest_{false};
+  bool collectorTest_{false};
   bool shellReady_{false};
   bool previewRequested_{false};
   QString target_, sshPath_, sshError_;

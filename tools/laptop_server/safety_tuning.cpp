@@ -814,15 +814,34 @@ void SafetyTuning::showFrame() {
       cv::drawMarker(canvas, pixel, {70, 180, 0}, cv::MARKER_CROSS, 16, thickness, cv::LINE_AA);
   };
   QImage preview = image_;
-  if (!boxes.isEmpty() || (!safety_enabled_ && !overlays_.isEmpty())) {
+  const auto approach = overlays_.value("approach_error").toObject();
+  const bool has_approach_target = approach.contains("dx_px");
+  const bool within_tolerance = approach.value("within_tolerance").toBool();
+  if (!boxes.isEmpty() || (!safety_enabled_ && !overlays_.isEmpty()) || has_approach_target) {
     cv::Mat marked(preview.height(), preview.width(), CV_8UC3, preview.bits(), preview.bytesPerLine());
     for (const auto &box : boxes) draw_box(marked, box.toArray(), false);
     if (!safety_enabled_) draw_reference(marked);
+    if (has_approach_target) {
+      const int dx = static_cast<int>(approach.value("dx_px").toDouble());
+      const int dy = static_cast<int>(approach.value("dy_px").toDouble());
+      const auto text = cv::format("(%+d, %+d) px", dx, dy);
+      const cv::Point origin(10, std::max(24, marked.rows / 12));
+      const cv::Scalar color = within_tolerance ? cv::Scalar{80,255,80} : cv::Scalar{30,210,250};
+      cv::putText(marked, text, origin, cv::FONT_HERSHEY_SIMPLEX, font_size, {0,0,0}, thickness + 2, cv::LINE_AA);
+      cv::putText(marked, text, origin, cv::FONT_HERSHEY_SIMPLEX, font_size, color, thickness, cv::LINE_AA);
+    }
   }
   const auto stage = overlays_.value("stage").toString();
   const auto title = stage.isEmpty() ? QString("waiting") : QString(stage).replace("/", " / ");
   views_[0]->setImage(preview, {}, title);
-  frame_info_->setText(QString("%1 × %2").arg(image_.width()).arg(image_.height()));
+  if (approach.isEmpty()) {
+    frame_info_->setText(QString("%1 × %2").arg(image_.width()).arg(image_.height()));
+  } else {
+    const int old_limit = approach.value("tolerance_px").toInt();
+    const auto state = has_approach_target ? (within_tolerance ? "已对齐" : "未对齐") : "未看到目标";
+    frame_info_->setText(QString("阈值 (%1, %2) px  ·  %3")
+      .arg(approach.value("dx_thres").toInt(old_limit)).arg(approach.value("dy_thres").toInt(old_limit)).arg(state));
+  }
   if (!safety_enabled_) return;
   const QRect sample = selection_.isEmpty() ? image_.rect() : selection_.intersected(image_.rect());
   cv::Mat hsv_image;

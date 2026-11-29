@@ -60,13 +60,11 @@ task_node:
     point:
       # GoTo 算像素误差时用的参考点，坐标以相机原图为准。
       x0: 640.0
-      y0: 550.0
+      y0: 600.0
     distribute:
       # 前进到物块堆附近，随后用航向、定距反馈执行开局打散。
       angle: 0
-      move_ms: 5000
-      base_forward: -100
-      red_home_deg: 0  # STM32 航向，红方朝本方安全区的角度，蓝方相差 180°。
+      approach_cm: 80  # 开局定距前进到物块堆附近的距离（厘米）
     trans:
       # 候选参数：实际速度由STM32的PID决定，以下是像素误差限幅。
       search_camera_1: 30
@@ -109,12 +107,25 @@ task_node:
       camera_deg: 25
       camera_settle_ms: 700
       timeout_ms: 90000
+      clear_enabled: true
+      check_remain_cm: 15
+      check_camera_deg: 43
+      clear_min_forward_m: 0.21
+      clear_max_forward_m: 0.42
+      clear_half_width_m: 0.105
+      clear_pre_turn_deg: 15
+      clear_sweep_deg: 80
+      clear_sweep_reach_m: 0.105
+      clear_max_attempts: 2
+      clear_confirm_frames: 2
+      angle_calib_enabled: true
 
 approach_test_node:
   ros__parameters:
     color: orange
+    camera_deg: 30
+    dx_thres: 20
+    dy_thres: 20
     point:
       x0: 640.0
-      y0: 550.0
-    turn_limit_px: 100
-    move_limit_px: 180
+      y0: 600.0

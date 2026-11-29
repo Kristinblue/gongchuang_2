@@ -40,6 +40,7 @@ class Task:
         deliver_enabled = delivery_cfg.get('enabled', bool(config.get('deliver', False)))
         delivery_cfg.setdefault('width', grab.get('width', 1280))
         delivery_cfg.setdefault('height', grab.get('height', 720))
+        delivery_cfg.setdefault('red_to_blue_deg', config.get('distribute', {}).get('red_to_blue_deg', 0))
         if calibration is not None:
             delivery_cfg.setdefault('calibration', calibration)
         self.delivery = Delivery(cmd, delivery_cfg, now_ms=now_ms) if deliver_enabled else None
@@ -54,7 +55,7 @@ class Task:
             return self.go_to.camera_value
         if self.state == 'grab':
             return self.grabber.camera_deg
-        if self.state in ('seek', 'align_zone', 'deliver') and self.delivery:
+        if self.state in ('seek', 'align_zone', 'clear_check', 'deliver') and self.delivery:
             return self.delivery.camera_deg
         return self.distributor.angle
 
@@ -63,7 +64,7 @@ class Task:
         """当前阶段等待相机画面稳定的时长（毫秒）。"""
         if self.state in ('search', 'track'):
             return self.go_to.config.get('camera_settle_ms', 400)
-        if self.state in ('seek', 'align_zone', 'deliver') and self.delivery:
+        if self.state in ('seek', 'align_zone', 'clear_check', 'deliver') and self.delivery:
             return self.delivery.settle_ms
         return self.grabber.config.get('camera_settle_ms', 700)
 
@@ -74,8 +75,8 @@ class Task:
             return self.distributor.phase
         if self.state == 'grab':
             return self.grabber.phase
-        if self.state in ('deliver', 'align_zone') and self.delivery:
-            return self.delivery.subphase
+        if self.state in ('clear_check', 'deliver', 'align_zone') and self.delivery:
+            return self.delivery.subphase or self.delivery.clear_stage
         return ''
 
     def selected_key(self, camera_ready: bool = True):
@@ -129,8 +130,6 @@ class Task:
         if self.state == 'delivery_done':
             # 一趟的投放动作结束。下一趟可以选绿、黑、橙，直接搜寻。
             self.go_to.first = False
-            if self.grabber.target_key and self.grabber.target_key[0] == 'orange':
-                self.go_to.allow_orange = False
             self._change_state('search')
             return
         # 初次打散只用下位机反馈，不调用物块检测或计数。
@@ -143,8 +142,8 @@ class Task:
                 elif self.distributor.failed:
                     self._change_state(INIT_DIS_TIMEOUT)
                 return
-            if self.state in ('seek', 'align_zone', 'deliver'):
-                state = self.delivery.run(safety, now_ns)
+            if self.state in ('seek', 'align_zone', 'clear_check', 'deliver'):
+                state = self.delivery.run(safety, now_ns, objs=objs, camera_ready=camera_ready)
                 self._note(self.delivery.note)
                 if state in ('delivery_done', 'delivery_timeout'):
                     self._change_state(state)
@@ -171,6 +170,7 @@ class Task:
             safety_ahead = self.grabber._safety_ahead(safety_zones, .26)
             result = self.go_to.run(objs, now=self._now, safety_ahead=safety_ahead)
             if result:
+                self._note(self.go_to.note)
                 self.grabber.start(self.go_to.rank2_target, self.go_to.camera_value)
                 self.state = 'grab'
                 self._note(self.grabber.note)
@@ -189,7 +189,6 @@ class Task:
             self.go_to.first = self.go_to.config.get('first', True)
         if state=='distribute':
             self.distributor.reset()
-            self.go_to.allow_orange = True
         elif state=='search':
             self.go_to.reset()
             self.go_to.team = self.team

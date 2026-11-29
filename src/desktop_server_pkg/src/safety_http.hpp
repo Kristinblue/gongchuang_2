@@ -16,6 +16,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rcl_interfaces/srv/get_parameters.hpp>
 #include <rcl_interfaces/srv/set_parameters_atomically.hpp>
+#include <robot_interfaces/msg/approach_error.hpp>
 #include <robot_interfaces/msg/objects.hpp>
 #include <sensor_msgs/msg/image.hpp>
 
@@ -43,12 +44,14 @@ typename Service::Response::SharedPtr call_service(
 class SafetyHttp {
   using Image = sensor_msgs::msg::Image;
   using Objects = robot_interfaces::msg::Objects;
+  using ApproachError = robot_interfaces::msg::ApproachError;
 
 public:
   SafetyHttp(rclcpp::Node &node, httplib::Server &server, bool yolo_enabled, double point_x, double point_y,
-             std::function<Objects::ConstSharedPtr()> target, std::function<std::string()> stage)
+             std::function<Objects::ConstSharedPtr()> target, std::function<std::string()> stage,
+             std::function<ApproachError::ConstSharedPtr()> approach)
     : node_(node), yolo_enabled_(yolo_enabled), point_x_(point_x), point_y_(point_y),
-      target_(std::move(target)), stage_(std::move(stage)) {
+      target_(std::move(target)), stage_(std::move(stage)), approach_(std::move(approach)) {
     read_ = node_.create_client<Read>("safety_detector_node/get_parameters");
     write_ = node_.create_client<Write>("safety_detector_node/set_parameters_atomically");
     server.Get("/safety/hsv", [this](const auto &, auto &response) { read_hsv(response); });
@@ -190,6 +193,15 @@ private:
         write_box(json, box);
       }
     }
+    const auto approach = approach_();
+    if (approach && target_stamp_fresh(approach->header, image.header, 500'000'000)) {
+      json << ",\"approach_error\":{\"dx_thres\":" << approach->dx_thres << ",\"dy_thres\":" << approach->dy_thres;
+      if (approach->target_visible && std::isfinite(approach->dx_px) && std::isfinite(approach->dy_px)) {
+        json << ",\"dx_px\":" << approach->dx_px << ",\"dy_px\":" << approach->dy_px
+             << ",\"within_tolerance\":" << (approach->within_tolerance ? "true" : "false");
+      }
+      json << '}';
+    }
     json << ",\"stage\":" << std::quoted(stage_()) << '}';
     return json.str();
   }
@@ -240,6 +252,7 @@ private:
   double point_x_, point_y_;
   std::function<Objects::ConstSharedPtr()> target_;
   std::function<std::string()> stage_;
+  std::function<ApproachError::ConstSharedPtr()> approach_;
   rclcpp::Client<Read>::SharedPtr read_;
   rclcpp::Client<Write>::SharedPtr write_;
   rclcpp::Subscription<Image>::SharedPtr camera_;

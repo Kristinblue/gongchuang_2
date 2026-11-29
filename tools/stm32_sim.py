@@ -14,7 +14,7 @@ import sys
 import time
 
 START = b'\xaa\x55'
-CODES = {1: '前进', 2: '转向', 3: '夹爪', 4: '相机', 5: '相对转角', 6: '角度校准（保留）', 7: '距离直行', 8: '停车'}
+CODES = {1: '前进', 2: '转向', 3: '夹爪', 4: '相机', 5: '相对转角', 6: '角度校准', 7: '距离直行', 8: '停车'}
 
 
 def checksum(frame):
@@ -45,6 +45,7 @@ class Sim:
         self.angle_turn_limit = angle_turn_limit * motion_scale
         self.motion_scale = motion_scale
         self.x = self.y = self.yaw = 0.0
+        self.yaw_offset = 0.0
         self.speed = self.turn = 0.0
         self.gripper = 0
         self.camera = 0
@@ -85,6 +86,8 @@ class Sim:
             self.speed = 0.0
             self.turn_target = self.yaw - math.radians(value)
             self.turn = math.copysign(self.angle_turn_limit, -value) if value else 0.0
+        elif command == 6:
+            self.yaw_offset = math.radians(value % 360) - self.yaw
         elif command == 7:
             self.turn = 0.0
             self.turn_target = None
@@ -338,7 +341,7 @@ def main():
                 os.write(master, pack(7, 0))  # 协议只定义命令位，内容不用于判断。
                 sim.straight_done = False
             if opened and (link is None or now - last_pose <= .5) and now - last_angle >= 0.05:
-                os.write(master, pack(1, round(math.degrees(sim.yaw)) % 360))
+                os.write(master, pack(1, round(math.degrees(sim.yaw + sim.yaw_offset)) % 360))
                 last_angle = now
             if now - sim.last_report > 1.0:
                 sim.last_report = now

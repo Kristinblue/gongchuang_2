@@ -18,17 +18,19 @@
 
 正式任务选择红方或蓝方后点「应用队伍」，香橙派会启动正式任务节点并进入「等待启动」。有新画面后，可由 STM32 发 `00, 1`，也可点「启动任务」。STM32 发 `00, 2` 或点「复位任务」会停车并清空本场，回到「等待启动」。复位后沿用已选队伍。切换到正式任务前先退出实车串口测试。
 
-「测试节点」菜单列出 ROS 节点原名。选 `approach_test_node` 会启动 YOLO 和靠近测试，使用 `assets/models/train5.rknn`。误差发到 `/approach_test/command`。选 `camera_test_node` 会记录分辨率和实际帧率。客户端的靠近测试会发布运动命令，再由模拟串口打包。点「结束测试」回到原图。摄像头以 YUYV、10 fps 采图。
+在「测试节点」点「运行靠近测试」，会启动 YOLO 和靠近节点，并打开 `/dev/ttyS6`。模型由 `robot.yaml` 中 `inference_node.ros__parameters.yolo.model_path` 指定，相对路径以仓库根目录为准。该值留空时使用 `assets/models/train5.rknn`。更改模型后要重启测试。误差发到 `/approach_test/command`。串口就绪后会设置摄像头俯角，底盘通过同一菜单的「开始靠近」和「停车」控制。选 `camera_test_node` 会记录分辨率和实际帧率。点「结束测试」回到原图。摄像头以 YUYV、10 fps 采图。
 
-「运行串口测试 · `serial_test_node`」可选「模拟串口」或「实车串口 · `/dev/ttyS6`」。右侧终端出现 `cmd>` 后可输入 `move_straight 30`、`move_straight_dis 20`、`move_turn -50`、`move_turn_angle 30` 或 `stop`。`quit` 或「结束测试」会回到 SSH 提示符。实车测试前先腾出串口。
+选「图像采集 · DataCollector」会在右侧终端打开采集。保存路径预填 `assets/data`，可在末尾追加 `\11_29_7`，再输入文件名前缀或回车使用 `frame`。`start` 开始或继续，`pause` 暂停，`stop` 保存本次结果并回到路径输入。点「结束测试」退出采集，回到原来的 SSH 提示符。图片保存在香橙派。
 
-右侧「串口」页显示串口是否打开和十六进制字节。`TX` 是发出，`RX` 是收到的有效帧。选择模拟串口时，由 `stm32_sim.py` 提供伪串口，串口页沿用相同的显示方式。
+「运行串口测试 · `serial_test_node`」使用实车串口 `/dev/ttyS6`。客户端先停止预览服务，释放串口。右侧终端出现 `cmd>` 后可输入 `move_straight 30`、`move_straight_dis 20`、`move_turn -50`、`move_turn_angle 30` 或 `stop`。`quit` 或「结束测试」会回到 SSH 提示符。
+
+右侧「串口」页显示串口是否打开和十六进制字节。`TX` 是发出，`RX` 是收到的有效帧。客户端分别保留最近 300 条 TX 和 300 条 RX，筛选只影响显示。
 
 运行 `serial_test_node` 时，这一页显示当前测试的完整协议帧。蓝色 `TX` 是发送帧，红色 `RX` 是校验通过的接收帧。界面支持按收发方向和命令位筛选。
 
 SSH 终端会把输入命令和收到的标准输出、错误输出写到本机。下一次连接会覆盖记录，可以随时删除。
 
-在 `$` 或 `cmd>` 提示符后直接输入。左右键移动光标，上下键翻历史。输出可以拖选、双击选词和按 `Ctrl+C` 复制，命令行支持 `Ctrl+V` 粘贴。
+在 `$` 提示符下，`Ctrl+V` 会保留多行命令的换行，`Shift+Enter` 可以手动换行，按 `Enter` 执行整段。`sudo` 请求密码时，客户端会弹出隐藏输入的对话框，密码不写入终端记录。命令运行时，未选中文字的 `Ctrl+C` 会中断远端命令。`cmd>` 专用测试提示符仍按行接收命令。左右键移动光标，上下键翻历史，选中输出时可用 `Ctrl+C` 复制。
 
 ```powershell
 Get-Content "$env:LOCALAPPDATA/Gongchuang/GongchuangClient/ssh-terminal.log" -Encoding utf8 -Wait -Tail 30

@@ -19,7 +19,8 @@ def nodes(context):
     with open(config, encoding='utf-8') as stream:
         settings = yaml.safe_load(stream) or {}
     yolo = settings.get('inference_node', {}).get('ros__parameters', {}).get('yolo', {})
-    model = model or yolo.get('model_path', '')
+    if mode != 'camera_test':
+        model = model or yolo.get('model_path', '')
     trans = settings.get('task_node', {}).get('ros__parameters', {}).get('trans', {})
     # 预览上画的参考点跟当前模式保持一致：靠近测试用 approach_test_node，其余用任务节点。
     point_section = 'approach_test_node' if mode == 'approach' else 'task_node'
@@ -79,9 +80,13 @@ def nodes(context):
     if uart:
         actions.append(node('communication_pkg', 'serial_node', team=value('team'), max_pitch_deg=camera.get('max_pitch_deg', 80), **{'uart.device': uart}))
     if mode == 'approach':
-        overrides = {'drive': bool(uart) and not simulate_uart, 'publish_motion': simulate_uart}
+        overrides = {'drive': bool(uart) and not simulate_uart, 'publish_motion': simulate_uart,
+                     'camera_settle_ms': trans.get('camera_settle_ms', 400)}
         if value('color'):
             overrides['color'] = value('color')
+        for name in ('dx_thres', 'dy_thres'):
+            if value(name):
+                overrides[name] = int(value(name))
         actions.append(node('tests_pkg', 'approach_test_node', **overrides))
     elif mode == 'camera_test':
         actions.append(node('tests_pkg', 'camera_test_node'))
@@ -91,8 +96,8 @@ def nodes(context):
                 **calib_overrides}
         if value('sim_distribute') == 'true':
             task.update({'distribute.use_sim_clock': True, 'delivery.enabled': value('safety_detector') == 'true',
-                         'distribute.move_ms': 3100,
-                         'distribute.red_home_deg': 90,
+                         'distribute.approach_cm': 55,
+                         'distribute.red_to_blue_deg': 270,
                          'grab.camera_deg': 50, 'grab.near_y': 650})
         if value('delivery') in ('true', 'false'):
             task['delivery.enabled'] = value('delivery') == 'true'
@@ -122,5 +127,7 @@ def generate_launch_description():
         DeclareLaunchArgument('safety_detector', default_value='false'),
         DeclareLaunchArgument('delivery', default_value=''),
         DeclareLaunchArgument('color', default_value=''),
+        DeclareLaunchArgument('dx_thres', default_value='', description='Zero the turn error below this many pixels'),
+        DeclareLaunchArgument('dy_thres', default_value='', description='Zero the straight error below this many pixels'),
         OpaqueFunction(function=nodes),
     ])

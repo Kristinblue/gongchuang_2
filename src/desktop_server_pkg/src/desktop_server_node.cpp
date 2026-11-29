@@ -14,6 +14,7 @@
 #include <opencv2/opencv.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/image.hpp>
+#include <robot_interfaces/msg/approach_error.hpp>
 #include <robot_interfaces/msg/match_state.hpp>
 #include <robot_interfaces/msg/feedback.hpp>
 #include <robot_interfaces/msg/serial_frame.hpp>
@@ -27,6 +28,7 @@
 using namespace std::chrono_literals;
 using Image = sensor_msgs::msg::Image;
 using Objects = robot_interfaces::msg::Objects;
+using ApproachError = robot_interfaces::msg::ApproachError;
 using RobotState = robot_interfaces::msg::State;
 using Feedback = robot_interfaces::msg::Feedback;
 using SerialFrame = robot_interfaces::msg::SerialFrame;
@@ -85,6 +87,13 @@ public:
         std::lock_guard lock(mutex_);
         selected_ = std::move(message);
       });
+    if (mode == "approach") {
+      approach_ = create_subscription<ApproachError>("approach_test/error", rclcpp::SensorDataQoS().keep_last(1),
+        [this](ApproachError::ConstSharedPtr message) {
+          std::lock_guard lock(mutex_);
+          approach_error_ = std::move(message);
+        });
+    }
     status_ = create_subscription<MatchState>("match/state", rclcpp::QoS(1).transient_local(),
       [this](const MatchState &message) {
         std::lock_guard lock(mutex_);
@@ -211,11 +220,14 @@ public:
       }, [this] {
         std::lock_guard lock(mutex_);
         return phase_.empty() ? stage_ : stage_ + "/" + phase_;
+      }, [this] {
+        std::lock_guard lock(mutex_);
+        return approach_error_;
       });
     if (!server_.bind_to_port(host, port)) throw std::runtime_error("无法监听 HTTP 端口");
     // HTTP 接请求和图像压缩各跑各的，ROS 的 spin 在 main() 里继续接话题和参数服务回复。
     http_ = std::thread([this] { server_.listen_after_bind(); });
-    encode_ = std::thread([=] { encode_loop(width, height, point_x, point_y); });
+    encode_ = std::thread([=] { encode_loop(width, height, point_x, point_y, mode == "approach"); });
     RCLCPP_INFO(get_logger(), "[DesktopServer] http://%s:%d (%s)", host.c_str(), port, source.c_str());
   }
 
@@ -252,8 +264,9 @@ private:
   }
 
   // 每 100 ms 检查一次。先在锁内取出最新画面和状态，缩放、画框和压缩都放在锁外。
-  void encode_loop(int width, int height, double point_x, double point_y) {
+  void encode_loop(int width, int height, double point_x, double point_y, bool show_approach) {
     Image::ConstSharedPtr last;
+    ApproachError::ConstSharedPtr last_approach;
     int last_quality = 0;
     bool last_target = false;
     std::string last_stage;
@@ -266,21 +279,24 @@ private:
         continue;
       }
       Image::ConstSharedPtr image;
+      ApproachError::ConstSharedPtr approach;
       Objects::ConstSharedPtr selected;
       std::string stage;
       std::optional<int> angle;
       {
         std::lock_guard lock(mutex_);
         if (video_available()) image = newest_;
+        approach = approach_error_;
         selected = selected_;
         stage = stage_;
         angle = camera_angle_;
       }
+      if (approach && (!image || !target_stamp_fresh(approach->header, image->header, 500'000'000))) approach.reset();
       // 目标框允许略滞后于最新画面（跨节点流水线延时），避免黄框在 HTTP 轮询间隙闪烁。
       const int quality = quality_;
       const bool has_target = image && (stage == "track" || stage == "grab") && selected &&
         target_stamp_fresh(selected->header, image->header) && !selected->items.empty();
-      if (image && (image != last || quality != last_quality || has_target != last_target ||
+      if (image && (image != last || approach != last_approach || quality != last_quality || has_target != last_target ||
           stage != last_stage || angle != last_angle) && image->encoding == "bgr8" &&
           image->width && image->height && image->step >= image->width * 3 &&
           image->data.size() >= static_cast<size_t>(image->step) * image->height) {
@@ -315,6 +331,20 @@ private:
           }
           if (angle) cv::putText(small, "cam_angle: " + std::to_string(*angle), {10,52},
             cv::FONT_HERSHEY_SIMPLEX, .5, {30,210,250}, 1, cv::LINE_AA);
+          if (show_approach) {
+            std::string label = "Waiting for detections";
+            if (approach) {
+              label = approach->target_visible
+                ? cv::format("(%+d, %+d) px  |  limits (%d, %d) px  |  %s",
+                    static_cast<int>(approach->dx_px), static_cast<int>(approach->dy_px),
+                    approach->dx_thres, approach->dy_thres, approach->within_tolerance ? "Aligned" : "Outside tolerance")
+                : cv::format("No target  |  limits (%d, %d) px", approach->dx_thres, approach->dy_thres);
+            }
+            const cv::Point origin(10, 74);
+            const cv::Scalar color = approach && approach->within_tolerance ? cv::Scalar{80,255,80} : cv::Scalar{30,210,250};
+            cv::putText(small, label, origin, cv::FONT_HERSHEY_SIMPLEX, .5, {0,0,0}, 3, cv::LINE_AA);
+            cv::putText(small, label, origin, cv::FONT_HERSHEY_SIMPLEX, .5, color, 1, cv::LINE_AA);
+          }
           // 新 JPEG 编好后再换掉缓存。正在发送上一张的客户端仍持有它自己的 shared_ptr。
           auto jpeg = std::make_shared<std::vector<uchar>>();
           if (cv::imencode(".jpg", small, *jpeg, {cv::IMWRITE_JPEG_QUALITY, quality})) {
@@ -329,6 +359,7 @@ private:
           RCLCPP_WARN(get_logger(), "[DesktopServer] %s", error.what());
         }
         last = image;
+        last_approach = approach;
         last_quality = quality;
         last_target = has_target;
         last_stage = stage;
@@ -354,6 +385,7 @@ private:
   uint64_t frames_{0};
   std::optional<int> camera_angle_;
   Objects::ConstSharedPtr selected_;
+  ApproachError::ConstSharedPtr approach_error_;
   rclcpp::Client<ReadSettings>::SharedPtr read_settings_;
   rclcpp::Client<WriteSettings>::SharedPtr write_settings_;
   RobotState serial_state_;
@@ -364,6 +396,7 @@ private:
   rclcpp::Subscription<Feedback>::SharedPtr feedback_;
   rclcpp::Subscription<RobotState>::SharedPtr robot_;
   rclcpp::Subscription<Objects>::SharedPtr target_;
+  rclcpp::Subscription<ApproachError>::SharedPtr approach_;
   rclcpp::Subscription<Image>::SharedPtr input_;
   rclcpp::Subscription<MatchState>::SharedPtr status_;
 };

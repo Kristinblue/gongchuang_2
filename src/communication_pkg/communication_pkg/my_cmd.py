@@ -84,7 +84,7 @@ class MyCMD:
 
     def angle_calib(self, angle:int):
         """绝对角度校准，利用安全区的，之后具体规定"""
-        self._send(Command.ANGLE_CALIB, angle)
+        self._send(Command.ANGLE_CALIB, round(angle) % 360)
 
     def move_stop(self):
         """08停车，并清除旧的前进和转向误差，不改变夹爪。"""

@@ -87,7 +87,6 @@ class GoTo:
         self.first, self.team, self.cmd = first, team, cmd
         self.config = config or {}
         self.camera = CameraModel.from_config(self.config.get('calibration', (.122, .149)))
-        self.allow_orange = True
         self.skip_point = None
         self.skip_name = None
         self.skip_until = float('-inf')
@@ -104,7 +103,7 @@ class GoTo:
 
     def _targets(self, material):
         kinds = ('green',) if self.first else ('green','black','orange')
-        return [obj for obj in material if obj['name'] in kinds and (self.allow_orange or obj['name'] != 'orange')]
+        return [obj for obj in material if obj['name'] in kinds]
 
     def _unobstructed_candidates(self, visible, now=None):
         """用射线 + 进爪通道法筛选第一层不被遮挡的候选目标，不依赖距离截断。"""
@@ -343,7 +342,7 @@ class GoTo:
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
-                self.state, self.note = 'done', '追踪到位，停车'
+                self.state, self.note = 'done', f'追踪到位，停车 (dx={dx:.1f}, dy={dy:.1f})'
                 return True
             return False
         self.align_hits = 0

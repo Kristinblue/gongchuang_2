@@ -21,6 +21,19 @@ case "${1:-start}" in
     if [[ $1 == reset-task ]]; then service=/match/reset; fi
     exec timeout 8s ros2 service call "$service" std_srvs/srv/Trigger '{}'
     ;;
+  start-approach|stop-approach)
+    if ! systemctl --user is-active --quiet "$unit.service" ||
+       [[ $(systemctl --user show "$unit.service" -p Description --value) != 'Gongchuang approach real' ]]; then
+      echo '请先启动靠近测试的实车串口模式' >&2
+      exit 1
+    fi
+    set +u
+    source /opt/ros/humble/setup.bash
+    source install/local_setup.bash
+    set -u
+    export ROS_DOMAIN_ID=0
+    exec timeout 8s ros2 service call "/approach_test/${1%-approach}" std_srvs/srv/Trigger '{}'
+    ;;
   start)
     if [[ ! -f install/local_setup.bash ]]; then
       echo "请先运行 bash "$PWD/tools/build.sh"" >&2
@@ -30,10 +43,32 @@ case "${1:-start}" in
     launch_mode=$mode
     args=(source:=usb camera_fps:=10 camera_fourcc:=YUYV)
     ros_domain=${ROS_DOMAIN_ID:-0}
+    description="Gongchuang $mode"
+    if [[ $mode == preview || $mode == task || $mode == approach ]]; then
+      model=$(python3 - install/robot_launch/share/robot_launch/config/robot.yaml <<'PY'
+import sys
+
+import yaml
+
+with open(sys.argv[1], encoding='utf-8') as stream:
+    settings = yaml.safe_load(stream) or {}
+yolo = settings.get('inference_node', {}).get('ros__parameters', {}).get('yolo', {})
+print(yolo.get('model_path') or '')
+PY
+      )
+      if [[ -n $model ]]; then
+        if [[ $model != /* ]]; then model="$PWD/$model"; fi
+        if [[ ! -r $model ]]; then
+          echo "无法读取 robot.yaml 配置的模型 $model" >&2
+          exit 1
+        fi
+      else
+        model="$PWD/assets/models/train5.rknn"
+      fi
+    fi
     case "$mode" in
       preview)
         args+=(safety_detector:=true)
-        model="$PWD/assets/models/train5.rknn"
         if [[ -r "$model" ]]; then args+=("model:=$model"); fi
         ;;
       camera_test) ;;
@@ -43,27 +78,34 @@ case "${1:-start}" in
           echo '请选择红方或蓝方' >&2
           exit 2
         fi
-        model="$PWD/assets/models/train5.rknn"
         if [[ ! -r "$model" ]]; then
           echo "正式任务需要模型 $model" >&2
           exit 1
         fi
         launch_mode=preview
         args+=("model:=$model" uart:=/dev/ttyS6 "team:=$team" safety_detector:=true)
+        description+=" $team"
         ;;
       approach)
-        model="$PWD/assets/models/train5.rknn"
+        if [[ ${3:-real} != real ]]; then
+          echo '用法: preview.sh start approach' >&2
+          exit 2
+        fi
         if [[ ! -r "$model" ]]; then
           echo "靠近测试需要模型 $model" >&2
           exit 1
         fi
-        args+=("model:=$model" simulate_uart:=true safety_detector:=true)
+        if [[ ! -c /dev/ttyS6 || ! -r /dev/ttyS6 || ! -w /dev/ttyS6 ]]; then
+          echo '无法访问实车串口 /dev/ttyS6' >&2
+          exit 1
+        fi
+        args+=("model:=$model" safety_detector:=true uart:=/dev/ttyS6)
+        ros_domain=0
+        description+=' real'
         ;;
       *) echo "未知启动模式: $mode" >&2; exit 2 ;;
     esac
 
-    description="Gongchuang $mode"
-    if [[ $mode == task ]]; then description+=" $team"; fi
     if systemctl --user is-active --quiet "$unit.service"; then
       if [[ $(systemctl --user show "$unit.service" -p Description --value) == "$description" ]]; then
         echo "$mode 已在运行"
@@ -84,7 +126,7 @@ case "${1:-start}" in
     systemctl --user status "$unit.service" --no-pager
     ;;
   *)
-    echo "用法: bash $script [start [preview|approach|camera_test|task red|task blue]|start-task|reset-task|ensure-preview|stop|status]" >&2
+    echo "用法: bash $script [start [preview|approach|camera_test|task red|task blue]|start-approach|stop-approach|start-task|reset-task|ensure-preview|stop|status]" >&2
     exit 2
     ;;
 esac
