@@ -26,6 +26,20 @@ def nodes(context):
     point = settings.get(point_section, {}).get('ros__parameters', {}).get('point', {})
     point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 550.0))
     camera = settings.get('camera_node', {}).get('ros__parameters', {})
+    raw_calib = {} if (source == 'http' or value('sim_distribute') == 'true') else (camera.get('calibration') or {})
+    calib_overrides = {
+        'calibration.calib_width': int(raw_calib.get('calib_width', camera.get('width', 1280))),
+        'calibration.calib_height': int(raw_calib.get('calib_height', camera.get('height', 720))),
+        'calibration.fx': float(raw_calib.get('fx', 0.0)),
+        'calibration.fy': float(raw_calib.get('fy', 0.0)),
+        'calibration.cx': float(raw_calib.get('cx', 0.0)),
+        'calibration.cy': float(raw_calib.get('cy', 0.0)),
+        'calibration.dist_coeffs': [float(v) for v in raw_calib.get('dist_coeffs', [0.0, 0.0, 0.0, 0.0, 0.0])],
+        'calibration.forward_m': float(raw_calib.get('forward_m', 0.122)),
+        'calibration.right_m': float(raw_calib.get('right_m', 0.0)),
+        'calibration.height_m': float(raw_calib.get('height_m', 0.149)),
+        'calibration.pitch_offset_deg': float(raw_calib.get('pitch_offset_deg', 0.0)),
+    }
     simulate_uart = value('simulate_uart') == 'true'
     if simulate_uart and (not uart.startswith('/dev/pts/') or mode != 'approach'):
         raise ValueError('用 tools/run.sh 为靠近测试启动 STM32 模拟器')
@@ -53,7 +67,7 @@ def nodes(context):
     actions = [
         node('desktop_server_pkg', 'desktop_server_node', camera_source=source, mode=mode, yolo_enabled=bool(model), port=int(value('port')), **{'point.x0': point_x, 'point.y0': point_y, **preview}),
         node('vision_pkg', 'perception_node', detect=bool(model), pair_safety=bool(model),
-             camera_settle_ms=trans.get('camera_settle_ms', 400)),
+             camera_settle_ms=trans.get('camera_settle_ms', 400), **calib_overrides),
         node('vision_pkg', 'camera_node', device=value('camera_device'),
              url=url, FPS=fps, FOURCC=FOURCC),
     ]
@@ -73,7 +87,8 @@ def nodes(context):
         actions.append(node('tests_pkg', 'camera_test_node'))
     elif uart:
         task = {'vision_timeout_s': float(value('vision_timeout_s')),
-                'grab.width': int(camera.get('width', 1280)), 'grab.height': int(camera.get('height', 720))}
+                'grab.width': int(camera.get('width', 1280)), 'grab.height': int(camera.get('height', 720)),
+                **calib_overrides}
         if value('sim_distribute') == 'true':
             task.update({'distribute.use_sim_clock': True, 'delivery.enabled': value('safety_detector') == 'true',
                          'distribute.move_ms': 3100,

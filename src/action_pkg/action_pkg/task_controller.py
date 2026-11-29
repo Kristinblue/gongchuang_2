@@ -28,14 +28,20 @@ class Task:
         self.x0, self.y0 = point.get('x0',640.), point.get('y0',550.)
         # Task 管阶段。InitDisributor 按动作反馈打散，GoTo 按每帧的物块位置搜寻和靠近。
         self.distributor = InitDisributor(cmd, config.get('distribute',{}), now_ms=now_ms)
-        trans = config.get('trans',{})
-        grab = config.get('grab', {})
+        calibration = config.get('calibration')
+        trans = dict(config.get('trans', {}))
+        grab = dict(config.get('grab', {}))
+        if calibration is not None:
+            trans.setdefault('calibration', calibration)
+            grab.setdefault('calibration', calibration)
         self.go_to = GoTo(self.x0, self.y0, grab.get('width', 1280), grab.get('height', 720), first=trans.get('first',True), config=trans, cmd=cmd)
         self.grabber = Grabber(cmd, self.x0, grab, now_ms=now_ms)
         delivery_cfg = dict(config.get('delivery') or {})
         deliver_enabled = delivery_cfg.get('enabled', bool(config.get('deliver', False)))
         delivery_cfg.setdefault('width', grab.get('width', 1280))
         delivery_cfg.setdefault('height', grab.get('height', 720))
+        if calibration is not None:
+            delivery_cfg.setdefault('calibration', calibration)
         self.delivery = Delivery(cmd, delivery_cfg, now_ms=now_ms) if deliver_enabled else None
         self.state = STOP
         self.frame_count = 0

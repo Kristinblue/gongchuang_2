@@ -7,6 +7,19 @@ camera_node:
     FPS: 60
     FOURCC: MJPG
     max_pitch_deg: 80  # 0度水平，向下为正；限位约80.95度，整数指令最大80度。
+    calibration:
+      # 实车标定后填入内参矩阵与畸变系数；fx/fy 为 0 时自动退化为 70° 理想针孔模型。
+      calib_width: 1280
+      calib_height: 720
+      fx: 0.0
+      fy: 0.0
+      cx: 0.0
+      cy: 0.0
+      dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+      forward_m: 0.122        # 镜头相对驱动轮轴中点的前向偏置（米）
+      right_m: 0.0            # 镜头相对驱动轮轴中点的右向偏置（米）
+      height_m: 0.149         # 镜头离地高度（米）
+      pitch_offset_deg: 0.0   # 舵机指令角到真实俯角的零点修正（度）
 
 inference_node:
   ros__parameters:

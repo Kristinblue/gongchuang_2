@@ -74,7 +74,7 @@ import math
 import time
 
 from vision_pkg.detect.objs import bottom_center, pixel_distance
-from vision_pkg.my_filter.bg_filter import ground_points, project_row
+from vision_pkg.my_filter.bg_filter import CameraModel, ground_points, project_row
 
 
 class GoTo:
@@ -86,6 +86,7 @@ class GoTo:
         self.width, self.height = width, height
         self.first, self.team, self.cmd = first, team, cmd
         self.config = config or {}
+        self.camera = CameraModel.from_config(self.config.get('calibration', (.122, .149)))
         self.allow_orange = True
         self.skip_point = None
         self.skip_name = None
@@ -110,7 +111,7 @@ class GoTo:
         if not visible:
             return []
         pts = [bottom_center(obj) for obj in visible]
-        ground, down = ground_points(pts, self.width, self.height, self.camera_value, (.122, .149))
+        ground, down = ground_points(pts, self.width, self.height, self.camera_value, self.camera)
         corridor_half = float(self.config.get('corridor_half_m', .06))
         radii = {'orange': .045, 'green': .036, 'black': .036, 'blue': .036}
 

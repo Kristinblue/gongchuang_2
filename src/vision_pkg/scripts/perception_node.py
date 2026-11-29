@@ -46,11 +46,25 @@ class PerceptionNode(Node):
     def __init__(self):
         super().__init__('perception_node')
         # 把 ROS 参数整理成 GetObjs 原来接收的配置结构。
+        calibration = {
+            'calib_width': self.declare_parameter('calibration.calib_width', 1280).value,
+            'calib_height': self.declare_parameter('calibration.calib_height', 720).value,
+            'fx': self.declare_parameter('calibration.fx', 0.).value,
+            'fy': self.declare_parameter('calibration.fy', 0.).value,
+            'cx': self.declare_parameter('calibration.cx', 0.).value,
+            'cy': self.declare_parameter('calibration.cy', 0.).value,
+            'dist_coeffs': list(self.declare_parameter('calibration.dist_coeffs', [0., 0., 0., 0., 0.]).value),
+            'forward_m': self.declare_parameter('calibration.forward_m', .122).value,
+            'right_m': self.declare_parameter('calibration.right_m', 0.).value,
+            'height_m': self.declare_parameter('calibration.height_m', .149).value,
+            'pitch_offset_deg': self.declare_parameter('calibration.pitch_offset_deg', 0.).value,
+        }
         self.config = {
             'background_filter': {
                 'enabled': self.declare_parameter('background_filter.enabled', True).value,
                 'horizontal_fov_deg': self.declare_parameter('background_filter.horizontal_fov_deg', 70.).value,
                 'horizon_margin_px': self.declare_parameter('background_filter.horizon_margin_px', 16.).value,
+                'calibration': calibration,
             },
             'tracking': {
                 'max_dist_px': self.declare_parameter('tracking.max_dist_px', 150).value,

@@ -5,41 +5,88 @@ import math
 import cv2
 import numpy as np
 
-from vision_pkg.my_filter.bg_filter import ground_points
+from vision_pkg.my_filter.bg_filter import CameraModel
 from .utils.move_runner import MoveRunner
 from .utils.my_timer import MyTimer, _ticks_ms
 
 
-def zone_pose(polygon, width, height, degrees, camera):
+def fit_quad_pixels(pixels) -> np.ndarray | None:
+    """在图像平面直接将安全区轮廓简化为 4 个原始角点（兼容 OpenCV 4.5+）。
+
+    Args:
+        pixels: N×2 像素顶点数组。
+
+    Returns:
+        4×2 四边形角点数组，无法构成凸四边形时返回 None。
+    """
+    pts = np.asarray(pixels, dtype=np.float32).reshape(-1, 1, 2)
+    if len(pts) < 4:
+        return None
+    if len(pts) == 4:
+        quad = pts.reshape(4, 2).astype(float)
+        return quad if cv2.isContourConvex(pts) else None
+    hull = cv2.convexHull(pts)
+    if len(hull) < 4:
+        return None
+    if len(hull) == 4:
+        return hull.reshape(4, 2).astype(float)
+    perimeter = cv2.arcLength(hull, True)
+    best = hull.reshape(-1, 2)
+    for fraction in np.geomspace(0.002, 0.12, 36):
+        approx = cv2.approxPolyDP(hull, float(fraction * perimeter), True).reshape(-1, 2)
+        if len(approx) == 4:
+            return approx.astype(float)
+        if len(approx) > 4:
+            best = approx
+    # 若容差步进直接跨过 4 点，按共线面积最小依次剔除冗余中点，保留真实四角。
+    cur = best.astype(float)
+    while len(cur) > 4:
+        v_prev = cur - np.roll(cur, 1, axis=0)
+        v_next = np.roll(cur, -1, axis=0) - cur
+        areas = np.abs(v_prev[:, 0] * v_next[:, 1] - v_prev[:, 1] * v_next[:, 0])
+        cur = np.delete(cur, int(np.argmin(areas)), axis=0)
+    return cur if len(cur) == 4 else None
+
+
+def zone_pose(polygon, width, height, degrees, camera=(0.122, 0.149)):
     """返回朝向安全区的单位向量、前长边距离和前长边中心。"""
     pixels = np.asarray(polygon, dtype=float)
     if len(pixels) < 4 or not np.isfinite(pixels).all():
         return None
     if (pixels.min(axis=0) < 5).any() or (pixels.max(axis=0) > [width-6, height-6]).any():
         return None
-    ground, down = ground_points(pixels, width, height, degrees, camera)
+    cam = CameraModel.from_config(camera)
+    linear_pixels = cam.undistort_pixels(pixels, width, height)
+    quad = fit_quad_pixels(linear_pixels)
+    if quad is None:
+        return None
+    corners, down = cam.ground_points(quad, width, height, degrees, undistorted=True)
     if min(down) <= .02:
         return None
-    rect = cv2.minAreaRect(ground.astype(np.float32))
-    short, long = sorted(rect[1])
-    # 前沿靠近地面，远侧围栏上沿会把投影的短边拉长。
-    if not (.22 < short < .61 and .49 < long < .86 and long-short > .08):
+    edges = np.roll(corners, -1, axis=0) - corners
+    lengths = np.linalg.norm(edges, axis=1)
+    if np.any(lengths < .15):
         return None
-    center = np.asarray(rect[0])
-    contour = ground.astype(np.float32)
-    corners = cv2.approxPolyDP(contour, .025, True).reshape(-1, 2)
+    center = corners.mean(axis=0)
     candidates = []
-    for start, end in zip(corners, np.roll(corners, -1, axis=0)):
-        edge = end-start
-        length = np.linalg.norm(edge)
-        if not (.48 < length < .87):
+    for i in range(4):
+        length = float(lengths[i])
+        adj_prev, adj_next = float(lengths[(i - 1) % 4]), float(lengths[(i + 1) % 4])
+        adj_max, adj_min = max(adj_prev, adj_next), min(adj_prev, adj_next)
+        opp_len = float(lengths[(i + 2) % 4])
+        if not (.48 < length < .87 and length > adj_max + .02 and adj_min > .18 and adj_max < .72):
             continue
-        middle = (start+end)/2
-        direction = np.array([-edge[1], edge[0]]) / length
-        if (center-middle) @ direction < 0:
+        if .5 * (length + opp_len) - .5 * (adj_prev + adj_next) <= .08:
+            continue
+        start, end = corners[i], corners[(i + 1) % 4]
+        middle = (start + end) / 2
+        direction = np.array([-edges[i, 1], edges[i, 0]]) / length
+        if (center - middle) @ direction < 0:
             direction = -direction
+        # 前沿靠近地面，远侧围栏上沿会把投影的短边拉长。
+        depth = float(np.max((corners - middle) @ direction))
         gap = float(middle @ direction)
-        if gap > 0:
+        if gap > 0 and .22 < depth < .65:
             candidates.append((direction, gap, middle))
     return min(candidates, key=lambda candidate: candidate[1], default=None)
 
@@ -49,6 +96,7 @@ class Delivery:
 
     def __init__(self, cmd, config, now_ms=_ticks_ms):
         self.cmd, self.config = cmd, config
+        self.camera = CameraModel.from_config(config.get('calibration', (.122, .149)))
         self.timer = MyTimer(now_ms)
         self.clock = MyTimer(now_ms)
         self.runner = MoveRunner(cmd, now_ms=now_ms, allow_heading_goal=True)
@@ -231,4 +279,4 @@ class Delivery:
         if capture <= self.aligned_at:
             return None
         polygon = [(p.x, p.y) for p in detection.polygon]
-        return zone_pose(polygon, self.config['width'], self.config['height'], self.camera_deg, (.122, .149))
+        return zone_pose(polygon, self.config['width'], self.config['height'], self.camera_deg, self.camera)

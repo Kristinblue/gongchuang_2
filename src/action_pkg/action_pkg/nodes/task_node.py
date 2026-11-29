@@ -36,12 +36,22 @@ class TaskNode(Node):
                                 'scatter_back_cm':8, 'scatter_push_cm':17,
                                 'scatter_drive_timeout_ms':3000}, 'grab.')
         delivery = self.parameters({'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000}, 'delivery.')
+        calibration = self.parameters({
+            'calib_width': 1280, 'calib_height': 720,
+            'fx': 0.0, 'fy': 0.0, 'cx': 0.0, 'cy': 0.0,
+            'dist_coeffs': [0.0, 0.0, 0.0, 0.0, 0.0],
+            'forward_m': 0.122, 'right_m': 0.0, 'height_m': 0.149, 'pitch_offset_deg': 0.0,
+        }, 'calibration.')
         self.use_sim_clock = self.declare_parameter('distribute.use_sim_clock', False).value
         self.sim_ns, self.sim_clock_at = 0, float('-inf')
         now_ms = (lambda: self.sim_ns // 1_000_000) if self.use_sim_clock else _ticks_ms
         # Task 调 MyCMD 的动作方法，MyCMD 发话题，SerialNode 才真正写串口。
         self.cmd = MyCMD(self.create_publisher(Command, 'robot/command', 10))
-        self.task = Task(self.cmd, {'point':point,'distribute':distribute,'trans':trans,'grab':grab,'delivery':delivery}, now_ms=now_ms)
+        self.task = Task(
+            self.cmd,
+            {'point':point, 'distribute':distribute, 'trans':trans, 'grab':grab, 'delivery':delivery, 'calibration':calibration},
+            now_ms=now_ms,
+        )
         self.safety = None
         self.safety_regions = None
         self.serial_open = False

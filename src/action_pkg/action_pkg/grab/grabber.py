@@ -10,7 +10,7 @@ scatter次数最多三次，否则一直前进打散会走的很偏
 import math
 
 from vision_pkg.detect.objs import bottom_center
-from vision_pkg.my_filter.bg_filter import project_row
+from vision_pkg.my_filter.bg_filter import CameraModel, project_row
 from ..utils.move_runner import MoveRunner
 from ..utils.my_timer import MyTimer, _ticks_ms
 
@@ -20,6 +20,7 @@ class Grabber:
 
     def __init__(self, cmd, x0, config, now_ms=_ticks_ms):
         self.cmd, self.x0, self.config = cmd, x0, config
+        self.camera = CameraModel.from_config(config.get('calibration')) if config else None
         self.timer = MyTimer(now_ms)
         self.phase_timer = MyTimer(now_ms)
         self.runner = MoveRunner(cmd, now_ms=now_ms)
@@ -425,7 +426,7 @@ class Grabber:
                   if abs(bottom_center(obj)[0]-x) <= 180]
         width, height = self.config['width'], self.config['height']
         old_y = bottom_center(self.anchor)[1]
-        expect_y = (project_row(old_y, height, width, self.camera_deg - self.anchor_deg)
+        expect_y = (project_row(old_y, height, width, self.camera_deg - self.anchor_deg, camera=self.camera, x=x)
                     if adjusting_view and self.anchor_deg is not None else None)
         if adjusting_view and old_y >= height-3:
             # 旧框贴底时只知道原目标很近。按新旧俯角投影确定近处下界，按到投影点的距离区分并排块与近前块。
