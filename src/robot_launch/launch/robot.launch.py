@@ -82,7 +82,7 @@ def nodes(context):
     if uart:
         actions.append(node('communication_pkg', 'serial_node', team=value('team'), max_pitch_deg=camera.get('max_pitch_deg', 80), **{'uart.device': uart}))
     if mode == 'approach':
-        overrides = {'use_uart': bool(uart),
+        overrides = {'drive': bool(uart) and not simulate_uart, 'publish_motion': simulate_uart,
                      'point.x0': point_x, 'point.y0': point_y, 'camera_deg': trans.get('search_camera_1', 30),
                      'camera_settle_ms': trans.get('camera_settle_ms', 400)}
         if value('color'):

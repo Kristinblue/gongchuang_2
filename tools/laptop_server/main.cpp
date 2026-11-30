@@ -394,6 +394,8 @@ public:
     connection->addWidget(connect_);
     auto *tests = new QMenu(previewStart_);
     auto *approachTest = tests->addAction("运行靠近测试 · approach_test_node", this, [this] { runPreview("start approach"); });
+    auto *startApproach = tests->addAction("开始靠近", this, [this] { runPreview("start-approach"); });
+    auto *stopApproach = tests->addAction("停车", this, [this] { runPreview("stop-approach"); });
     tests->addSeparator();
     auto *getobjTest = tests->addAction("运行抓取测试 · getobj_test_node", this, [this] { runPreview("start getobj"); });
     auto *startGetobj = tests->addAction("开始抓取", this, [this] { runPreview("start-getobj"); });
@@ -409,8 +411,8 @@ public:
       else if (serialTest_) execute("quit");
       else runPreview("start preview");
     });
-    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest] {
-      for (auto *action : {approachTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest})
+    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, startApproach, stopApproach, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest] {
+      for (auto *action : {approachTest, startApproach, stopApproach, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest})
         action->setEnabled(!interactiveTest());
     });
     previewStart_->setObjectName("testMenu");
