@@ -96,6 +96,7 @@ task_node:
       lost_frames: 8
       settle_ms: 500
       timeout_ms: 25000
+      stuck_ms: 4000   # 指令在发但画面和航向都不变的判定时长，超过就停车自检。
       verify_deg: 72   # 合爪后从更低的视角重新确认爪口里只有一个目标。
       scatter_attempts: 3
       scatter_back_cm: 16           # 直推后退开的距离，厘米。

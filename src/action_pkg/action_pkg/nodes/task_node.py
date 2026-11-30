@@ -33,7 +33,7 @@ class TaskNode(Node):
                                 'y_min':670, 'y_max':710,
                                 'align_px':20, 'forward_px':150,
                                 'confirm_frames':3, 'lost_frames':8, 'settle_ms':500,
-                                'timeout_ms':25000, 'verify_deg':72, 'scatter_attempts':3,
+                                'timeout_ms':25000, 'stuck_ms':4000, 'verify_deg':72, 'scatter_attempts':3,
                                 'scatter_back_cm':8, 'scatter_push_cm':17,
                                 'scatter_drive_timeout_ms':3000}, 'grab.')
         delivery = self.parameters({
@@ -203,7 +203,8 @@ class TaskNode(Node):
         stage = 'init_dis' if self.task.state == 'distribute' else self.task.state
         if stage == STOP:
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
-        match = MatchState(stage=stage, phase=self.task.phase, frames=self.task.frame_count)
+        match = MatchState(stage=stage, phase=self.task.phase, frames=self.task.frame_count,
+                           note=self.task.note)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id

@@ -23,6 +23,7 @@ class Grabber:
         self.camera = CameraModel.from_config(config.get('calibration')) if config else None
         self.timer = MyTimer(now_ms)
         self.phase_timer = MyTimer(now_ms)
+        self.watch = MyTimer(now_ms)
         self.runner = MoveRunner(cmd, now_ms=now_ms)
         self.reset()
 
@@ -40,11 +41,14 @@ class Grabber:
         self.scatter_count = 0
         self.regripped = 0
         self.aborted_target = None
+        self.stuck = False
+        self._watch_phase, self._watch_point, self._watch_angle = None, None, None
         self._retreat_cm = 0
         self._sweep_deg = 28
         self.runner.reset()
         self.timer.reset()
         self.phase_timer.reset()
+        self.watch.reset()
 
     def _safety_ahead(self, safety_zones, min_y_ratio=.26):
         """判断车前正中区域是否紧邻或正对任一方安全区。"""
@@ -171,6 +175,18 @@ class Grabber:
         if near:
             # 走到爪尖附近时，目标能搭进来一部分就值得先试抓。
             align = max(align, min(.08*width, (x2-x1)/4))
+        else:
+            # approach 阶段只差几十像素就原地大角度转车，车容易卡在物块前；按块宽放宽，交给近处死区去收。
+            align = max(align, min(.08*width, (x2-x1)/4))
+        # 连续指令却没看到车动或航向变化，判定下位机没执行，停车自检。
+        if self.stuck:
+            return 'grab'
+        if self._motion_stuck(x, y):
+            self.cmd.move_stop()
+            self.stuck = True
+            self.note = '指令已发但下位机没有动作，已停车'
+            return 'grab'
+        if near:
             # 近处同类物块横挡在原目标前，直接把它作为下一次对准的目标。
             blockers = [obj for obj in self.visible_blocks(objs)
                         if obj['name'] == target['name'] and not obj['in_safe_zone']
@@ -456,6 +472,29 @@ class Grabber:
         self.hits = 0
         self.target_key = target['name'], target['id']
         return target
+
+    def _motion_stuck(self, x, y):
+        """指令一直在发，但画面目标和 STM32 航向都不变时判定卡住。
+
+        Args:
+            x: 目标底边中心的横向像素坐标。
+            y: 目标底边中心的纵向像素坐标。
+
+        Returns:
+            连续 stuck_ms 没有位移和转向变化时返回 True。
+        """
+        if self.phase != self._watch_phase:
+            self._watch_phase, self._watch_point, self._watch_angle = self.phase, (x, y), self.cmd.angle
+            self.watch.restart()
+            return False
+        px, py = self._watch_point
+        turned = (self.cmd.angle is not None and self._watch_angle is not None
+                  and abs((self.cmd.angle - self._watch_angle + 180) % 360 - 180) >= 2)
+        if turned or abs(x - px) >= 4 or abs(y - py) >= 4:
+            self._watch_point, self._watch_angle = (x, y), self.cmd.angle
+            self.watch.restart()
+            return False
+        return self.watch.is_timeout(self.config.get('stuck_ms', 4000))
 
     def retry(self, note, release=False, retreat_cm=20):
         self.runner.reset()
