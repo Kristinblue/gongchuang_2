@@ -394,8 +394,6 @@ public:
     connection->addWidget(connect_);
     auto *tests = new QMenu(previewStart_);
     auto *approachTest = tests->addAction("运行靠近测试 · approach_test_node", this, [this] { runPreview("start approach"); });
-    auto *startApproach = tests->addAction("开始靠近", this, [this] { runPreview("start-approach"); });
-    auto *stopApproach = tests->addAction("停车", this, [this] { runPreview("stop-approach"); });
     tests->addSeparator();
     auto *cameraTest = tests->addAction("运行摄像头测试 · camera_test_node", this, [this] { runPreview("start camera_test"); });
     auto *collectorTest = tests->addAction("图像采集 · DataCollector");
@@ -406,8 +404,8 @@ public:
       else if (serialTest_) execute("quit");
       else runPreview("start preview");
     });
-    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, startApproach, stopApproach, cameraTest, collectorTest, serialTest] {
-      for (auto *action : {approachTest, startApproach, stopApproach, cameraTest, collectorTest, serialTest})
+    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, cameraTest, collectorTest, serialTest] {
+      for (auto *action : {approachTest, cameraTest, collectorTest, serialTest})
         action->setEnabled(!interactiveTest());
     });
     previewStart_->setObjectName("testMenu");

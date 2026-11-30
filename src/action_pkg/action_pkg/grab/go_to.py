@@ -77,6 +77,11 @@ from vision_pkg.detect.objs import bottom_center, pixel_distance
 from vision_pkg.my_filter.bg_filter import CameraModel, ground_points, project_row
 
 
+def approach_dead_zone(dx, dy, dx_thres, dy_thres):
+    """返回横向和纵向误差是否分别落在死区内。"""
+    return abs(dx) < dx_thres, abs(dy) < dy_thres
+
+
 class GoTo:
     """S1评价画面，S2只选一个救援目标，逐帧保持关联。"""
 
@@ -338,10 +343,10 @@ class GoTo:
         tolerance = self.config.get('align_px',20)
         dx_thres = self.config.get('dx_thres', tolerance)
         dy_thres = self.config.get('dy_thres', tolerance)
-        x_aligned = abs(dx) < dx_thres
+        x_aligned, y_aligned = approach_dead_zone(dx, dy, dx_thres, dy_thres)
         # 搜寻视角只要够近、方向大致对准就低头。精确合爪位置由 Grabber 判断。
         facing = abs(dx)<=self.config.get('turn_only_px',80)
-        if self.camera_value == cam1 and x_aligned and dy > -dy_thres:
+        if self.camera_value == cam1 and x_aligned and y_aligned:
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
@@ -350,9 +355,7 @@ class GoTo:
             return False
         self.align_hits = 0
         turn = 0 if x_aligned else int(dx)
-        forward = 0
-        if facing and dy <= -dy_thres:
-            forward = int(dy)
+        forward = int(dy) if facing and dy < 0 and not y_aligned else 0
         self.cmd.move_turn(turn)
         # 图像纵向误差前负后正，发给 STM32 时取反。
         self.cmd.move_straight(-forward)
