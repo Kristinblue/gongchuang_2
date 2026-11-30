@@ -106,3 +106,28 @@ cmd> quit
 `06` 预留给绝对角度校准，参数待定，串口节点暂不发送该指令。
 
 默认由 `stm32_sim.py` 提供伪串口，`serial_node` 按普通串口读写。接好 STM32 并腾出 UART 后，用 `bash tools/run.sh serial /dev/ttyS6` 启动实车测试。
+
+## 搜索追踪抓取测试（getobj_test_node）
+
+`getobj_test_node` 继承自正式任务的 `TaskNode`，与正式任务共用 `GoTo`（含 `dx_thres` / `dy_thres` 双轴死区判定）和 `Grabber` 逻辑，脱离比赛开局打散与安全区投放流程，单独运行 `search → track → grab` 闭环，合爪复查成功（`grab_closed`）即停车；不要求设置 `team`，且默认 `trans.first=false`（绿/黑/橙物块均可抓取，需限制只抓绿块时传 `first:=true`）。
+
+在香橙派仓库根目录编译并接串口运行：
+
+```bash
+bash tools/build.sh
+bash tools/run.sh getobj model:="$PWD/assets/models/train5.rknn" uart:=/dev/ttyS6
+```
+
+无实车底盘时也可接伪串口测试：
+
+```bash
+bash tools/run.sh getobj model:="$PWD/assets/models/train5.onnx" simulate_uart:=true
+```
+
+启动与复位服务（也可由客户端「测试节点」菜单或 STM32 按键发 `00, 1` / `00, 2` 触发）：
+
+```bash
+ros2 service call /getobj_test/start std_srvs/srv/Trigger '{}'
+ros2 service call /getobj_test/stop std_srvs/srv/Trigger '{}'
+ros2 service call /getobj_test/reset std_srvs/srv/Trigger '{}'
+```

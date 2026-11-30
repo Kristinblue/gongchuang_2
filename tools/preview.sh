@@ -21,6 +21,19 @@ case "${1:-start}" in
     if [[ $1 == reset-task ]]; then service=/match/reset; fi
     exec timeout 8s ros2 service call "$service" std_srvs/srv/Trigger '{}'
     ;;
+  start-getobj|stop-getobj|reset-getobj)
+    if ! systemctl --user is-active --quiet "$unit.service" ||
+       [[ $(systemctl --user show "$unit.service" -p Description --value) != 'Gongchuang getobj real' ]]; then
+      echo '请先启动抓取测试的实车串口模式' >&2
+      exit 1
+    fi
+    set +u
+    source /opt/ros/humble/setup.bash
+    source install/local_setup.bash
+    set -u
+    export ROS_DOMAIN_ID=0
+    exec timeout 8s ros2 service call "/getobj_test/${1%-getobj}" std_srvs/srv/Trigger '{}'
+    ;;
   start)
     if [[ ! -f install/local_setup.bash ]]; then
       echo "请先运行 bash "$PWD/tools/build.sh"" >&2
@@ -31,7 +44,7 @@ case "${1:-start}" in
     args=(source:=usb camera_fps:=10 camera_fourcc:=YUYV)
     ros_domain=${ROS_DOMAIN_ID:-0}
     description="Gongchuang $mode"
-    if [[ $mode == preview || $mode == task || $mode == approach ]]; then
+    if [[ $mode == preview || $mode == task || $mode == approach || $mode == getobj ]]; then
       model=$(python3 - install/robot_launch/share/robot_launch/config/robot.yaml <<'PY'
 import sys
 
@@ -90,6 +103,23 @@ PY
         ros_domain=0
         description+=' real'
         ;;
+      getobj)
+        if [[ ${3:-real} != real ]]; then
+          echo '用法: preview.sh start getobj' >&2
+          exit 2
+        fi
+        if [[ ! -r "$model" ]]; then
+          echo "抓取测试需要模型 $model" >&2
+          exit 1
+        fi
+        if [[ ! -c /dev/ttyS6 || ! -r /dev/ttyS6 || ! -w /dev/ttyS6 ]]; then
+          echo '无法访问实车串口 /dev/ttyS6' >&2
+          exit 1
+        fi
+        args+=("model:=$model" safety_detector:=true uart:=/dev/ttyS6)
+        ros_domain=0
+        description+=' real'
+        ;;
       *) echo "未知启动模式: $mode" >&2; exit 2 ;;
     esac
 
@@ -113,7 +143,7 @@ PY
     systemctl --user status "$unit.service" --no-pager
     ;;
   *)
-    echo "用法: bash $script [start [preview|approach|camera_test|task red|task blue]|start-task|reset-task|ensure-preview|stop|status]" >&2
+    echo "用法: bash $script [start [preview|approach|getobj|camera_test|task red|task blue]|start-getobj|stop-getobj|reset-getobj|start-task|reset-task|ensure-preview|stop|status]" >&2
     exit 2
     ;;
 esac

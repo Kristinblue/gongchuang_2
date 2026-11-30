@@ -16,13 +16,13 @@ from ..utils.my_timer import _ticks_ms
 
 class TaskNode(Node):
     """把 ROS 消息转给 Task。出发、搜寻、追踪和抓取的顺序由 Task 管。"""
-    def __init__(self):
-        super().__init__('task_node')
+    def __init__(self, node_name='task_node', *, service_prefix=None, default_first=True, enable_delivery=True):
+        super().__init__(node_name)
         # 从 robot.yaml 读取参数，再拼回原 Task 使用的 point / distribute / trans。
         point = self.parameters({'x0':640., 'y0':550.}, 'point.')
         distribute = self.parameters({'angle':0, 'approach_cm':80, 'red_to_blue_deg':0}, 'distribute.')
         trans = self.parameters({
-            'search_camera_1':30, 'search_camera_2':20, 'first':True, 'confirm_frames':3, 'align_px':20,
+            'search_camera_1':30, 'search_camera_2':20, 'first':default_first, 'confirm_frames':3, 'align_px':20,
             'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
             'track_gate_px':150, 'turn_only_px':80,
         }, 'trans.')
@@ -44,6 +44,8 @@ class TaskNode(Node):
             'clear_max_attempts':2, 'clear_confirm_frames':2,
             'angle_calib_enabled':True,
         }, 'delivery.')
+        if not enable_delivery:
+            delivery['enabled'] = False
         calibration = self.parameters({
             'calib_width': 1280, 'calib_height': 720,
             'fx': 0.0, 'fy': 0.0, 'cx': 0.0, 'cy': 0.0,
@@ -88,9 +90,14 @@ class TaskNode(Node):
         if self.task.delivery:
             self.create_subscription(SafetyDetection, 'vision/safety_detection', self.safety_callback, frames_qos)
         # 服务 callback：等外部明确请求才开始任务。定时 callback watchdog 每 0.1 秒检查一次。
-        self.create_service(Trigger, 'task/start', self.start)
-        self.create_service(Trigger, 'task/stop', self.stop)
-        self.create_service(Trigger, 'match/reset', self.reset)
+        if service_prefix is None:
+            self.create_service(Trigger, 'task/start', self.start)
+            self.create_service(Trigger, 'task/stop', self.stop)
+            self.create_service(Trigger, 'match/reset', self.reset)
+        else:
+            self.create_service(Trigger, f'{service_prefix}/start', self.start)
+            self.create_service(Trigger, f'{service_prefix}/stop', self.stop)
+            self.create_service(Trigger, f'{service_prefix}/reset', self.reset)
         self.create_timer(.1, self.watchdog)
         self.publish_status()
 

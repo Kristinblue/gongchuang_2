@@ -42,16 +42,18 @@ def nodes(context):
         'calibration.pitch_offset_deg': float(raw_calib.get('pitch_offset_deg', 0.0)),
     }
     simulate_uart = value('simulate_uart') == 'true'
-    if simulate_uart and (not uart.startswith('/dev/pts/') or mode != 'approach'):
-        raise ValueError('用 tools/run.sh 为靠近测试启动 STM32 模拟器')
+    if simulate_uart and (not uart.startswith('/dev/pts/') or mode not in ('approach', 'getobj')):
+        raise ValueError('用 tools/run.sh 为靠近或抓取测试启动 STM32 模拟器')
     fps = int(value('camera_fps') or camera.get('FPS', 60))
     FOURCC = value('camera_fourcc') or camera.get('FOURCC', 'MJPG')
     if source not in ('usb', 'http') or (source == 'http' and not url):
         raise ValueError('source: usb / http（需要 camera_url）')
-    if mode not in ('preview', 'approach', 'camera_test'):
-        raise ValueError('mode: preview / approach / camera_test')
+    if mode not in ('preview', 'approach', 'camera_test', 'getobj'):
+        raise ValueError('mode: preview / approach / camera_test / getobj')
     if mode == 'camera_test' and (model or uart):
         raise ValueError('摄像头测试只运行采图和预览')
+    if mode == 'getobj' and (not model or not uart):
+        raise ValueError('getobj 测试需提供 YOLO 模型和串口（或 simulate_uart:=true）')
     if uart and not model:
         raise ValueError('串口模式需提供 YOLO 模型和 USB / HTTP 摄像头')
 
@@ -90,6 +92,30 @@ def nodes(context):
         actions.append(node('tests_pkg', 'approach_test_node', **overrides))
     elif mode == 'camera_test':
         actions.append(node('tests_pkg', 'camera_test_node'))
+    elif mode == 'getobj':
+        def flatten(section, prefix=''):
+            out = {}
+            for key, val in (section or {}).items():
+                if isinstance(val, dict):
+                    out.update(flatten(val, f'{prefix}{key}.'))
+                else:
+                    out[f'{prefix}{key}'] = val
+            return out
+
+        getobj = {}
+        for section in ('point', 'trans', 'grab'):
+            getobj.update(flatten(task_params.get(section), f'{section}.'))
+        for name in ('dx_thres', 'dy_thres'):
+            if value(name):
+                getobj[f'trans.{name}'] = int(value(name))
+        getobj.update({
+            'vision_timeout_s': float(value('vision_timeout_s')),
+            'grab.width': int(camera.get('width', 1280)),
+            'grab.height': int(camera.get('height', 720)),
+            'trans.first': value('first') == 'true',
+            **calib_overrides,
+        })
+        actions.append(node('tests_pkg', 'getobj_test_node', **getobj))
     elif uart:
         task = {'vision_timeout_s': float(value('vision_timeout_s')),
                 'grab.width': int(camera.get('width', 1280)), 'grab.height': int(camera.get('height', 720)),
@@ -127,6 +153,7 @@ def generate_launch_description():
         DeclareLaunchArgument('safety_detector', default_value='false'),
         DeclareLaunchArgument('delivery', default_value=''),
         DeclareLaunchArgument('color', default_value=''),
+        DeclareLaunchArgument('first', default_value=''),
         DeclareLaunchArgument('dx_thres', default_value='', description='Horizontal dead zone for the approach test in pixels'),
         DeclareLaunchArgument('dy_thres', default_value='', description='Vertical dead zone for the approach test in pixels'),
         OpaqueFunction(function=nodes),

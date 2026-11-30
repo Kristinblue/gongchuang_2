@@ -53,6 +53,9 @@ extra_args=()
 if [[ ${1:-} == approach ]]; then
   extra_args=(mode:=approach)
   shift
+elif [[ ${1:-} == getobj ]]; then
+  extra_args=(mode:=getobj)
+  shift
 fi
 for arg in "$@"; do
   if [[ $arg == simulate_uart:=true ]]; then

@@ -87,10 +87,10 @@ class Task:
             return self.grabber.target_key
         return None
 
-    def start(self):
-        """重置任务，等待新帧推进打散。"""
+    def start(self, initial_state='distribute'):
+        """重置任务，等待新帧推进。"""
         self.frame_count = 0
-        self._change_state('distribute')
+        self._change_state(initial_state)
         self.match_timer.restart()
 
     def stop(self):
@@ -115,6 +115,9 @@ class Task:
         self.match_timer.reset()
         self.distributor.reset()
         self.go_to.reset()
+        self.go_to.skip_point = None
+        self.go_to.skip_name = None
+        self.go_to.skip_until = float('-inf')
         self.grabber.reset()
         if self.delivery:
             self.delivery.reset()
