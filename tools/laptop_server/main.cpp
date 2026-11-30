@@ -437,6 +437,11 @@ public:
     stageLabel_->setObjectName("stage");
     stageLabel_->setWordWrap(true);
     preview->addWidget(stageLabel_);
+    noteLabel_->setObjectName("note");
+    noteLabel_->setWordWrap(true);
+    noteLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    noteLabel_->setVisible(false);
+    preview->addWidget(noteLabel_);
     safety_ = new SafetyTuning(http_);
     preview->addWidget(safety_, 1);
     auto *settings = new QHBoxLayout;
@@ -504,15 +509,19 @@ public:
     auto *serialTools = new QHBoxLayout;
     serialDirection_->addItems({"全部", "TX", "RX"});
     serialCommand_->addItems({"全部", "00", "01", "02", "03", "04", "05", "06", "07", "08"});
+    serialFormat_->addItems({"可读", "HEX"});
     serialTools->addWidget(new QLabel("方向"));
     serialTools->addWidget(serialDirection_);
     serialTools->addWidget(new QLabel("命令"));
     serialTools->addWidget(serialCommand_);
+    serialTools->addWidget(new QLabel("显示"));
+    serialTools->addWidget(serialFormat_);
     serialTools->addStretch(1);
     serialTools->addWidget(serialClear_);
     serialLayout->addLayout(serialTools);
     connect(serialDirection_, &QComboBox::currentTextChanged, this, [this] { renderSerial(); });
     connect(serialCommand_, &QComboBox::currentTextChanged, this, [this] { renderSerial(); });
+    connect(serialFormat_, &QComboBox::currentTextChanged, this, [this] { renderSerial(); });
     connect(serialClear_, &QPushButton::clicked, this, [this] {
       // 只清显示和本地缓存；seq 保留，所以旧帧不会在下一次轮询又冒出来。
       serialLines_.clear();
@@ -746,6 +755,8 @@ private:
     term_->showNotice("未连接");
     status_->setText(message);
     stageLabel_->setText("阶段  —");
+    noteLabel_->clear();
+    noteLabel_->setVisible(false);
     showSerial();
     updateVideoMode();
     updateControls();
@@ -767,6 +778,8 @@ private:
         online_ = videoAvailable_ = false;
         status_->setText(shellReady_ ? "等待画面服务" : "正在连接香橙派");
         stageLabel_->setText("阶段  —");
+        noteLabel_->clear();
+        noteLabel_->setVisible(false);
         showSerial();
         if (shellReady_ && !pending_ && !interactiveTest() && !previewRequested_) runPreview("ensure-preview");
       } else {
@@ -774,7 +787,10 @@ private:
         if (!hasDetector_ && confidence.isDouble()) confidence_->setValue(confidence.toDouble());
         hasDetector_ = confidence.isDouble();
         online_ = true;
-        taskStage_ = data.value("task").toObject().value("stage").toString("preview");
+        const auto task = data.value("task").toObject();
+        taskStage_ = task.value("stage").toString("preview");
+        noteLabel_->setText(task.value("note").toString());
+        noteLabel_->setVisible(!noteLabel_->text().isEmpty());
         const auto testNode = data.value("test_node").toString();
         showSerial(data.value("serial").toObject());
         videoAvailable_ = data.value("video_available").toBool();
@@ -785,6 +801,7 @@ private:
       }
       if (serialTest_) stageLabel_->setText("阶段  serial_test_node");
       if (collectorTest_) stageLabel_->setText("阶段  DataCollector");
+      if (serialTest_ || collectorTest_) noteLabel_->setVisible(false);
       updateVideoMode();
       updateControls();
     });
@@ -850,11 +867,12 @@ private:
   void renderSerial() {
     const QString direction = serialDirection_->currentText();
     const QString command = serialCommand_->currentText();
+    const bool readable = serialFormat_->currentText() == "可读";
     QStringList shown;
     for (const auto &line : serialLines_) {
       if (direction != "全部" && !line.startsWith(direction + " ")) continue;
       if (command != "全部" && commandOf(line) != command) continue;
-      shown.append(line);
+      shown.append(readable ? readableOf(line) : line);
     }
     if (shown == renderedSerialLines_) return;
     renderedSerialLines_ = shown;
@@ -883,6 +901,47 @@ private:
     const auto parts = line.split(' ', Qt::SkipEmptyParts);
     const int at = parts.indexOf("AA");
     return at >= 0 && at + 2 < parts.size() ? parts[at + 2] : QString();
+  }
+
+  // TX 是发往下位机的命令，RX 是下位机反馈，两个方向的命令位含义不同。
+  static QString commandName(const QString &direction, int code, const QString &hex) {
+    if (direction == "TX") {
+      switch (code) {
+        case 1: return "STRAIGHT";
+        case 2: return "TURN";
+        case 3: return "GRAB";
+        case 4: return "CAMERA";
+        case 5: return "TURN_ANGLE";
+        case 6: return "ANGLE_CALIB";
+        case 7: return "STRAIGHT_DIS";
+        case 8: return "STOP";
+        default: break;
+      }
+    } else {
+      switch (code) {
+        case 0: return "START";
+        case 1: return "ANGLE";
+        case 7: return "STRAIGHT_DONE";
+        default: break;
+      }
+    }
+    return "CMD_0x" + hex;
+  }
+
+  // 可读视图：方向 + 命令英文名 + 十进制值（低字节在前，按有符号 16 位解释）。
+  static QString readableOf(const QString &line) {
+    const auto parts = line.split(' ', Qt::SkipEmptyParts);
+    if (parts.size() < 6) return line;
+    bool ok = false;
+    const int code = parts[3].toInt(&ok, 16);
+    if (!ok) return line;
+    const int lo = parts[4].toInt(&ok, 16);
+    if (!ok) return line;
+    const int hi = parts[5].toInt(&ok, 16);
+    if (!ok) return line;
+    const int value = static_cast<qint16>(static_cast<quint16>(lo | (hi << 8)));
+    return QString("%1  %2 %3").arg(parts[0], -2)
+      .arg(commandName(parts[0], code, parts[3]), -12).arg(value, 6);
   }
 
   void apply() {
@@ -1168,10 +1227,11 @@ exit 1
   QPushButton *connect_{new QPushButton("连接")}, *apply_{new QPushButton("应用置信度")};
   QToolButton *previewStart_{new QToolButton};
   QLabel *stageLabel_{new QLabel("阶段  —")};
+  QLabel *noteLabel_{new QLabel};
   QLabel *serialLabel_{new QLabel("串口未打开")};
   QLabel *teamLabel_{new QLabel("—")}, *angleLabel_{new QLabel("—")};
   QPlainTextEdit *serialFrames_{new QPlainTextEdit};
-  QComboBox *serialDirection_{new QComboBox}, *serialCommand_{new QComboBox};
+  QComboBox *serialDirection_{new QComboBox}, *serialCommand_{new QComboBox}, *serialFormat_{new QComboBox};
   QPushButton *serialClear_{new QPushButton("清除")};
   QStringList serialLines_;
   QStringList renderedSerialLines_;
@@ -1221,6 +1281,8 @@ int main(int argc, char **argv) {
     QLabel#status { color: #404b5d; }
     QLabel#stage { background: #e6efff; color: #14346b; border: 1px solid #afc7f2;
       border-radius: 8px; padding: 7px 10px; font-size: 17px; font-weight: 700; }
+    QLabel#note { color: #7a4a00; background: #fff6e0; border: 1px solid #f0d9a8;
+      border-radius: 8px; padding: 6px 10px; font-size: 15px; }
     QToolButton#testMenu { background: #e6efff; color: #14346b; border: 1px solid #afc7f2;
       border-radius: 8px; padding: 6px 10px; font-size: 15px; font-weight: 600; }
     QToolButton#testMenu:hover, QToolButton#testMenu:pressed { background: #ccdefd; }

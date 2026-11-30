@@ -36,6 +36,16 @@ using MatchState = robot_interfaces::msg::MatchState;
 using ReadSettings = rcl_interfaces::srv::GetParameters;
 using WriteSettings = rcl_interfaces::srv::SetParametersAtomically;
 
+// 节点说明是中文，理论上不含引号，但拼 JSON 前仍按规矩转义。
+static std::string json_escape(const std::string &text) {
+  std::string out;
+  for (char c : text) {
+    if (c == '"' || c == '\\') out += '\\';
+    if (static_cast<unsigned char>(c) >= 0x20) out += c;
+  }
+  return out;
+}
+
 // 香橙派上的预览服务：读 ROS 画面和状态，给电脑提供 JPEG 视频、状态和设置。
 class DesktopServer : public rclcpp::Node {
 public:
@@ -99,6 +109,7 @@ public:
         std::lock_guard lock(mutex_);
         stage_ = message.stage;
         phase_ = message.phase;
+        note_ = message.note;
         frames_ = message.frames;
         if (stage_ != "track" && stage_ != "grab") selected_.reset();
       });
@@ -127,7 +138,7 @@ public:
       std::lock_guard lock(mutex_);
       auto json = "{\"camera_source\":\"" + source + "\",\"jpeg_quality\":" +
         std::to_string(quality_.load()) + ",\"task\":{\"stage\":\"" + (stage_.empty() ? "preview" : stage_) +
-        "\",\"frames\":" + std::to_string(frames_) + "}";
+        "\",\"frames\":" + std::to_string(frames_) + ",\"note\":\"" + json_escape(note_) + "\"}";
       json += video_available() ? ",\"video_available\":true" : ",\"video_available\":false";
       const char *test = mode == "track" ? "track_test_node" : mode == "camera_test" ? "camera_test_node" : "";
       json += ",\"test_node\":\"" + std::string(test) + "\",\"serial\":{\"open\":" +
@@ -381,7 +392,7 @@ private:
   Image::ConstSharedPtr newest_;
   std::shared_ptr<const std::vector<uchar>> jpeg_;
   uint64_t serial_{0};
-  std::string stage_, phase_;
+  std::string stage_, phase_, note_;
   uint64_t frames_{0};
   std::optional<int> camera_angle_;
   Objects::ConstSharedPtr selected_;

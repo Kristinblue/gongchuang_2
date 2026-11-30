@@ -39,7 +39,7 @@ class GetObjTest(Node):
                                 'y_min': 670, 'y_max': 710,
                                 'align_px': 20, 'forward_px': 150,
                                 'confirm_frames': 3, 'lost_frames': 8, 'settle_ms': 500,
-                                'timeout_ms': 25000, 'verify_deg': 72, 'scatter_attempts': 3,
+                                'timeout_ms': 25000, 'stuck_ms': 4000, 'verify_deg': 72, 'scatter_attempts': 3,
                                 'scatter_back_cm': 8, 'scatter_push_cm': 17,
                                 'scatter_drive_timeout_ms': 3000}, 'grab.')
         # CameraModel 要内参，launch 从 camera_node.calibration 转成 calibration.* 传进来。
@@ -204,7 +204,7 @@ class GetObjTest(Node):
         if stage == STOP:
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
         match = MatchState(stage=stage, phase=self.grabber.phase if self.state == 'grab' else '',
-                           frames=self.frames)
+                           frames=self.frames, note=self.note)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id
