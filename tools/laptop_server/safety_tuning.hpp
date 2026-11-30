@@ -53,6 +53,8 @@ private:
   QNetworkAccessManager &http_;
   Source source_{Source::Pi};
   QUrl server_;
+  QUrl sim_url_{"http://127.0.0.1:8090/"};
+  QUrl sim_ros_server_{"http://127.0.0.1:18082/"};
   QPointer<QNetworkReply> frame_reply_, hsv_reply_, mjpeg_reply_;
   QTimer poll_, redraw_;
   QImage image_;

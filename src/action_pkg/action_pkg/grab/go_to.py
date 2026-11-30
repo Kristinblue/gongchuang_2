@@ -344,8 +344,6 @@ class GoTo:
         dx_thres = self.config.get('dx_thres', tolerance)
         dy_thres = self.config.get('dy_thres', tolerance)
         x_aligned, y_aligned = approach_dead_zone(dx, dy, dx_thres, dy_thres)
-        # 搜寻视角只要够近、方向大致对准就低头。精确合爪位置由 Grabber 判断。
-        facing = abs(dx)<=self.config.get('turn_only_px',80)
         if self.camera_value == cam1 and x_aligned and y_aligned:
             self.cmd.move_stop()
             self.align_hits += 1
@@ -355,7 +353,7 @@ class GoTo:
             return False
         self.align_hits = 0
         turn = 0 if x_aligned else int(dx)
-        forward = int(dy) if facing and dy < 0 and not y_aligned else 0
+        forward = 0 if y_aligned else int(dy)
         self.cmd.move_turn(turn)
         # 图像纵向误差前负后正，发给 STM32 时取反。
         self.cmd.move_straight(-forward)

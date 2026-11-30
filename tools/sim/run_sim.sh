@@ -38,7 +38,7 @@ if [[ ${1:-} == --desktop ]]; then
   read -r -t 30 uart <&"${STM32[0]}"
   [[ $uart == /dev/pts/* ]] || exit 1
   setsid bash tools/run.sh source:=http camera_url:="http://$host:${SIM_PORT:-8090}/video" \
-    "model:=$model" "uart:=$uart" "team:=$team" port:=18082 preview_width:=640 preview_height:=480 \
+    "model:=$model" "uart:=$uart" "team:=$team" "port:=${SIM_ROS_PORT:-18082}" preview_width:=640 preview_height:=480 \
     safety_detector:=true vision_timeout_s:=1.8 sim_distribute:=true &
   launch_pid=$!
   # Windows 客户端通过关闭标准输入请求停止，ROS 和伪串口跟着退出。

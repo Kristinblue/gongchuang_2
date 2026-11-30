@@ -43,6 +43,7 @@ def parse_args():
     parser.add_argument('--bind', default='0.0.0.0', help='HTTP 监听地址')
     parser.add_argument('--port', type=int, default=8090, help='MJPEG 端口')
     parser.add_argument('--control-port', type=int, default=8091, help='STM32 指令控制端口')
+    parser.add_argument('--ros-port', type=int, default=18082, help='WSL ROS 预览服务端口')
     parser.add_argument('--fps', type=float, default=15, help='取帧频率')
     parser.add_argument('--pitch', type=float, default=24, help='镜头俯角，0 水平、向下为正')
     parser.add_argument('--quality', type=int, default=85, help='JPEG 质量')
@@ -256,7 +257,8 @@ def main():
                 ['wsl', '-d', 'Ubuntu-22.04', '--', 'bash', 'tools/sim/run_sim.sh', '--desktop'],
                 cwd=Path(__file__).resolve().parents[2],
                 env={**os.environ, 'SIM_PORT': str(args.port), 'SIM_CONTROL_PORT': str(args.control_port),
-                     'WSLENV': os.environ.get('WSLENV', '') + ':SIM_PORT:SIM_CONTROL_PORT'},
+                     'SIM_ROS_PORT': str(args.ros_port),
+                     'WSLENV': os.environ.get('WSLENV', '') + ':SIM_PORT:SIM_CONTROL_PORT:SIM_ROS_PORT'},
                 stdin=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
         print(f'[SimStream] 控制端口 {args.control_port}，相机俯角 {pitch:g} 度，'
               f'Windows 地址 {host_address() or "未知"}', flush=True)

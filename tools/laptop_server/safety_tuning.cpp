@@ -28,15 +28,11 @@
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStandardPaths>
+#include <QTcpServer>
 #include <QToolTip>
 #include <QUrlQuery>
 #include <QVBoxLayout>
 #include <opencv2/imgproc.hpp>
-
-namespace {
-const QUrl sim_url("http://127.0.0.1:8090/");
-const QUrl sim_ros_server("http://127.0.0.1:18082/");
-}
 
 class SafetyFrame : public QWidget {
 public:
@@ -466,7 +462,7 @@ void SafetyTuning::setSource(Source source) {
   } else if (source == Source::Sim) {
     source_info_->setText(sim_resetting_ ? "正在复位场景" : "等待仿真画面");
     if (!sim_resetting_) {
-      if (sim_.state() == QProcess::NotRunning) startMjpeg(sim_url.resolved(QUrl("video")));
+      if (sim_.state() == QProcess::NotRunning) startMjpeg(sim_url_.resolved(QUrl("video")));
       else poll_.start();
     }
   } else {
@@ -496,10 +492,30 @@ void SafetyTuning::startSim() {
     return;
   }
   if (sim_.state() != QProcess::NotRunning) return;
+  QTcpServer streamSocket, controlSocket, rosSocket;
+  if (!streamSocket.listen(QHostAddress::LocalHost, 0) ||
+      !controlSocket.listen(QHostAddress::LocalHost, 0) ||
+      !rosSocket.listen(QHostAddress::LocalHost, 0)) {
+    source_info_->setText("无法分配仿真空闲端口");
+    return;
+  }
+  const int streamPort = streamSocket.serverPort();
+  const int controlPort = controlSocket.serverPort();
+  const int rosPort = rosSocket.serverPort();
+  streamSocket.close();
+  controlSocket.close();
+  rosSocket.close();
+  sim_url_ = QUrl(QString("http://127.0.0.1:%1/").arg(streamPort));
+  sim_ros_server_ = QUrl(QString("http://127.0.0.1:%1/").arg(rosPort));
   sim_error_.clear();
   sim_start_->setEnabled(false);
   sim_.setWorkingDirectory(dir.absolutePath());
-  sim_.start(python, {"-X", "utf8", dir.absoluteFilePath("tools/sim/stream.py"), "--client", "--ros"});
+  sim_.start(python, {
+    "-X", "utf8", dir.absoluteFilePath("tools/sim/stream.py"), "--client", "--ros",
+    "--port", QString::number(streamPort),
+    "--control-port", QString::number(controlPort),
+    "--ros-port", QString::number(rosPort),
+  });
   if (source_ == Source::Sim) {
     source_info_->setToolTip({});
     source_info_->setText("正在启动仿真");
@@ -526,7 +542,7 @@ void SafetyTuning::resetSim() {
 }
 
 void SafetyTuning::openOverview() {
-  QNetworkRequest request(sim_url.resolved(QUrl("overview")));
+  QNetworkRequest request(sim_url_.resolved(QUrl("overview")));
   request.setTransferTimeout(2500);
   request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
   auto *reply = http_.post(request, QByteArray());
@@ -546,7 +562,7 @@ void SafetyTuning::runSimTask(const QString &action) {
 }
 
 void SafetyTuning::showSimConfig() {
-  QNetworkRequest request(sim_url.resolved(QUrl("config")));
+  QNetworkRequest request(sim_url_.resolved(QUrl("config")));
   request.setTransferTimeout(2500);
   auto *reply = http_.get(request);
   connect(reply, &QNetworkReply::finished, this, [this, reply] {
@@ -621,7 +637,7 @@ void SafetyTuning::startMjpeg(const QUrl &url) {
     }
     QTimer::singleShot(1000, this, [this] {
       if (source_ == Source::Sim && !sim_resetting_ && !mjpeg_reply_)
-        startMjpeg(sim_url.resolved(QUrl("video")));
+        startMjpeg(sim_url_.resolved(QUrl("video")));
     });
   });
   poll_.start();
@@ -666,7 +682,7 @@ void SafetyTuning::fetchFrame() {
   if (frame_reply_ || legacy_video_) return;
   if (sim ? (sim_resetting_ || sim_.state() != QProcess::Running)
           : (source_ != Source::Pi || server_.isEmpty())) return;
-  const auto server = sim ? sim_ros_server : server_;
+  const auto server = sim ? sim_ros_server_ : server_;
   QNetworkRequest request(server.resolved(QUrl("/safety/frame?format=jpeg")));
   request.setTransferTimeout(3000);
   if (!frame_tag_.isEmpty()) request.setRawHeader("If-None-Match", frame_tag_);
