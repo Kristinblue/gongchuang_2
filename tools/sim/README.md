@@ -21,11 +21,11 @@ python tools/sim/stream.py --pitch 40 --fps 15
 看到 `视频流 http://0.0.0.0:8090/video` 后，WSL 里：
 
 ```bash
-bash tools/sim/run_sim.sh mode:=approach model:="$PWD/assets/models/train5.onnx"
+bash tools/sim/run_sim.sh mode:=track model:="$PWD/assets/models/train5.onnx"
 ```
 
 `run_sim.sh` 会把 `ip route` 里的网关地址填进 `camera_url`，所以不用手抄 IP。
-浏览器打开 `http://localhost:18080` 看预览，`ros2 topic echo /approach_test/error` 看误差。
+浏览器打开 `http://localhost:18080` 看预览，`ros2 topic echo /track_test/error` 看误差。
 
 - 默认 24° 能看到近处物块，看不到就换 `--pitch 40`。
 - 默认请求 15 fps，实测约 13 fps；调到 10 fps 时只有约 8 fps，渲染是主要开销。
@@ -71,7 +71,7 @@ python3 tools/stm32_sim.py
 
 ```bash
 bash tools/run.sh uart:=/dev/pts/N team:=red model:="$PWD/assets/models/train5.onnx"
-bash tools/run.sh uart:=/dev/pts/N mode:=approach model:="$PWD/assets/models/train5.onnx"
+bash tools/run.sh uart:=/dev/pts/N mode:=track model:="$PWD/assets/models/train5.onnx"
 ```
 
 伪串口收到启动时的停车帧后，用 `01` 连续上报角度。`01/02/03/04/05/07/08` 按现有协议处理并打印速度和位姿。`01` 正值向前，`07` 按厘米直行，`08` 停车。`/robot/state` 会显示串口状态、队伍和导航角度。
@@ -105,7 +105,7 @@ python tools/sim/stream.py
 ```bash
 # WSL
 python3 tools/stm32_sim.py --sim-host 172.27.176.1   # 记下 /dev/pts/N
-bash tools/sim/run_sim.sh mode:=approach uart:=/dev/pts/N model:="$PWD/assets/models/train5.onnx"
+bash tools/sim/run_sim.sh mode:=track uart:=/dev/pts/N model:="$PWD/assets/models/train5.onnx"
 ```
 
 `stream.py` 会自己启动仿真后端，占用 5060，别和已经开着的仿真窗口同时用。

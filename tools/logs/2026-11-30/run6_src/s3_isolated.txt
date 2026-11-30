@@ -1,0 +1,19 @@
+# 场景3：每条命令单独发，间隔 4 秒，看方向和距离。
+mark s3_start
+stop
+cam 25
+sleep 2.0
+mark A_dist_10
+dist 10
+sleep 4.0
+mark B_dist_minus10
+dist -10
+sleep 4.0
+mark C_move100_050
+move 100 0 0.5
+sleep 4.0
+mark D_move150_050
+move 150 0 0.5
+sleep 4.0
+mark end
+stop

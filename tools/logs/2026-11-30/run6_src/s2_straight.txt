@@ -1,0 +1,25 @@
+# 场景2：定距与小脉冲直行，相机保持 25 度看前方物块。
+mark s2_start
+stop
+cam 25
+sleep 1.5
+mark dist_4
+dist 4
+sleep 1.0
+mark dist_minus4
+dist -4
+sleep 1.0
+mark straight100_030
+move 100 0 0.3
+sleep 1.0
+mark straight100_030_b
+move 100 0 0.3
+sleep 1.0
+mark straight60_030
+move 60 0 0.3
+sleep 1.0
+mark straight45_030
+move 45 0 0.3
+sleep 1.0
+mark end
+stop

@@ -23,7 +23,7 @@ def nodes(context):
         model = model or yolo.get('model_path', '')
     task_params = settings.get('task_node', {}).get('ros__parameters', {})
     trans = task_params.get('trans', {})
-    # 靠近测试、正式任务和预览上的十字使用同一参考点。
+    # 追踪测试、正式任务和预览上的十字使用同一参考点。
     point = task_params.get('point', {})
     point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 550.0))
     camera = settings.get('camera_node', {}).get('ros__parameters', {})
@@ -42,14 +42,14 @@ def nodes(context):
         'calibration.pitch_offset_deg': float(raw_calib.get('pitch_offset_deg', 0.0)),
     }
     simulate_uart = value('simulate_uart') == 'true'
-    if simulate_uart and (not uart.startswith('/dev/pts/') or mode not in ('approach', 'getobj')):
-        raise ValueError('用 tools/run.sh 为靠近或抓取测试启动 STM32 模拟器')
+    if simulate_uart and (not uart.startswith('/dev/pts/') or mode not in ('track', 'getobj')):
+        raise ValueError('用 tools/run.sh 为追踪或抓取测试启动 STM32 模拟器')
     fps = int(value('camera_fps') or camera.get('FPS', 60))
     FOURCC = value('camera_fourcc') or camera.get('FOURCC', 'MJPG')
     if source not in ('usb', 'http') or (source == 'http' and not url):
         raise ValueError('source: usb / http（需要 camera_url）')
-    if mode not in ('preview', 'approach', 'camera_test', 'getobj'):
-        raise ValueError('mode: preview / approach / camera_test / getobj')
+    if mode not in ('preview', 'track', 'camera_test', 'getobj'):
+        raise ValueError('mode: preview / track / camera_test / getobj')
     if mode == 'camera_test' and (model or uart):
         raise ValueError('摄像头测试只运行采图和预览')
     if mode == 'getobj' and (not model or not uart):
@@ -76,12 +76,12 @@ def nodes(context):
     ]
     if model or value('safety_detector') == 'true':
         actions.append(node('vision_pkg', 'safety_detector_node', paired=bool(model)))
-    # 有模型才做推理。串口由 uart 启用，靠近测试和正式任务只选其中一个。
+    # 有模型才做推理。串口由 uart 启用，追踪测试和正式任务只选其中一个。
     if model:
         actions.append(node('vision_pkg', 'inference_node', **{'yolo.model_path': model}))
     if uart:
         actions.append(node('communication_pkg', 'serial_node', team=value('team'), max_pitch_deg=camera.get('max_pitch_deg', 80), **{'uart.device': uart}))
-    if mode == 'approach':
+    if mode == 'track':
         overrides = {'use_uart': bool(uart),
                      'point.x0': point_x, 'point.y0': point_y, 'camera_deg': trans.get('search_camera_1', 30),
                      'camera_settle_ms': trans.get('camera_settle_ms', 400)}
@@ -89,7 +89,7 @@ def nodes(context):
             overrides['color'] = value('color')
         for name in ('dx_thres', 'dy_thres'):
             overrides[name] = int(value(name) or trans.get(name, trans.get('align_px', 20)))
-        actions.append(node('tests_pkg', 'approach_test_node', **overrides))
+        actions.append(node('tests_pkg', 'track_test_node', **overrides))
     elif mode == 'camera_test':
         actions.append(node('tests_pkg', 'camera_test_node'))
     elif mode == 'getobj':
@@ -154,7 +154,7 @@ def generate_launch_description():
         DeclareLaunchArgument('delivery', default_value=''),
         DeclareLaunchArgument('color', default_value=''),
         DeclareLaunchArgument('first', default_value=''),
-        DeclareLaunchArgument('dx_thres', default_value='', description='Horizontal dead zone for the approach test in pixels'),
-        DeclareLaunchArgument('dy_thres', default_value='', description='Vertical dead zone for the approach test in pixels'),
+        DeclareLaunchArgument('dx_thres', default_value='', description='Horizontal dead zone for the track test in pixels'),
+        DeclareLaunchArgument('dy_thres', default_value='', description='Vertical dead zone for the track test in pixels'),
         OpaqueFunction(function=nodes),
     ])

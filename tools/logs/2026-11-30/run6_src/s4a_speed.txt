@@ -1,0 +1,31 @@
+# 场景4A：标定 STRAIGHT_DIS 比例与不同速度，前进后尽量退回。
+mark s4a_start
+stop
+cam 25
+sleep 1.5
+mark dist_5
+dist 5
+sleep 2.5
+mark dist_minus5
+dist -5
+sleep 2.5
+mark move60_05
+move 60 0 0.5
+sleep 2.5
+mark back_dist_m8
+dist -8
+sleep 2.5
+mark move200_04
+move 200 0 0.4
+sleep 2.5
+mark back_dist_m8b
+dist -8
+sleep 2.5
+mark move100_10
+move 100 0 1.0
+sleep 2.5
+mark back_dist_m10
+dist -10
+sleep 2.5
+mark end
+stop

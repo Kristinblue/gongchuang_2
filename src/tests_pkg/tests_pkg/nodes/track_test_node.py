@@ -6,16 +6,16 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 
-from action_pkg.grab.go_to import approach_dead_zone
-from robot_interfaces.msg import ApproachError, Command, Objects, State
+from action_pkg.grab.go_to import track_dead_zone
+from robot_interfaces.msg import TrackError, Command, Objects, State
 
 from ..utils.runner import run_node
 
 
-class ApproachTest(Node):
+class TrackTest(Node):
     """单独测目标靠近。每帧选一个目标，计算水平和前后像素误差。"""
     def __init__(self):
-        super().__init__('approach_test_node')
+        super().__init__('track_test_node')
         self.color = self.declare_parameter('color', 'orange').value
         self.x = self.declare_parameter('point.x0', 640.).value
         self.y = self.declare_parameter('point.y0', 550.).value
@@ -31,8 +31,8 @@ class ApproachTest(Node):
         self.serial_open = False
         self.last_stamp = 0
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.target = self.create_publisher(Objects, 'approach_test/target', qos)
-        self.measurements = self.create_publisher(ApproachError, 'approach_test/error', 10)
+        self.target = self.create_publisher(Objects, 'track_test/target', qos)
+        self.measurements = self.create_publisher(TrackError, 'track_test/error', 10)
         # callback：收到感知结果就算误差。
         self.create_subscription(Objects, 'vision/objects', self.on_frame, qos)
         self.use_uart = self.declare_parameter('use_uart', False).value
@@ -60,11 +60,11 @@ class ApproachTest(Node):
                      default=None)
         dx_thres = self.get_parameter('dx_thres').value
         dy_thres = self.get_parameter('dy_thres').value
-        measurement = ApproachError(header=frame.header, target_visible=target is not None, dx_thres=dx_thres, dy_thres=dy_thres)
+        measurement = TrackError(header=frame.header, target_visible=target is not None, dx_thres=dx_thres, dy_thres=dy_thres)
         if target is not None:
             measurement.dx_px = (target.x1 + target.x2) * .5 - self.x
             measurement.dy_px = target.y2 - self.y
-            x_aligned, y_aligned = approach_dead_zone(measurement.dx_px, measurement.dy_px, dx_thres, dy_thres)
+            x_aligned, y_aligned = track_dead_zone(measurement.dx_px, measurement.dy_px, dx_thres, dy_thres)
             measurement.within_tolerance = x_aligned and y_aligned
             self.target.publish(Objects(header=frame.header, items=[target]))
         self.measurements.publish(measurement)
@@ -88,4 +88,4 @@ class ApproachTest(Node):
 
 
 def main():
-    run_node(ApproachTest)
+    run_node(TrackTest)

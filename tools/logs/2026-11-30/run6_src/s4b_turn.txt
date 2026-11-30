@@ -1,0 +1,22 @@
+# 场景4B：转向。前进+转向、纯转向、05 相对转角。
+mark s4b_start
+stop
+cam 40
+sleep 1.5
+mark T1_right50
+move 150 50 0.7
+sleep 2.5
+mark T2_left100
+move 150 -100 0.7
+sleep 2.5
+mark T3_pure_turn
+move 0 60 0.8
+sleep 2.5
+mark T4_turnangle30
+turnangle 30 6
+sleep 2.0
+mark T5_turnangle_minus30
+turnangle -30 6
+sleep 2.0
+mark end
+stop

@@ -50,8 +50,8 @@ if [[ ${1:-} == serial ]]; then
   exit
 fi
 extra_args=()
-if [[ ${1:-} == approach ]]; then
-  extra_args=(mode:=approach)
+if [[ ${1:-} == track ]]; then
+  extra_args=(mode:=track)
   shift
 elif [[ ${1:-} == getobj ]]; then
   extra_args=(mode:=getobj)

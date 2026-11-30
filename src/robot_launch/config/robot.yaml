@@ -60,7 +60,7 @@ task_node:
     point:
       # GoTo 算像素误差时用的参考点，坐标以相机原图为准。
       x0: 640.0
-      y0: 600.0
+      y0: 640.0
     distribute:
       # 前进到物块堆附近，随后用航向、定距反馈执行开局打散。
       angle: 0
@@ -119,6 +119,6 @@ task_node:
       clear_confirm_frames: 2
       angle_calib_enabled: true
 
-approach_test_node:
+track_test_node:
   ros__parameters:
     color: orange

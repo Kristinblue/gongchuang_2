@@ -9,7 +9,7 @@ setup(
         ('share/tests_pkg', ['package.xml']),
     ],
     entry_points={'console_scripts': [
-        'approach_test_node = tests_pkg.nodes.approach_test_node:main',
+        'track_test_node = tests_pkg.nodes.track_test_node:main',
         'camera_test_node = tests_pkg.nodes.camera_test_node:main',
         'data_collector = tests_pkg.nodes.data_collector:main',
         'getobj_test_node = tests_pkg.nodes.getobj_test_node:main',

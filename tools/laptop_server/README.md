@@ -18,11 +18,11 @@
 
 正式任务选择红方或蓝方后点「应用队伍」，香橙派会启动正式任务节点并进入「等待启动」。有新画面后，可由 STM32 发 `00, 1`，也可点「启动任务」。STM32 发 `00, 2` 或点「复位任务」会停车并清空本场，回到「等待启动」。复位后沿用已选队伍。切换到正式任务前先退出实车串口测试。
 
-在「测试节点」点「运行靠近测试」，会启动 YOLO 和靠近节点，并打开 `/dev/ttyS6`。模型由 `robot.yaml` 中 `inference_node.ros__parameters.yolo.model_path` 指定，相对路径以仓库根目录为准。该值留空时使用 `assets/models/train5.rknn`。更改模型后要重启测试。串口就绪后会设置摄像头俯角，稳定后预览显示 X/Y 原始误差及死区判定，误差也会发到 `/approach_test/error`。点「运行抓取测试 · `getobj_test_node`」会启动与正式任务共用的搜寻、追踪与抓取闭环测试（默认抓绿/黑/橙，合爪复查成功即停车），可通过「开始抓取」「停止抓取」「复位抓取」控制。选 `camera_test_node` 会记录分辨率和实际帧率。点「结束测试」回到原图。摄像头以 YUYV、10 fps 采图。
+在「测试节点」点 `track_test_node`，会启动 YOLO 和追踪节点，并打开 `/dev/ttyS6`。模型由 `robot.yaml` 中 `inference_node.ros__parameters.yolo.model_path` 指定，相对路径以仓库根目录为准。该值留空时使用 `assets/models/train5.rknn`。更改模型后要重启测试。串口就绪后会设置摄像头俯角，稳定后预览显示 X/Y 原始误差及死区判定，误差也会发到 `/track_test/error`。点 `getobj_test_node` 会启动独立的搜寻、追踪与抓取闭环测试（复用正式任务的 GoTo / Grabber，不带打散、投放和比赛计时；默认抓绿/黑/橙，合爪复查成功即停车），可通过 `start grab` / `stop grab` / `reset grab` 控制。选 `camera_test_node` 会记录分辨率和实际帧率。点「结束测试」回到原图。摄像头以 YUYV、10 fps 采图。
 
-选「图像采集 · DataCollector」会在右侧终端打开采集。保存路径预填 `assets/data`，可在末尾追加 `\11_29_7`，再输入文件名前缀或回车使用 `frame`。`start` 开始或继续，`pause` 暂停，`stop` 保存本次结果并回到路径输入。点「结束测试」退出采集，回到原来的 SSH 提示符。图片保存在香橙派。
+选 `DataCollector` 会在右侧终端打开采集。保存路径预填 `assets/data`，可在末尾追加 `\11_29_7`，再输入文件名前缀或回车使用 `frame`。`start` 开始或继续，`pause` 暂停，`stop` 保存本次结果并回到路径输入。点「结束测试」退出采集，回到原来的 SSH 提示符。图片保存在香橙派。
 
-「运行串口测试 · `serial_test_node`」使用实车串口 `/dev/ttyS6`。客户端先停止预览服务，释放串口。右侧终端出现 `cmd>` 后可输入 `move_straight 30`、`move_straight_dis 20`、`move_turn -50`、`move_turn_angle 30` 或 `stop`。`quit` 或「结束测试」会回到 SSH 提示符。
+「`serial_test_node`」使用实车串口 `/dev/ttyS6`。客户端先停止预览服务，释放串口。右侧终端出现 `cmd>` 后可输入 `move_straight 30`、`move_straight_dis 20`、`move_turn -50`、`move_turn_angle 30` 或 `stop`。`quit` 或「结束测试」会回到 SSH 提示符。
 
 右侧「串口」页显示串口是否打开和十六进制字节。`TX` 是发出，`RX` 是收到的有效帧。客户端分别保留最近 300 条 TX 和 300 条 RX，筛选只影响显示。
 

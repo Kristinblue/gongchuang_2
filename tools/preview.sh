@@ -44,7 +44,7 @@ case "${1:-start}" in
     args=(source:=usb camera_fps:=10 camera_fourcc:=YUYV)
     ros_domain=${ROS_DOMAIN_ID:-0}
     description="Gongchuang $mode"
-    if [[ $mode == preview || $mode == task || $mode == approach || $mode == getobj ]]; then
+    if [[ $mode == preview || $mode == task || $mode == track || $mode == getobj ]]; then
       model=$(python3 - install/robot_launch/share/robot_launch/config/robot.yaml <<'PY'
 import sys
 
@@ -86,13 +86,13 @@ PY
         args+=("model:=$model" uart:=/dev/ttyS6 "team:=$team" safety_detector:=true)
         description+=" $team"
         ;;
-      approach)
+      track)
         if [[ ${3:-real} != real ]]; then
-          echo '用法: preview.sh start approach' >&2
+          echo '用法: preview.sh start track' >&2
           exit 2
         fi
         if [[ ! -r "$model" ]]; then
-          echo "靠近测试需要模型 $model" >&2
+          echo "追踪测试需要模型 $model" >&2
           exit 1
         fi
         if [[ ! -c /dev/ttyS6 || ! -r /dev/ttyS6 || ! -w /dev/ttyS6 ]]; then
@@ -143,7 +143,7 @@ PY
     systemctl --user status "$unit.service" --no-pager
     ;;
   *)
-    echo "用法: bash $script [start [preview|approach|getobj|camera_test|task red|task blue]|start-getobj|stop-getobj|reset-getobj|start-task|reset-task|ensure-preview|stop|status]" >&2
+    echo "用法: bash $script [start [preview|track|getobj|camera_test|task red|task blue]|start-getobj|stop-getobj|reset-getobj|start-task|reset-task|ensure-preview|stop|status]" >&2
     exit 2
     ;;
 esac

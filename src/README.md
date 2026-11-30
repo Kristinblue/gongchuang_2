@@ -35,7 +35,7 @@ bash tools/setup_pi.sh ~/rknn-toolkit2/rknn-toolkit-lite2/packages/*cp310*.whl \
 bash tools/run.sh source:=usb camera_device:=/dev/video0 model:="$PWD/assets/models/train5.rknn"
 ```
 
-编译后，在 Windows 客户端连接香橙派即可看预览，用「测试节点」菜单选择靠近测试或摄像头测试。在香橙派也可以从任意目录运行 `bash ~/my_ws/gongchuang_ros2/tools/preview.sh start preview` 或 `bash ~/my_ws/gongchuang_ros2/tools/preview.sh start approach`。调试时在仓库根目录运行 `bash tools/run.sh`，可直接看前台日志。默认自动找 USB 摄像头，必要时用 `camera_device:=/dev/videoN` 指定。未接相机显示「无视频输入」。预览默认只启动摄像头、视觉处理和 HTTP 节点。Windows 客户端从本机 SSH 配置读取连接别名，连接和队友密钥配置见[客户端说明](../tools/laptop_server/README.md)。
+编译后，在 Windows 客户端连接香橙派即可看预览，用「测试节点」菜单选择追踪测试或摄像头测试。在香橙派也可以从任意目录运行 `bash ~/my_ws/gongchuang_ros2/tools/preview.sh start preview` 或 `bash ~/my_ws/gongchuang_ros2/tools/preview.sh start track`。调试时在仓库根目录运行 `bash tools/run.sh`，可直接看前台日志。默认自动找 USB 摄像头，必要时用 `camera_device:=/dev/videoN` 指定。未接相机显示「无视频输入」。预览默认只启动摄像头、视觉处理和 HTTP 节点。Windows 客户端从本机 SSH 配置读取连接别名，连接和队友密钥配置见[客户端说明](../tools/laptop_server/README.md)。
 
 实车联调在启动命令中加 `uart:=/dev/ttyS6 team:=red`（蓝方用 `team:=blue`）。有新画面时，STM32 可发 `00, 1`，也可用 `ros2 service call /task/start std_srvs/srv/Trigger '{}'` 开始。STM32 发 `00, 2` 或调用 `/match/reset` 会停车并复位，随后等待新的启动指令。
 
@@ -46,7 +46,7 @@ bash tools/run.sh source:=usb camera_device:=/dev/video0 model:="$PWD/assets/mod
 不接车时，Windows 上跑 `python tools/sim/stream.py` 把仿真画面推成 MJPEG，WSL 里用现成的 http 摄像头源读取：
 
 ```bash
-bash tools/sim/run_sim.sh mode:=approach model:="$PWD/assets/models/train5.onnx"
+bash tools/sim/run_sim.sh mode:=track model:="$PWD/assets/models/train5.onnx"
 ```
 
 仿真只提供画面，不发运动指令。没有下位机时，`tools/stm32_sim.py` 会用伪串口模拟 STM32。
@@ -54,7 +54,7 @@ bash tools/sim/run_sim.sh mode:=approach model:="$PWD/assets/models/train5.onnx"
 
 ## 配置和单项测试
 
-日常参数在 [robot.yaml](robot_launch/config/robot.yaml)，原版留在 [project_config.yaml](../tools/legacy/project_config.yaml)。参见[单独验证靠近](tests_pkg/README.md)。
+日常参数在 [robot.yaml](robot_launch/config/robot.yaml)，原版留在 [project_config.yaml](../tools/legacy/project_config.yaml)。参见[单项追踪测试](tests_pkg/README.md)。
 
 视觉 ROS 入口在 `vision_pkg/scripts/`，算法在 `vision_pkg/modules/`。任务顺序在 `action_pkg/action_pkg/task_controller.py`。
 

@@ -1,0 +1,22 @@
+# 场景4D：真正的大转向值（不再被 120 钳制），以及低速直线死区。
+mark s4d_start
+stop
+cam 25
+sleep 1.0
+mark T_200_08
+move 0 200 0.8
+sleep 2.0
+mark T_250_08
+move 0 250 0.8
+sleep 2.0
+mark T_200_10
+move 0 200 1.0
+sleep 2.0
+mark T_m250_08
+move 0 -250 0.8
+sleep 2.0
+mark S150_T250_08
+move 150 250 0.8
+sleep 2.0
+mark end
+stop

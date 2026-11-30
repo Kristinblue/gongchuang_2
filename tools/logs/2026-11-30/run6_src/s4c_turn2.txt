@@ -1,0 +1,22 @@
+# 场景4C：加大转向值，测转向死区和角速度（纯转与边走边转）。
+mark s4c_start
+stop
+cam 25
+sleep 1.0
+mark T_120
+move 0 120 0.8
+sleep 2.0
+mark T_200
+move 0 200 0.8
+sleep 2.0
+mark T_m200
+move 0 -200 0.8
+sleep 2.0
+mark S150_T200
+move 150 200 0.8
+sleep 2.0
+mark S150_Tm200
+move 150 -200 0.8
+sleep 2.0
+mark end
+stop

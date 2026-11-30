@@ -77,7 +77,7 @@ from vision_pkg.detect.objs import bottom_center, pixel_distance
 from vision_pkg.my_filter.bg_filter import CameraModel, ground_points, project_row
 
 
-def approach_dead_zone(dx, dy, dx_thres, dy_thres):
+def track_dead_zone(dx, dy, dx_thres, dy_thres):
     """返回横向和纵向误差是否分别落在死区内。"""
     return abs(dx) < dx_thres, abs(dy) < dy_thres
 
@@ -343,7 +343,7 @@ class GoTo:
         tolerance = self.config.get('align_px',20)
         dx_thres = self.config.get('dx_thres', tolerance)
         dy_thres = self.config.get('dy_thres', tolerance)
-        x_aligned, y_aligned = approach_dead_zone(dx, dy, dx_thres, dy_thres)
+        x_aligned, y_aligned = track_dead_zone(dx, dy, dx_thres, dy_thres)
         if self.camera_value == cam1 and x_aligned and y_aligned:
             self.cmd.move_stop()
             self.align_hits += 1

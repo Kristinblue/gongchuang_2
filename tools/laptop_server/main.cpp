@@ -393,24 +393,24 @@ public:
     connection->addWidget(mode_, 0);
     connection->addWidget(connect_);
     auto *tests = new QMenu(previewStart_);
-    auto *approachTest = tests->addAction("运行靠近测试 · approach_test_node", this, [this] { runPreview("start approach"); });
+    auto *trackTest = tests->addAction("track_test_node", this, [this] { runPreview("start track"); });
     tests->addSeparator();
-    auto *getobjTest = tests->addAction("运行抓取测试 · getobj_test_node", this, [this] { runPreview("start getobj"); });
-    auto *startGetobj = tests->addAction("开始抓取", this, [this] { runPreview("start-getobj"); });
-    auto *stopGetobj = tests->addAction("停止抓取", this, [this] { runPreview("stop-getobj"); });
-    auto *resetGetobj = tests->addAction("复位抓取", this, [this] { runPreview("reset-getobj"); });
+    auto *getobjTest = tests->addAction("getobj_test_node", this, [this] { runPreview("start getobj"); });
+    auto *startGetobj = tests->addAction("start grab", this, [this] { runPreview("start-getobj"); });
+    auto *stopGetobj = tests->addAction("stop grab", this, [this] { runPreview("stop-getobj"); });
+    auto *resetGetobj = tests->addAction("reset grab", this, [this] { runPreview("reset-getobj"); });
     tests->addSeparator();
-    auto *cameraTest = tests->addAction("运行摄像头测试 · camera_test_node", this, [this] { runPreview("start camera_test"); });
-    auto *collectorTest = tests->addAction("图像采集 · DataCollector");
-    auto *serialTest = tests->addAction("运行串口测试 · serial_test_node");
+    auto *cameraTest = tests->addAction("camera_test_node", this, [this] { runPreview("start camera_test"); });
+    auto *collectorTest = tests->addAction("DataCollector");
+    auto *serialTest = tests->addAction("serial_test_node");
     tests->addSeparator();
     tests->addAction("结束测试", this, [this] {
       if (collectorTest_) stopCollectorTest();
       else if (serialTest_) execute("quit");
       else runPreview("start preview");
     });
-    connect(tests, &QMenu::aboutToShow, this, [this, approachTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest] {
-      for (auto *action : {approachTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest})
+    connect(tests, &QMenu::aboutToShow, this, [this, trackTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest] {
+      for (auto *action : {trackTest, getobjTest, startGetobj, stopGetobj, resetGetobj, cameraTest, collectorTest, serialTest})
         action->setEnabled(!interactiveTest());
     });
     previewStart_->setObjectName("testMenu");
