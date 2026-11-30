@@ -21,19 +21,6 @@ case "${1:-start}" in
     if [[ $1 == reset-task ]]; then service=/match/reset; fi
     exec timeout 8s ros2 service call "$service" std_srvs/srv/Trigger '{}'
     ;;
-  start-approach|stop-approach)
-    if ! systemctl --user is-active --quiet "$unit.service" ||
-       [[ $(systemctl --user show "$unit.service" -p Description --value) != 'Gongchuang approach real' ]]; then
-      echo '请先启动靠近测试的实车串口模式' >&2
-      exit 1
-    fi
-    set +u
-    source /opt/ros/humble/setup.bash
-    source install/local_setup.bash
-    set -u
-    export ROS_DOMAIN_ID=0
-    exec timeout 8s ros2 service call "/approach_test/${1%-approach}" std_srvs/srv/Trigger '{}'
-    ;;
   start)
     if [[ ! -f install/local_setup.bash ]]; then
       echo "请先运行 bash "$PWD/tools/build.sh"" >&2
@@ -126,7 +113,7 @@ PY
     systemctl --user status "$unit.service" --no-pager
     ;;
   *)
-    echo "用法: bash $script [start [preview|approach|camera_test|task red|task blue]|start-approach|stop-approach|start-task|reset-task|ensure-preview|stop|status]" >&2
+    echo "用法: bash $script [start [preview|approach|camera_test|task red|task blue]|start-task|reset-task|ensure-preview|stop|status]" >&2
     exit 2
     ;;
 esac

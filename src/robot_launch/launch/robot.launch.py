@@ -80,7 +80,7 @@ def nodes(context):
     if uart:
         actions.append(node('communication_pkg', 'serial_node', team=value('team'), max_pitch_deg=camera.get('max_pitch_deg', 80), **{'uart.device': uart}))
     if mode == 'approach':
-        overrides = {'drive': bool(uart) and not simulate_uart, 'publish_motion': simulate_uart,
+        overrides = {'use_uart': bool(uart),
                      'point.x0': point_x, 'point.y0': point_y, 'camera_deg': trans.get('search_camera_1', 30),
                      'camera_settle_ms': trans.get('camera_settle_ms', 400)}
         if value('color'):
@@ -127,7 +127,7 @@ def generate_launch_description():
         DeclareLaunchArgument('safety_detector', default_value='false'),
         DeclareLaunchArgument('delivery', default_value=''),
         DeclareLaunchArgument('color', default_value=''),
-        DeclareLaunchArgument('dx_thres', default_value='', description='Zero the turn error below this many pixels'),
-        DeclareLaunchArgument('dy_thres', default_value='', description='Zero the straight error below this many pixels'),
+        DeclareLaunchArgument('dx_thres', default_value='', description='Horizontal dead zone for the approach test in pixels'),
+        DeclareLaunchArgument('dy_thres', default_value='', description='Vertical dead zone for the approach test in pixels'),
         OpaqueFunction(function=nodes),
     ])
