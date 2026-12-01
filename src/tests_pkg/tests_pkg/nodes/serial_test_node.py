@@ -111,6 +111,8 @@ def main():
         print()
         return 0
     finally:
+        # 退出测试时先停车，避免最后一条转弯或定距直行继续执行。
+        node.stop()
         executor.shutdown()
         worker.join()
         node.destroy_node()

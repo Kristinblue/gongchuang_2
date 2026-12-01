@@ -18,6 +18,13 @@ def run_node(node_class):
         pass
     finally:
         if node is not None:
+            # 测试节点实现了 close() 就在收尾时调用，让车先停下来再销毁节点。
+            close = getattr(node, 'close', None)
+            if close is not None:
+                try:
+                    close()
+                except Exception:
+                    pass
             node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

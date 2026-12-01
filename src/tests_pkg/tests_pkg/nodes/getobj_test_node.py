@@ -276,6 +276,10 @@ class GetObjTest(Node):
         """只发停车，不碰夹爪和相机角度。"""
         self.cmd.move_stop()
 
+    def close(self):
+        """结束测试节点时停车，串口由 serial_node 释放。"""
+        self.stop_drive()
+
     def _is_camera_settled(self, capture_ns, target_deg, settle_ms):
         return (self.robot.camera_known and self.robot.camera_deg == target_deg and
                 capture_ns >= Time.from_msg(self.robot.camera_changed).nanoseconds + settle_ms * 1_000_000)

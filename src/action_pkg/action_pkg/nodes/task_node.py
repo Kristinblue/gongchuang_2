@@ -289,6 +289,11 @@ def main():
         pass
     finally:
         if node is not None:
+            # 关服务或 Ctrl+C 时先让车停下，再销毁节点。串口由 serial_node 负责关闭。
+            try:
+                node.task.close()
+            except Exception:
+                pass
             node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
