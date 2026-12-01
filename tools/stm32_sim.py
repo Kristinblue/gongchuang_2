@@ -33,8 +33,9 @@ class Sim:
     """把像素误差按增益换成速度，带死区，避免在目标附近来回蹭。"""
 
     def __init__(self, speed_gain=0.00015, turn_gain=0.0008,
-                 speed_limit=0.1, turn_limit=0.5,
-                 speed_deadband=15, turn_deadband=12, min_turn=0., angle_turn_limit=.6, motion_scale=1.):
+                 speed_limit=0.3, turn_limit=0.5,
+                 speed_deadband=15, turn_deadband=12, min_turn=0., angle_turn_limit=.6, motion_scale=1.,
+                 camera_settle=.7):
         self.speed_gain = speed_gain * motion_scale
         self.turn_gain = turn_gain * motion_scale
         self.speed_limit = speed_limit * motion_scale
@@ -49,6 +50,10 @@ class Sim:
         self.speed = self.turn = 0.0
         self.gripper = 0
         self.camera = 0
+        self.camera_settle = camera_settle
+        self.camera_view = 0.0
+        self.camera_from = 0.0
+        self.camera_started = 0.0
         self.turn_target = None
         self.distance_left = None
         self.straight_done = False
@@ -80,7 +85,11 @@ class Sim:
         elif command == 3:
             self.gripper = 1 if value else 0
         elif command == 4:
-            self.camera = max(0, min(80, value))
+            value = max(0, min(80, value))
+            if value != self.camera:
+                self.camera = value
+                self.camera_from = self.camera_view
+                self.camera_started = time.monotonic()
         elif command == 5:
             self.distance_left = None
             self.speed = 0.0
@@ -106,6 +115,22 @@ class Sim:
             # 在目标附近提前减速，给仿真底盘留出刹车距离。
             speed = min(speed, math.sqrt(.7*abs(remaining)))
         return math.copysign(speed, remaining) if remaining else 0.0
+
+    def camera_step(self, now):
+        """舵机在 camera_settle 内平滑走到指令角，返回画面当前的角。
+
+        Args:
+            now: 当前时刻，秒。
+
+        Returns:
+            画面上的实际俯角，度。
+        """
+        u = (now - self.camera_started) / self.camera_settle if self.camera_settle > 0 else 1.0
+        if u >= 1.0:
+            self.camera_view = float(self.camera)
+        else:
+            self.camera_view = self.camera_from + (self.camera - self.camera_from) * (.5 - .5*math.cos(math.pi*u))
+        return self.camera_view
 
     def step(self, dt):
         delta = self.turn * dt
@@ -237,13 +262,14 @@ def main():
     parser.add_argument('--ros-clock', action='store_true', help='发布物理时间并读取打散阶段')
     parser.add_argument('--speed-gain', type=float, default=0.00015, help='前进像素误差→m/s')
     parser.add_argument('--turn-gain', type=float, default=0.0008, help='转向像素误差→rad/s')
-    parser.add_argument('--speed-limit', type=float, default=0.1, help='前进速度上限 m/s')
+    parser.add_argument('--speed-limit', type=float, default=0.3, help='前进速度上限 m/s')
     parser.add_argument('--turn-limit', type=float, default=0.5, help='转向角速度上限 rad/s')
     parser.add_argument('--speed-deadband', type=int, default=15, help='前进死区，像素')
     parser.add_argument('--turn-deadband', type=int, default=12, help='转向死区，像素')
     parser.add_argument('--min-turn', type=float, default=0., help='转向死区外的最小角速度 rad/s')
     parser.add_argument('--angle-turn-limit', type=float, default=.6, help='相对转角的角速度上限 rad/s')
     parser.add_argument('--motion-scale', type=float, default=1., help='仿真移动和转向倍率')
+    parser.add_argument('--camera-settle', type=float, default=.7, help='相机舵机稳定时间 s')
     args = parser.parse_args()
     if not math.isfinite(args.motion_scale) or args.motion_scale <= 0:
         parser.error('--motion-scale 必须为正数')
@@ -275,7 +301,7 @@ def main():
         sys.stdout = open(os.devnull, 'w')
     sim = Sim(args.speed_gain, args.turn_gain, args.speed_limit,
               args.turn_limit, args.speed_deadband, args.turn_deadband, args.min_turn, args.angle_turn_limit,
-              args.motion_scale)
+              args.motion_scale, args.camera_settle)
     link = Link(args.sim_host, args.sim_port) if args.sim_host else None
     print(f'[Stm32Sim] 伪串口 {name}', flush=True)
     if link is None:
@@ -288,6 +314,8 @@ def main():
     last = time.monotonic()
     last_forward = 0.0
     last_angle = 0.0
+    last_camera = 0.0
+    last_camera_sent = None
     last_pose = float('-inf')
     sim_ns = None
     try:
@@ -326,12 +354,15 @@ def main():
                 value = raw - 65536 if raw >= 32768 else raw
                 opened = True
                 sim.handle(command, value, distributing)
-                if link is not None:
-                    if command == 4:
-                        link.send(f'C {sim.camera}')
-                    elif command == 3:
-                        link.send(f'G {sim.gripper}')
+                if link is not None and command == 3:
+                    link.send(f'G {sim.gripper}')
                 del buffer[:6]
+            if link is not None and now - last_camera > 0.05:
+                last_camera = now
+                view = sim.camera_step(now)
+                if last_camera_sent is None or abs(view - last_camera_sent) >= 0.05:
+                    link.send(f'C {view:.2f}')
+                    last_camera_sent = view
             if link is not None and now - last_forward > 0.1:
                 if now - last_pose > .5 and (sim.speed or sim.turn):
                     sim.handle(8, 0)

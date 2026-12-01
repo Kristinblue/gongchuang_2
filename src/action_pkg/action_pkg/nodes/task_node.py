@@ -22,19 +22,18 @@ class TaskNode(Node):
         point = self.parameters({'x0':640., 'y0':630.}, 'point.')
         distribute = self.parameters({'angle':0, 'approach_cm':80, 'red_to_blue_deg':0}, 'distribute.')
         trans = self.parameters({
-            'search_camera_1':30, 'search_camera_2':20, 'first':default_first, 'confirm_frames':3, 'align_px':20,
+            'search_camera_1':30, 'search_camera_2':20, 'first':default_first, 'confirm_frames':3,
+            'dx_thres':20, 'dy_thres':20,
             'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
-            'track_gate_px':150, 'turn_only_px':80,
+            'track_gate_px':150, 'lost_frames':8, 'corridor_half_m':0.06, 'search_confirm_frames':2,
         }, 'trans.')
-        trans.update(self.parameters({'dx_thres':trans['align_px'], 'dy_thres':trans['align_px']}, 'trans.'))
-        trans['score'] = self.parameters({'green':4., 'black':4., 'orange':2.}, 'trans.score.')
         grab = self.parameters({'width':1280, 'height':720, 'camera_deg':55, 'camera_settle_ms':700,
                                 'near_camera_deg':67, 'near_y':575,
                                 'y_min':670, 'y_max':710,
                                 'align_px':20, 'forward_px':150, 'aim_forward_cm':8,
                                 'confirm_frames':3, 'lost_frames':8, 'settle_ms':500,
                                 'timeout_ms':25000, 'stuck_ms':4000, 'verify_deg':72, 'scatter_attempts':3,
-                                'scatter_back_cm':8, 'scatter_push_cm':17,
+                                'scatter_back_cm':16, 'scatter_push_cm':17, 'scatter_sweep_deg':28,
                                 'scatter_drive_timeout_ms':3000}, 'grab.')
         delivery = self.parameters({
             'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000,
@@ -205,8 +204,6 @@ class TaskNode(Node):
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
         match = MatchState(stage=stage, phase=self.task.phase, frames=self.task.frame_count,
                            note=self.task.note)
-        if stage == 'grab':
-            self.task.grabber.fill_aim_state(match)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id

@@ -111,12 +111,6 @@ public:
         phase_ = message.phase;
         note_ = message.note;
         frames_ = message.frames;
-        // 抓取对准量，dead_x 为 0 表示当前帧不在对准，不画死区。
-        aim_dx_ = message.dx;
-        aim_dy_ = message.dy;
-        aim_dead_ = message.dead_x;
-        aim_goal_ = message.goal_y;
-        aim_ok_ = message.aimed;
         if (stage_ != "track" && stage_ != "grab") selected_.reset();
       });
     input_ = create_subscription<Image>("vision/preview", rclcpp::SensorDataQoS().keep_last(1),
@@ -300,8 +294,6 @@ private:
       Objects::ConstSharedPtr selected;
       std::string stage;
       std::optional<int> angle;
-      int aim_dx = 0, aim_dy = 0, aim_dead = 0, aim_goal = 0;
-      bool aim_ok = false;
       {
         std::lock_guard lock(mutex_);
         if (video_available()) image = newest_;
@@ -309,11 +301,6 @@ private:
         selected = selected_;
         stage = stage_;
         angle = camera_angle_;
-        aim_dx = aim_dx_;
-        aim_dy = aim_dy_;
-        aim_dead = aim_dead_;
-        aim_goal = aim_goal_;
-        aim_ok = aim_ok_;
       }
       if (track && (!image || !target_stamp_fresh(track->header, image->header, 500'000'000))) track.reset();
       // 目标框允许略滞后于最新画面（跨节点流水线延时），避免黄框在 HTTP 轮询间隙闪烁。
@@ -355,23 +342,6 @@ private:
           }
           if (angle) cv::putText(small, "cam_angle: " + std::to_string(*angle), {10,52},
             cv::FONT_HERSHEY_SIMPLEX, .5, {30,210,250}, 1, cv::LINE_AA);
-          // 抓取对准阶段画出横向死区两条竖线和纵向目标行，再标出这一帧的 dx/dy。
-          if (stage == "grab" && aim_dead > 0) {
-            const cv::Scalar color = aim_ok ? cv::Scalar{80,255,80} : cv::Scalar{30,210,250};
-            const int cx = cvRound(point_x * scale);
-            const int limit = cvRound(aim_dead * scale);
-            cv::line(small, {cx - limit, 0}, {cx - limit, small.rows - 1}, color, 1, cv::LINE_AA);
-            cv::line(small, {cx + limit, 0}, {cx + limit, small.rows - 1}, color, 1, cv::LINE_AA);
-            const int goal_y = cvRound(aim_goal * scale);
-            if (goal_y >= 0 && goal_y < small.rows) {
-              cv::line(small, {0, goal_y}, {small.cols, goal_y}, color, 1, cv::LINE_AA);
-            }
-            const std::string label = cv::format("dx %+d  dy %+d px  |  dead %d  goal y %d  |  %s",
-              aim_dx, aim_dy, aim_dead, aim_goal, aim_ok ? "aimed" : "approaching");
-            const cv::Point origin(10, 96);
-            cv::putText(small, label, origin, cv::FONT_HERSHEY_SIMPLEX, .5, {0,0,0}, 3, cv::LINE_AA);
-            cv::putText(small, label, origin, cv::FONT_HERSHEY_SIMPLEX, .5, color, 1, cv::LINE_AA);
-          }
           if (show_track) {
             std::string label = "Waiting for detections";
             if (track) {
@@ -424,8 +394,6 @@ private:
   uint64_t serial_{0};
   std::string stage_, phase_, note_;
   uint64_t frames_{0};
-  int aim_dx_{0}, aim_dy_{0}, aim_dead_{0}, aim_goal_{0};
-  bool aim_ok_{false};
   std::optional<int> camera_angle_;
   Objects::ConstSharedPtr selected_;
   TrackError::ConstSharedPtr track_error_;

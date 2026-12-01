@@ -77,7 +77,8 @@ class MyCMD:
             # 例如从 2° 顺时针转到 358°，差值是 -4°。命令正数表示顺时针。
             delta = (angle - self.angle + 180) % 360 - 180
             self._turned += -delta if self._turn_angle > 0 else delta
-            if self._turned > 0 and self._turned >= abs(self._turn_angle) - 1:
+            # 下位机误差小于 1.5° 就停，再留出 50Hz 采样的一拍余量。
+            if self._turned > 0 and self._turned >= max(abs(self._turn_angle) - 3, 1):
                 self.turn_done = True
                 self._turn_angle = 0
         self.angle = angle

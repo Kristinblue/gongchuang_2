@@ -1,6 +1,6 @@
 ---
 date created: 2026-11-14  12：55
-date modified: 2026-11-30  13：01
+date modified: 2026-12-1  12：38
 ---
 # 项目说明
 
@@ -25,12 +25,16 @@ date modified: 2026-11-30  13：01
 - 不要改我的注释，那都是我的心血
 - 保留已有变量名、类和方法名，以及 YAML 参数名和层级。需要改名时先说明原因。
 - 电脑客户端还没完善，不要弄压缩包，就是exe就行，因为我一直要改
+- 尽量使用原有的变量名，不要总包一些别的否则我会分不清
 - 新增测试节点后放入客户端的“测试节点”选项里，并且逻辑上要和任务里的共用，因为测试是模块化调整，然后运用到任务里。
+- 使用完后应当释放资源
 
 ## 版本管理
 - Git 提交说明使用中文。
-- agent提交用Git Author，统一使用 `工具名@agent.invalid` 格式的虚拟邮箱。每次提交通过 `git commit --author` 指定身份（codex，agy，ccdeepseek）
+- agent提交用Git Author，统一使用 `工具名@agent.invalid` 格式的虚拟邮箱。每次提交通过 `git commit --author` 指定身份（codex，agy，ccdeepseek），ccdeepseek是我在claude里面的，模型是deepseeek
 - 根据我的要求建立分支和worktree。分支主要有这几种，feat/，fix/，exp/，refractor/
+- 推送听我指令
+- 香橙派上也是git仓库，两端拉取推送
 
 
 

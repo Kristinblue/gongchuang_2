@@ -1,0 +1,142 @@
+  0.092 angle     301
+  1.010 send      STRAIGHT_DIS -5
+  1.171 angle     299
+  1.230 angle     297
+  1.435 angle     295
+  9.019 ack       -5cm none 8.01s
+  9.519 send      STRAIGHT_DIS 5
+  9.746 angle     293
+  9.789 fb_rx     cmd=7 val=0
+  9.789 ack       5cm ok 0.27s
+ 10.200 angle     291
+ 10.298 send      TURN_ANGLE -2
+ 16.318 turn      -2 291->291 delta=0
+ 16.318 send      TURN_ANGLE 2
+ 22.337 turn      +2 291->291 delta=0
+ 22.337 send      TURN_ANGLE 6
+ 28.356 turn      +6 291->291 delta=0
+ 28.876 send      hold straight=100 turn=0
+ 28.917 send      hold straight=100 turn=0
+ 28.949 send      hold straight=100 turn=0
+ 28.981 send      hold straight=100 turn=0
+ 29.013 send      hold straight=100 turn=0
+ 29.046 send      hold straight=100 turn=0
+ 29.078 send      hold straight=100 turn=0
+ 29.115 send      hold straight=100 turn=0
+ 29.147 send      hold straight=100 turn=0
+ 29.179 send      hold straight=100 turn=0
+ 29.212 send      hold straight=100 turn=0
+ 29.245 send      hold straight=100 turn=0
+ 29.277 send      hold straight=100 turn=0
+ 29.310 send      hold straight=100 turn=0
+ 29.347 send      hold straight=100 turn=0
+ 29.379 send      hold straight=100 turn=0
+ 29.415 send      hold straight=100 turn=0
+ 29.447 send      hold straight=100 turn=0
+ 29.479 send      hold straight=100 turn=0
+ 29.512 send      hold straight=100 turn=0
+ 29.560 send      hold straight=100 turn=0
+ 29.594 send      hold straight=100 turn=0
+ 29.628 send      hold straight=100 turn=0
+ 29.659 send      hold straight=100 turn=0
+ 29.691 send      hold straight=100 turn=0
+ 29.724 send      hold straight=100 turn=0
+ 29.756 send      hold straight=100 turn=0
+ 29.788 send      hold straight=100 turn=0
+ 29.820 send      hold straight=100 turn=0
+ 29.853 send      hold straight=100 turn=0
+ 29.885 send      hold straight=100 turn=0
+ 29.917 send      hold straight=100 turn=0
+ 29.950 send      hold straight=100 turn=0
+ 29.982 send      hold straight=100 turn=0
+ 30.014 send      hold straight=100 turn=0
+ 30.046 send      hold straight=100 turn=0
+ 30.078 send      hold straight=100 turn=0
+ 30.112 send      hold straight=100 turn=0
+ 30.144 send      hold straight=100 turn=0
+ 30.176 send      hold straight=100 turn=0
+ 30.210 send      hold straight=100 turn=0
+ 30.243 send      hold straight=100 turn=0
+ 30.275 send      hold straight=100 turn=0
+ 30.307 send      hold straight=100 turn=0
+ 30.339 send      hold straight=100 turn=0
+ 30.372 send      hold straight=100 turn=0
+ 30.411 mark      forward 1.5s done
+ 31.418 send      hold straight=-100 turn=0
+ 31.468 send      hold straight=-100 turn=0
+ 31.504 send      hold straight=-100 turn=0
+ 31.537 send      hold straight=-100 turn=0
+ 31.569 send      hold straight=-100 turn=0
+ 31.603 send      hold straight=-100 turn=0
+ 31.635 send      hold straight=-100 turn=0
+ 31.667 send      hold straight=-100 turn=0
+ 31.701 send      hold straight=-100 turn=0
+ 31.734 send      hold straight=-100 turn=0
+ 31.769 send      hold straight=-100 turn=0
+ 31.804 send      hold straight=-100 turn=0
+ 31.836 send      hold straight=-100 turn=0
+ 31.869 send      hold straight=-100 turn=0
+ 31.904 send      hold straight=-100 turn=0
+ 31.943 send      hold straight=-100 turn=0
+ 31.975 send      hold straight=-100 turn=0
+ 32.009 send      hold straight=-100 turn=0
+ 32.045 send      hold straight=-100 turn=0
+ 32.077 send      hold straight=-100 turn=0
+ 32.109 send      hold straight=-100 turn=0
+ 32.147 send      hold straight=-100 turn=0
+ 32.179 send      hold straight=-100 turn=0
+ 32.214 send      hold straight=-100 turn=0
+ 32.246 send      hold straight=-100 turn=0
+ 32.278 send      hold straight=-100 turn=0
+ 32.316 send      hold straight=-100 turn=0
+ 32.348 send      hold straight=-100 turn=0
+ 32.380 send      hold straight=-100 turn=0
+ 32.414 send      hold straight=-100 turn=0
+ 32.457 send      hold straight=-100 turn=0
+ 32.489 send      hold straight=-100 turn=0
+ 32.522 send      hold straight=-100 turn=0
+ 32.555 send      hold straight=-100 turn=0
+ 32.587 send      hold straight=-100 turn=0
+ 32.620 send      hold straight=-100 turn=0
+ 32.653 send      hold straight=-100 turn=0
+ 32.685 send      hold straight=-100 turn=0
+ 32.717 send      hold straight=-100 turn=0
+ 32.749 send      hold straight=-100 turn=0
+ 32.781 send      hold straight=-100 turn=0
+ 32.814 send      hold straight=-100 turn=0
+ 32.846 send      hold straight=-100 turn=0
+ 32.878 send      hold straight=-100 turn=0
+ 32.913 send      hold straight=-100 turn=0
+ 32.949 mark      backward 1.5s done
+ 33.955 send      hold straight=0 turn=60
+ 33.999 send      hold straight=0 turn=60
+ 34.031 send      hold straight=0 turn=60
+ 34.067 send      hold straight=0 turn=60
+ 34.101 send      hold straight=0 turn=60
+ 34.134 send      hold straight=0 turn=60
+ 34.171 send      hold straight=0 turn=60
+ 34.208 send      hold straight=0 turn=60
+ 34.241 send      hold straight=0 turn=60
+ 34.277 send      hold straight=0 turn=60
+ 34.310 send      hold straight=0 turn=60
+ 34.343 send      hold straight=0 turn=60
+ 34.375 send      hold straight=0 turn=60
+ 34.407 send      hold straight=0 turn=60
+ 34.440 send      hold straight=0 turn=60
+ 34.472 send      hold straight=0 turn=60
+ 34.509 send      hold straight=0 turn=60
+ 34.542 send      hold straight=0 turn=60
+ 34.574 send      hold straight=0 turn=60
+ 34.606 send      hold straight=0 turn=60
+ 34.638 send      hold straight=0 turn=60
+ 34.671 send      hold straight=0 turn=60
+ 34.703 send      hold straight=0 turn=60
+ 34.737 send      hold straight=0 turn=60
+ 34.769 send      hold straight=0 turn=60
+ 34.801 send      hold straight=0 turn=60
+ 34.834 send      hold straight=0 turn=60
+ 34.866 send      hold straight=0 turn=60
+ 34.900 send      hold straight=0 turn=60
+ 34.932 send      hold straight=0 turn=60
+ 34.964 mark      turn right 1s done
+ 35.974 send      STOP
