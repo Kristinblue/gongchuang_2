@@ -28,11 +28,12 @@ class TaskNode(Node):
             'track_gate_px':150, 'lost_frames':8, 'corridor_half_m':0.025, 'search_stop_ms':1000,
         }, 'trans.')
         grab = self.parameters({'width':1280, 'height':720,
-                                'forward_cm':8, 'close_settle_ms':500, 'retreat_cm':7,
-                                'verify_deg':72, 'verify_settle_ms':700, 'verify_timeout_ms':1700,
-                                'confirm_frames':3, 'scatter_attempts':3,
+                                'forward_cm':10, 'close_settle_ms':500, 'retreat_cm':5,
+                                'verify_deg':72, 'verify_min_y':200,
+                                'verify_settle_ms':700, 'verify_timeout_ms':1700,
+                                'confirm_frames':5, 'scatter_attempts':3,
                                 'scatter_push_cm':17, 'scatter_back_cm':16, 'scatter_sweep_deg':28,
-                                'retreat_search_cm':22, 'drive_timeout_ms':3000, 'timeout_ms':25000}, 'grab.')
+                                'retreat_search_cm':15, 'drive_timeout_ms':3000, 'timeout_ms':25000}, 'grab.')
         delivery = self.parameters({
             'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000,
             'clear_enabled':True, 'check_remain_cm':15, 'check_camera_deg':43,

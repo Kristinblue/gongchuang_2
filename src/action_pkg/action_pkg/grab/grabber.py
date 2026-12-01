@@ -7,7 +7,6 @@ scatter次数最多三次，否则一直前进打散会走的很偏
 整个check失败就回退到search
 """
 
-from vision_pkg.detect.objs import bottom_center
 from ..utils.move_runner import MoveRunner
 from ..utils.my_timer import MyTimer, _ticks_ms
 
@@ -27,8 +26,6 @@ class Grabber:
         """清空单次抓取动作状态，保留跨重抓的 scatter_count。"""
         self.target_key = None
         self.anchor = None
-        self.verify_point = None
-        self.verify_key = None
         self.camera_deg = self.config.get('verify_deg', 72)
         self.phase, self.note = 'forward', ''
         self.hits, self.misses = 0, 0
@@ -132,54 +129,36 @@ class Grabber:
         return [obj for obj in objs if obj['name'] in ('green', 'black', 'orange', 'blue')
                 and obj['observed']]
 
-    def in_jaw(self, objs, min_y):
-        """只数爪口内的框。低头后物块在画面里会上移。"""
+    def in_jaw(self, objs, min_y=None):
+        """只数爪口内的框：底边超过爪尖线且横向落在爪口宽度内。"""
         half = .26 * self.config['width']
+        if min_y is None:
+            min_y = self.config['verify_min_y']
         return [obj for obj in self.visible_blocks(objs)
-                if obj['box'][3] >= min_y * self.config['height']
+                if obj['box'][3] >= min_y
                 and obj['box'][2] >= self.x0 - half and obj['box'][0] <= self.x0 + half]
 
     def wrong_load(self, carried):
         return len(carried) > 1 or any(obj['name'] != self.anchor['name'] for obj in carried)
 
     def verify(self, objs, safety_zones=None):
-        """换俯角后用当前帧重新数块，异常或未抓到时直接打散。"""
+        """低头后只看爪内是否有且仅有 1 块同色目标，不要求连续帧，累计到 confirm_frames 即可。"""
         if not self.phase_timer.is_timeout(self.config['verify_settle_ms']):
             return 'grab'
-        width, height = self.config['width'], self.config['height']
-        carried = self.in_jaw(objs, .17)
+        carried = self.in_jaw(objs)
         wrong = self.wrong_load(carried)
-        self.misses = self.misses + 1 if wrong else 0
-        if self.misses >= self.config['confirm_frames']:
-            return self.start_scatter('合爪复查发现多块或错块', safety_zones)
-        if carried and not wrong:
-            obj = carried[0]
-            x1, y1, x2, y2 = obj['box']
-            x, y = bottom_center(obj)
-            # 72° 爪口深处物块底边可贴至画面最底行 y2=height；纵置橙块较长，顶边可贴至 y1=0。
-            top_ok = y1 >= 1 or (obj['name'] == 'orange' and y >= .50 * height)
-            complete = (1 <= x1 < x2 <= width - 1 and top_ok and y2 <= height and
-                        y >= .23 * height and
-                        (obj['name'] != 'green' or x2 - x1 <= .55 * width))
-            key = obj['name'], obj['id']
+        if wrong:
+            self.misses += 1
+            if self.misses >= self.config['confirm_frames']:
+                return self.start_scatter('合爪复查发现多块或错块', safety_zones)
+        elif carried:
+            key = carried[0]['name'], carried[0]['id']
             self.target_key = key
-            ready = complete and abs(x - self.x0) <= .10 * width
-            stable = (self.verify_key == (key, ready) and self.verify_point is not None and
-                      abs(x - self.verify_point[0]) <= 35 and abs(y - self.verify_point[1]) <= 35)
-            self.hits = self.hits + 1 if stable else 1
-            self.verify_key = key, ready
-            self.verify_point = (x, y)
+            self.hits += 1
             if self.hits >= self.config['confirm_frames']:
-                if ready:
-                    self.scatter_count = 0
-                    self.target_key = key
-                    self.note = '已用新画面确认爪口只有一个目标'
-                    return 'grab_closed'
-                return self.start_scatter('只带到目标一部分，准备打散重抓', safety_zones)
-        else:
-            self.hits = 0
-            self.verify_point = None
-            self.verify_key = None
+                self.scatter_count = 0
+                self.note = '已用新画面确认爪口只有一个目标'
+                return 'grab_closed'
         if self.phase_timer.is_timeout(self.config['verify_settle_ms'] + self.config['verify_timeout_ms']):
             return self.start_scatter('复查未确认抓到目标，准备打散重抓', safety_zones)
         return 'grab'
@@ -215,8 +194,6 @@ class Grabber:
         self.phase = 'scatter'
         self.hits = 0
         self.misses = 0
-        self.verify_point = None
-        self.verify_key = None
         self.phase_timer.restart()
         self.timer.restart()
         return 'grab'
