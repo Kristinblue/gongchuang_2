@@ -67,7 +67,8 @@ class MoveRunner:
         if kind == 'turn':
             angle = self.cmd.angle
             ready = self.cmd.turn_done or (
-                self.allow_heading_goal and angle is not None and self.turn_goal is not None
+                self.allow_heading_goal and abs(value) < 180
+                and angle is not None and self.turn_goal is not None
                 and self.timer.is_timeout(500) and abs((angle - self.turn_goal + 180) % 360 - 180) <= 3
             )
         elif kind == 'drive':
