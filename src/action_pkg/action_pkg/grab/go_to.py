@@ -74,7 +74,7 @@ import math
 import time
 
 from vision_pkg.detect.objs import bottom_center, pixel_distance
-from vision_pkg.my_filter.bg_filter import CameraModel, ground_points, project_row
+from vision_pkg.my_filter.bg_filter import CameraModel, focal_length, ground_points, project_row
 
 
 def track_dead_zone(dx, dy, dx_thres, dy_thres):
@@ -229,10 +229,21 @@ class GoTo:
         self.target_point = bottom_center(target)
         return target if self.rank2_hits>=confirm_frames else None
 
+    def _target_turn_deg(self, target):
+        """按目标水平像素偏差与等效焦距计算相对转角（度，右正左负），不依赖测距。"""
+        x, _ = bottom_center(target)
+        if self.camera.fx > 0:
+            fx = self.camera.fx * (self.width / self.camera.calib_width)
+        else:
+            fx = focal_length(self.width, self.camera.horizontal_fov_deg)
+        return round(math.degrees(math.atan2(x - self.x0, fx)))
+
     def start_track(self, now=None):
         """新一轮追踪不沿用上轮确认次数。"""
         self.state = 'track'
         self._track_at = time.monotonic() if now is None else now
+        self._track_phase = 'turn'
+        self._track_turn_at = 0.
         self.rank2_target, self.target_point = None, None
         self.rank2_hits = 0
         self.rank2_misses = 0
@@ -260,6 +271,8 @@ class GoTo:
         self.camera_value = self.config.get('search_camera_1',30)
         self._step_at, self._camera_at = 0., None
         self._track_at = float('-inf')
+        self._track_phase = 'turn'
+        self._track_turn_at = 0.
         self.align_hits = 0
         self._reset_search_turn()
 
@@ -374,6 +387,34 @@ class GoTo:
                 self._next_search(now)
                 self.note = '搜寻转向未收到到位角度，停车重新搜寻'
             return False
+        if self._track_phase == 'turn':
+            if not self.view_ready(now):
+                self.cmd.move_stop()
+                return False
+            if self.rank2_target is None:
+                self._track_phase = 'drive'
+            else:
+                deg = self._target_turn_deg(self.rank2_target)
+                if abs(deg) <= 3:
+                    self._track_phase = 'drive'
+                else:
+                    x1, y1, x2, y2 = self.rank2_target['box']
+                    half_w = (x2 - x1) / 2.0
+                    cx = max(half_w, min(self.width - half_w, self.x0))
+                    self.rank2_target = dict(self.rank2_target, box=(cx - half_w, y1, cx + half_w, y2))
+                    self.cmd.move_turn_angle(deg)
+                    self._track_phase = 'turning'
+                    self._track_turn_at = now
+                    self.note = f'先转向对准目标 ({deg:+d}°)'
+                    return False
+        if self._track_phase == 'turning':
+            if not turn_done and now - self._track_turn_at < 5.0:
+                return False
+            self.cmd.move_stop()
+            self._track_phase = 'drive'
+            self._track_at = now
+            self.note = '转向完成，准备直行靠近'
+            return False
         if not self.view_ready(now) or now - self._track_at < .25:
             self.cmd.move_stop()
             return False
@@ -414,7 +455,7 @@ class GoTo:
         dx_thres = self.config.get('dx_thres', tolerance)
         dy_thres = self.config.get('dy_thres', tolerance)
         x_aligned, y_aligned = track_dead_zone(dx, dy, dx_thres, dy_thres)
-        if self.camera_value == cam1 and x_aligned and y_aligned:
+        if self.camera_value == cam1 and y_aligned:
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
