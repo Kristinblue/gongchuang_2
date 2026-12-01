@@ -130,13 +130,21 @@ class Grabber:
                 and obj['observed']]
 
     def in_jaw(self, objs, min_y=None):
-        """只数爪口内的框：底边超过爪尖线且横向落在爪口宽度内。"""
-        half = .26 * self.config['width']
+        """只数爪口 V 形包容区内的框，避免爪臂外侧旁块触发误打散。"""
+        width = self.config['width']
         if min_y is None:
             min_y = self.config['verify_min_y']
-        return [obj for obj in self.visible_blocks(objs)
-                if obj['box'][3] >= min_y
-                and obj['box'][2] >= self.x0 - half and obj['box'][0] <= self.x0 + half]
+        out = []
+        for obj in self.visible_blocks(objs):
+            x1, _, x2, y2 = obj['box']
+            if y2 < min_y:
+                continue
+            cx = .5 * (x1 + x2)
+            # 72° 视角下合爪呈上窄下宽 V 形：爪尖处半宽约 0.11W，向下随 y2 张开至 0.24W。
+            half = min(.24 * width, .11 * width + .42 * max(0., y2 - min_y))
+            if abs(cx - self.x0) <= half:
+                out.append(obj)
+        return out
 
     def wrong_load(self, carried):
         return len(carried) > 1 or any(obj['name'] != self.anchor['name'] for obj in carried)

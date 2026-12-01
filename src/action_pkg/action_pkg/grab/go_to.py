@@ -133,6 +133,9 @@ class GoTo:
             at_side = x1 <= 5 or x2 >= self.width - 6
             if at_side and x2 - x1 < (y2 - y1) / 2:
                 continue
+            # 顶边只露出一窄条说明目标还在更远处，留给 20° 远搜处理。
+            if y1 <= 2 and y2 - y1 < 28:
+                continue
             fx, ry = float(ground[i][0]), float(ground[i][1])
             dist = math.hypot(fx, ry)
             ux, uy = fx / dist, ry / dist
@@ -207,7 +210,7 @@ class GoTo:
             # 转向或短暂遮挡后 YOLO/Objs 可能给同一物理物块换新 ID，按位置唯一性继承。
             same_spot = sorted(
                 ((pixel_distance(obj, locked), obj) for obj in eligible
-                 if obj['name'] == locked['name'] and pixel_distance(obj, locked) <= min(95., .65 * gate)),
+                 if obj['name'] == locked['name'] and pixel_distance(obj, locked) <= gate),
                 key=lambda pair: pair[0],
             )
             if len(same_spot) == 1 or (len(same_spot) > 1 and same_spot[1][0] - same_spot[0][0] >= 30):
@@ -244,6 +247,7 @@ class GoTo:
         self._track_at = time.monotonic() if now is None else now
         self._track_phase = 'turn'
         self._track_turn_at = 0.
+        self._recentered = False
         self.rank2_target, self.target_point = None, None
         self.rank2_hits = 0
         self.rank2_misses = 0
@@ -273,8 +277,26 @@ class GoTo:
         self._track_at = float('-inf')
         self._track_phase = 'turn'
         self._track_turn_at = 0.
+        self._recentered = False
         self.align_hits = 0
         self._reset_search_turn()
+
+    def _send_track_turn(self, target, now, note):
+        """横向偏角超过死区时发送一次角度转向命令，并更新锁定框横坐标以防续丢。"""
+        deg = self._target_turn_deg(target)
+        if abs(deg) <= 3:
+            return False
+        x1, y1, x2, y2 = target['box']
+        half_w = (x2 - x1) / 2.0
+        cx = max(half_w, min(self.width - half_w, self.x0))
+        self.rank2_target = dict(target, box=(cx - half_w, y1, cx + half_w, y2))
+        self.cmd.move_stop()
+        self.cmd.move_turn_angle(deg)
+        self._track_phase = 'turning'
+        self._track_turn_at = now
+        self.align_hits = 0
+        self.note = f'{note} ({deg:+d}°)'
+        return True
 
     def run(self, objs, now=None, turn_done=None, safety_ahead=False):
         """每张新图调用一次，执行Search→Track，到位返回True，否则返回False。
@@ -332,8 +354,11 @@ class GoTo:
                 delta = (self.cmd.angle - self._last_angle + 180) % 360 - 180
                 self._turned_deg += -delta
                 self._last_angle = self.cmd.angle
-            # 2) 旋转时不做 first_rank，只要画面有救援物块就先停车分析。
-            has_targets = bool(self._targets(self._materials(objs)))
+            # 2) 旋转时不做 first_rank，只要画面有救援物块就先停车分析（30° 时忽略顶边极窄残框）。
+            targets = self._targets(self._materials(objs))
+            if self.search_step == 0:
+                targets = [obj for obj in targets if not (obj['box'][1] <= 2 and obj['box'][3] - obj['box'][1] < 24)]
+            has_targets = bool(targets)
             if not has_targets:
                 self._resume_guard_deg = None
             # 3) 停车后按时间窗口分析：前 300ms 刹稳，之后连续 200ms 稳定进 track，满 1s 未确认则续转剩余度数。
@@ -381,7 +406,7 @@ class GoTo:
                     self.note = '等待 STM32 上报导航角度'
             elif turn_done or self._turned_deg >= 357:
                 self._next_search(now)
-            elif now - self._step_at >= 15:
+            elif now - self._step_at >= 22:
                 # 未收到角度到位时先停车，留在原地重新搜寻。
                 self.reset()
                 self._next_search(now)
@@ -391,22 +416,9 @@ class GoTo:
             if not self.view_ready(now):
                 self.cmd.move_stop()
                 return False
-            if self.rank2_target is None:
-                self._track_phase = 'drive'
-            else:
-                deg = self._target_turn_deg(self.rank2_target)
-                if abs(deg) <= 3:
-                    self._track_phase = 'drive'
-                else:
-                    x1, y1, x2, y2 = self.rank2_target['box']
-                    half_w = (x2 - x1) / 2.0
-                    cx = max(half_w, min(self.width - half_w, self.x0))
-                    self.rank2_target = dict(self.rank2_target, box=(cx - half_w, y1, cx + half_w, y2))
-                    self.cmd.move_turn_angle(deg)
-                    self._track_phase = 'turning'
-                    self._track_turn_at = now
-                    self.note = f'先转向对准目标 ({deg:+d}°)'
-                    return False
+            if self.rank2_target is not None and self._send_track_turn(self.rank2_target, now, '先转向对准目标'):
+                return False
+            self._track_phase = 'drive'
         if self._track_phase == 'turning':
             if not turn_done and now - self._track_turn_at < 5.0:
                 return False
@@ -432,7 +444,9 @@ class GoTo:
             self.align_hits = 0
             self.note = '目标未确认，停车等新帧'
             if self.rank2_target is None:
+                step = self.search_step
                 self.reset()
+                self.search_step = step
                 self._next_search(now)
                 self.note = '目标丢失，重新搜寻'
             return False
@@ -446,6 +460,7 @@ class GoTo:
             self.rank2_target = dict(target, box=(x1, max(0., y1 + dy_proj), x2, max(1., min(self.height - 1., y2 + dy_proj))))
             self.camera_value = cam1
             self._camera_at = now
+            self._track_at = now
             self.cmd.camera(cam1)
             self.align_hits = 0
             self.note = '远距目标接近，切回标准搜寻视角继续追踪'
@@ -456,6 +471,10 @@ class GoTo:
         dy_thres = self.config.get('dy_thres', tolerance)
         x_aligned, y_aligned = track_dead_zone(dx, dy, dx_thres, dy_thres)
         if self.camera_value == cam1 and y_aligned:
+            if not self._recentered and abs(dx) > max(dx_thres, 95):
+                if self._send_track_turn(target, now, '横向偏移过大，补充转向对准'):
+                    self._recentered = True
+                    return False
             self.cmd.move_stop()
             self.align_hits += 1
             if self.align_hits>=self.config.get('confirm_frames',3):
@@ -464,7 +483,7 @@ class GoTo:
             return False
         self.align_hits = 0
         turn = 0 if x_aligned else int(dx)
-        forward = 0 if y_aligned else int(dy)
+        forward = 0 if y_aligned else int(dy * 1.5 if dy < -120 else dy)
         self.cmd.move_turn(turn)
         # 图像纵向误差前负后正，发给 STM32 时取反。
         self.cmd.move_straight(-forward)
