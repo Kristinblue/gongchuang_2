@@ -30,7 +30,7 @@ if [[ ${1:-} == --desktop ]]; then
   coproc STM32 {
     exec python3 tools/stm32_sim.py --device-only --ros-clock --sim-host "$host" \
       --sim-port "${SIM_CONTROL_PORT:-8091}" --speed-gain .00075 --turn-gain .0028 \
-      --speed-limit .12 --turn-limit .8 --min-turn .22 --angle-turn-limit .9 --motion-scale 2
+      --speed-limit .15 --turn-limit .8 --min-turn .22 --angle-turn-limit .9 --motion-scale 2
   }
   serial_pid=$STM32_PID
   launch_pid=
