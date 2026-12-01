@@ -123,8 +123,7 @@ def nodes(context):
         if value('sim_distribute') == 'true':
             task.update({'distribute.use_sim_clock': True, 'delivery.enabled': value('safety_detector') == 'true',
                          'distribute.approach_cm': 55,
-                         'distribute.red_to_blue_deg': 270,
-                         'grab.camera_deg': 50, 'grab.near_y': 650})
+                         'distribute.red_to_blue_deg': 270})
         if value('delivery') in ('true', 'false'):
             task['delivery.enabled'] = value('delivery') == 'true'
         actions.append(node('action_pkg', 'task_node', **task))

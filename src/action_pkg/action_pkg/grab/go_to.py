@@ -116,8 +116,8 @@ class GoTo:
             return []
         pts = [bottom_center(obj) for obj in visible]
         ground, down = ground_points(pts, self.width, self.height, self.camera_value, self.camera)
-        corridor_half = float(self.config.get('corridor_half_m', .06))
-        radii = {'orange': .045, 'green': .036, 'black': .036, 'blue': .036}
+        corridor_half = float(self.config.get('corridor_half_m', .025))
+        radii = {'orange': .025, 'green': .02, 'black': .02, 'blue': .02}
 
         valid_idx = [i for i in range(len(visible)) if down[i] > .02 and ground[i][0] > .05]
         eligible = set(id(obj) for obj in self._targets(self._materials(visible)))
@@ -147,7 +147,7 @@ class GoTo:
                 proj = bfx * ux + bry * uy
                 if .05 < proj < dist - .025:
                     perp = abs(bfx * uy - bry * ux)
-                    if perp < corridor_half + radii.get(visible[j]['name'], .036):
+                    if perp < corridor_half + radii.get(visible[j]['name'], .02):
                         blocked = True
                         break
             if blocked:

@@ -30,16 +30,14 @@ class GetObjTest(Node):
             'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3,
             'dx_thres': 20, 'dy_thres': 20,
             'camera_settle_ms': 400, 'lost_move': 200, 'lost_move_ms': 1000,
-            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.06, 'search_stop_ms': 1000,
+            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.025, 'search_stop_ms': 1000,
         }, 'trans.')
-        grab = self.parameters({'width': 1280, 'height': 720, 'camera_deg': 55, 'camera_settle_ms': 700,
-                                'near_camera_deg': 67, 'near_y': 575,
-                                'y_min': 670, 'y_max': 710,
-                                'align_px': 20, 'forward_px': 150, 'aim_forward_cm': 8,
-                                'confirm_frames': 3, 'lost_frames': 8, 'settle_ms': 500,
-                                'timeout_ms': 25000, 'stuck_ms': 4000, 'verify_deg': 72, 'scatter_attempts': 3,
-                                'scatter_back_cm': 16, 'scatter_push_cm': 17, 'scatter_sweep_deg': 28,
-                                'scatter_drive_timeout_ms': 3000}, 'grab.')
+        grab = self.parameters({'width': 1280, 'height': 720,
+                                'forward_cm': 8, 'close_settle_ms': 500, 'retreat_cm': 7,
+                                'verify_deg': 72, 'verify_settle_ms': 700, 'verify_timeout_ms': 1700,
+                                'confirm_frames': 3, 'scatter_attempts': 3,
+                                'scatter_push_cm': 17, 'scatter_back_cm': 16, 'scatter_sweep_deg': 28,
+                                'retreat_search_cm': 22, 'drive_timeout_ms': 3000, 'timeout_ms': 25000}, 'grab.')
         # CameraModel 要内参，launch 从 camera_node.calibration 转成 calibration.* 传进来。
         calibration = self.parameters({
             'calib_width': 1280, 'calib_height': 720,
@@ -93,7 +91,7 @@ class GetObjTest(Node):
     def camera_settle_ms(self):
         """当前阶段等待画面稳定的时长（毫秒）。"""
         if self.state == 'grab':
-            return self.grabber.config.get('camera_settle_ms', 700)
+            return self.grabber.config.get('verify_settle_ms', 700)
         return self.go_to.config.get('camera_settle_ms', 400)
 
     def can_start(self):
