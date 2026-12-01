@@ -25,7 +25,7 @@ def nodes(context):
     trans = task_params.get('trans', {})
     # 追踪测试、正式任务和预览上的十字使用同一参考点。
     point = task_params.get('point', {})
-    point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 550.0))
+    point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 630.0))
     camera = settings.get('camera_node', {}).get('ros__parameters', {})
     raw_calib = {} if (source == 'http' or value('sim_distribute') == 'true') else (camera.get('calibration') or {})
     calib_overrides = {

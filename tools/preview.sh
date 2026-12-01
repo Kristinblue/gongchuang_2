@@ -63,7 +63,9 @@ PY
           exit 1
         fi
       else
-        model="$PWD/assets/models/train5.rknn"
+        # yaml 里不写模型路径时，用 assets/models 下最新改动的 .rknn，避免把本机路径写进仓库。
+        model=$(ls -t "$PWD"/assets/models/*.rknn 2>/dev/null | head -n 1 || true)
+        if [[ -z $model ]]; then model="$PWD/assets/models/train5.rknn"; fi
       fi
     fi
     case "$mode" in
@@ -132,6 +134,7 @@ PY
     fi
     systemd-run --user --unit="$unit" --collect --description="$description" \
       --working-directory="$PWD" --setenv=OPENCV_VIDEOIO_V4L_SELECT_TIMEOUT=2 \
+      --setenv=PYTHONUNBUFFERED=1 \
       --setenv=ROS_DOMAIN_ID="$ros_domain" \
       --setenv=FASTRTPS_DEFAULT_PROFILES_FILE="$PWD/tools/preview_fastdds.xml" \
       /bin/bash "$PWD/tools/run.sh" "mode:=$launch_mode" "${args[@]}"

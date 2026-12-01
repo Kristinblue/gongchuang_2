@@ -85,7 +85,7 @@ def track_dead_zone(dx, dy, dx_thres, dy_thres):
 class GoTo:
     """S1评价画面，S2只选一个救援目标，逐帧保持关联。"""
 
-    def __init__(self, x0=640., y0=550., width=1280, height=720, first=True, config=None, cmd=None, team=None):
+    def __init__(self, x0=640., y0=630., width=1280, height=720, first=True, config=None, cmd=None, team=None):
         """外部传入MyCMD、参考点、首趟标志和配置；构造时不执行动作。"""
         self.x0, self.y0 = x0, y0
         self.width, self.height = width, height

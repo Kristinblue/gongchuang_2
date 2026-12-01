@@ -25,7 +25,7 @@ class Task:
         self.cmd = cmd
         self.team, self.note = None, ''
         point = config.get('point',{})
-        self.x0, self.y0 = point.get('x0',640.), point.get('y0',550.)
+        self.x0, self.y0 = point.get('x0',640.), point.get('y0',630.)
         # Task 管阶段。InitDisributor 按动作反馈打散，GoTo 按每帧的物块位置搜寻和靠近。
         self.distributor = InitDisributor(cmd, config.get('distribute',{}), now_ms=now_ms)
         calibration = config.get('calibration')

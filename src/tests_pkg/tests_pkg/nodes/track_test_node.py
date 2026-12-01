@@ -18,7 +18,7 @@ class TrackTest(Node):
         super().__init__('track_test_node')
         self.color = self.declare_parameter('color', 'orange').value
         self.x = self.declare_parameter('point.x0', 640.).value
-        self.y = self.declare_parameter('point.y0', 550.).value
+        self.y = self.declare_parameter('point.y0', 630.).value
         tolerance_range = IntegerRange(from_value=1, to_value=32767, step=1)
         for name in ('dx_thres', 'dy_thres'):
             self.declare_parameter(name, 20, ParameterDescriptor(integer_range=[tolerance_range]))

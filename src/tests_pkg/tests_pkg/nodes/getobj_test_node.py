@@ -26,7 +26,7 @@ class GetObjTest(Node):
 
     def __init__(self):
         super().__init__('getobj_test_node')
-        point = self.parameters({'x0': 640., 'y0': 550.}, 'point.')
+        point = self.parameters({'x0': 640., 'y0': 630.}, 'point.')
         trans = self.parameters({
             'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3, 'align_px': 20,
             'camera_settle_ms': 400, 'lost_move': 200, 'lost_move_ms': 1000,
@@ -37,7 +37,7 @@ class GetObjTest(Node):
         grab = self.parameters({'width': 1280, 'height': 720, 'camera_deg': 55, 'camera_settle_ms': 700,
                                 'near_camera_deg': 67, 'near_y': 575,
                                 'y_min': 670, 'y_max': 710,
-                                'align_px': 20, 'forward_px': 150,
+                                'align_px': 20, 'forward_px': 150, 'aim_forward_cm': 8,
                                 'confirm_frames': 3, 'lost_frames': 8, 'settle_ms': 500,
                                 'timeout_ms': 25000, 'stuck_ms': 4000, 'verify_deg': 72, 'scatter_attempts': 3,
                                 'scatter_back_cm': 8, 'scatter_push_cm': 17,
@@ -205,6 +205,8 @@ class GetObjTest(Node):
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
         match = MatchState(stage=stage, phase=self.grabber.phase if self.state == 'grab' else '',
                            frames=self.frames, note=self.note)
+        if self.state == 'grab':
+            self.grabber.fill_aim_state(match)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id
