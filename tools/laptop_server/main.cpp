@@ -629,6 +629,8 @@ public:
 
 protected:
   void closeEvent(QCloseEvent *event) override {
+    // 关客户端时连同派上的预览服务一起停下，释放摄像头、串口和 HTTP 端口。
+    stopRemotePreview();
     disconnectServer();
     shell_.kill();
     if (shell_.state() != QProcess::NotRunning) shell_.waitForFinished(500);
@@ -729,6 +731,15 @@ private:
     shell_.start(sshPath_, sshArgs_ + QStringList{"-tt", "--", target_, remoteShell});
     poll_.start(750);
     poll();
+  }
+
+  // 关闭客户端前停掉派上的预览/测试服务。下次连接时 /status 失败会自动 ensure-preview。
+  void stopRemotePreview() {
+    if (!active_ || target_.isEmpty() || sshPath_.isEmpty()) return;
+    QProcess stop;
+    stop.start(sshPath_, sshArgs_ + QStringList{"-o", "ConnectTimeout=2", "--", target_,
+      "systemctl --user stop gongchuang-preview.service"});
+    if (stop.waitForStarted(1000)) stop.waitForFinished(2500);
   }
 
   void disconnectServer(const QString &message = "未连接") {

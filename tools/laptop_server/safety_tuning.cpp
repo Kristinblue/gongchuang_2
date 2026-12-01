@@ -472,9 +472,11 @@ void SafetyTuning::setSource(Source source) {
 
 SafetyTuning::~SafetyTuning() {
   sim_resetting_ = false;
+  if (sim_task_.state() != QProcess::NotRunning) sim_task_.kill();
   if (sim_.state() != QProcess::NotRunning) {
     sim_.closeWriteChannel();
-    sim_.waitForFinished(12000);
+    // 仿真没在 12 秒内退出就强制结束，避免关闭客户端后还留着 Python 进程。
+    if (!sim_.waitForFinished(12000)) sim_.kill();
   }
 }
 

@@ -5,9 +5,12 @@
 #include "communication_pkg/my_uart.hpp"
 
 #include <chrono>
+#include <csignal>
 #include <cstdint>
 #include <stdexcept>
 #include <rclcpp/rclcpp.hpp>
+#include <sys/prctl.h>
+#include <unistd.h>
 #include <robot_interfaces/msg/command.hpp>
 #include <robot_interfaces/msg/feedback.hpp>
 #include <robot_interfaces/msg/state.hpp>
@@ -220,6 +223,11 @@ void SerialNode::read() {
 }
 
 int main(int argc, char **argv) {
+  // 父进程（tools/run.sh）被 SIGHUP 等方式结束时，本进程收到 SIGTERM 正常收尾，
+  // 析构里发停车并关闭串口，避免占着 /dev/ttyS6 变成孤儿。
+  const auto parent = getppid();
+  prctl(PR_SET_PDEATHSIG, SIGTERM);
+  if (getppid() != parent) return 0;
   // rclcpp::init 解析 ROS 参数（--ros-args ...），之后才能创建节点。
   rclcpp::init(argc, argv);
   int result = 0;
