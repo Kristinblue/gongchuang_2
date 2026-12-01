@@ -1,0 +1,1541 @@
+  0.012 state     open=True team='' cam=0/True ang=331/True
+  0.016 fb_rx     cmd=1 val=331
+  0.016 frame_rx  AA 55 01 4B 01 4C
+  0.032 fb_rx     cmd=1 val=331
+  0.032 frame_rx  AA 55 01 4B 01 4C
+  0.051 fb_rx     cmd=1 val=331
+  0.052 frame_rx  AA 55 01 4B 01 4C
+  0.072 fb_rx     cmd=1 val=331
+  0.072 frame_rx  AA 55 01 4B 01 4C
+  0.098 fb_rx     cmd=1 val=331
+  0.099 frame_rx  AA 55 01 4B 01 4C
+  0.112 fb_rx     cmd=1 val=331
+  0.113 frame_rx  AA 55 01 4B 01 4C
+  0.132 fb_rx     cmd=1 val=331
+  0.132 frame_rx  AA 55 01 4B 01 4C
+  0.152 fb_rx     cmd=1 val=331
+  0.152 frame_rx  AA 55 01 4B 01 4C
+  0.172 fb_rx     cmd=1 val=331
+  0.173 frame_rx  AA 55 01 4B 01 4C
+  0.192 fb_rx     cmd=1 val=331
+  0.193 frame_rx  AA 55 01 4B 01 4C
+  0.213 fb_rx     cmd=1 val=331
+  0.214 frame_rx  AA 55 01 4B 01 4C
+  0.232 fb_rx     cmd=1 val=331
+  0.233 frame_rx  AA 55 01 4B 01 4C
+  0.252 fb_rx     cmd=1 val=331
+  0.252 frame_rx  AA 55 01 4B 01 4C
+  0.272 fb_rx     cmd=1 val=331
+  0.273 frame_rx  AA 55 01 4B 01 4C
+  0.292 fb_rx     cmd=1 val=331
+  0.293 frame_rx  AA 55 01 4B 01 4C
+  0.312 fb_rx     cmd=1 val=331
+  0.313 frame_rx  AA 55 01 4B 01 4C
+  0.332 fb_rx     cmd=1 val=331
+  0.332 frame_rx  AA 55 01 4B 01 4C
+  0.352 fb_rx     cmd=1 val=331
+  0.352 frame_rx  AA 55 01 4B 01 4C
+  0.373 fb_rx     cmd=1 val=331
+  0.375 frame_rx  AA 55 01 4B 01 4C
+  0.410 fb_rx     cmd=1 val=331
+  0.414 frame_rx  AA 55 01 4B 01 4C
+  0.416 fb_rx     cmd=1 val=331
+  0.416 frame_rx  AA 55 01 4B 01 4C
+  0.432 fb_rx     cmd=1 val=331
+  0.433 frame_rx  AA 55 01 4B 01 4C
+  0.452 fb_rx     cmd=1 val=331
+  0.453 frame_rx  AA 55 01 4B 01 4C
+  0.473 fb_rx     cmd=1 val=331
+  0.473 frame_rx  AA 55 01 4B 01 4C
+  0.493 fb_rx     cmd=1 val=331
+  0.494 frame_rx  AA 55 01 4B 01 4C
+  0.512 fb_rx     cmd=1 val=331
+  0.513 frame_rx  AA 55 01 4B 01 4C
+  0.532 fb_rx     cmd=1 val=331
+  0.533 frame_rx  AA 55 01 4B 01 4C
+  0.552 fb_rx     cmd=1 val=331
+  0.552 frame_rx  AA 55 01 4B 01 4C
+  0.573 fb_rx     cmd=1 val=331
+  0.574 frame_rx  AA 55 01 4B 01 4C
+  0.593 fb_rx     cmd=1 val=331
+  0.595 frame_rx  AA 55 01 4B 01 4C
+  0.615 fb_rx     cmd=1 val=331
+  0.616 frame_rx  AA 55 01 4B 01 4C
+  0.632 fb_rx     cmd=1 val=331
+  0.633 frame_rx  AA 55 01 4B 01 4C
+  0.652 fb_rx     cmd=1 val=331
+  0.652 frame_rx  AA 55 01 4B 01 4C
+  0.672 fb_rx     cmd=1 val=331
+  0.673 frame_rx  AA 55 01 4B 01 4C
+  0.698 fb_rx     cmd=1 val=331
+  0.698 frame_rx  AA 55 01 4B 01 4C
+  0.712 fb_rx     cmd=1 val=331
+  0.713 frame_rx  AA 55 01 4B 01 4C
+  0.732 fb_rx     cmd=1 val=331
+  0.733 frame_rx  AA 55 01 4B 01 4C
+  0.752 fb_rx     cmd=1 val=331
+  0.752 frame_rx  AA 55 01 4B 01 4C
+  0.774 fb_rx     cmd=1 val=331
+  0.775 frame_rx  AA 55 01 4B 01 4C
+  0.793 fb_rx     cmd=1 val=331
+  0.795 frame_rx  AA 55 01 4B 01 4C
+  0.815 fb_rx     cmd=1 val=331
+  0.816 frame_rx  AA 55 01 4B 01 4C
+  0.832 fb_rx     cmd=1 val=331
+  0.833 frame_rx  AA 55 01 4B 01 4C
+  0.852 fb_rx     cmd=1 val=331
+  0.853 frame_rx  AA 55 01 4B 01 4C
+  0.873 fb_rx     cmd=1 val=331
+  0.874 frame_rx  AA 55 01 4B 01 4C
+  0.894 fb_rx     cmd=1 val=331
+  0.898 frame_rx  AA 55 01 4B 01 4C
+  0.912 fb_rx     cmd=1 val=331
+  0.913 frame_rx  AA 55 01 4B 01 4C
+  0.932 fb_rx     cmd=1 val=331
+  0.933 frame_rx  AA 55 01 4B 01 4C
+  0.952 fb_rx     cmd=1 val=331
+  0.952 frame_rx  AA 55 01 4B 01 4C
+  0.973 fb_rx     cmd=1 val=331
+  0.973 frame_rx  AA 55 01 4B 01 4C
+  0.993 fb_rx     cmd=1 val=331
+  0.993 frame_rx  AA 55 01 4B 01 4C
+  1.012 fb_rx     cmd=1 val=331
+  1.013 send      camera 30 (cmd=4 val=30)
+  1.014 frame_rx  AA 55 01 4B 01 4C
+  1.016 state     open=True team='' cam=30/True ang=331/True
+  1.017 frame_tx  AA 55 04 1E 00 21
+  1.032 fb_rx     cmd=1 val=331
+  1.033 frame_rx  AA 55 01 4B 01 4C
+  1.052 fb_rx     cmd=1 val=331
+  1.052 frame_rx  AA 55 01 4B 01 4C
+  1.073 fb_rx     cmd=1 val=331
+  1.073 frame_rx  AA 55 01 4B 01 4C
+  1.093 fb_rx     cmd=1 val=331
+  1.093 frame_rx  AA 55 01 4B 01 4C
+  1.112 fb_rx     cmd=1 val=331
+  1.113 frame_rx  AA 55 01 4B 01 4C
+  1.132 fb_rx     cmd=1 val=331
+  1.133 frame_rx  AA 55 01 4B 01 4C
+  1.152 fb_rx     cmd=1 val=331
+  1.152 frame_rx  AA 55 01 4B 01 4C
+  1.173 fb_rx     cmd=1 val=331
+  1.173 frame_rx  AA 55 01 4B 01 4C
+  1.193 fb_rx     cmd=1 val=331
+  1.193 frame_rx  AA 55 01 4B 01 4C
+  1.213 frame_rx  AA 55 01 4B 01 4C
+  1.214 fb_rx     cmd=1 val=331
+  1.233 fb_rx     cmd=1 val=331
+  1.233 frame_rx  AA 55 01 4B 01 4C
+  1.252 fb_rx     cmd=1 val=331
+  1.252 frame_rx  AA 55 01 4B 01 4C
+  1.273 fb_rx     cmd=1 val=331
+  1.273 frame_rx  AA 55 01 4B 01 4C
+  1.293 fb_rx     cmd=1 val=331
+  1.293 frame_rx  AA 55 01 4B 01 4C
+  1.312 fb_rx     cmd=1 val=331
+  1.313 frame_rx  AA 55 01 4B 01 4C
+  1.333 fb_rx     cmd=1 val=331
+  1.333 frame_rx  AA 55 01 4B 01 4C
+  1.354 fb_rx     cmd=1 val=331
+  1.355 frame_rx  AA 55 01 4B 01 4C
+  1.373 fb_rx     cmd=1 val=331
+  1.373 frame_rx  AA 55 01 4B 01 4C
+  1.393 fb_rx     cmd=1 val=331
+  1.394 frame_rx  AA 55 01 4B 01 4C
+  1.412 fb_rx     cmd=1 val=331
+  1.413 frame_rx  AA 55 01 4B 01 4C
+  1.433 fb_rx     cmd=1 val=331
+  1.434 frame_rx  AA 55 01 4B 01 4C
+  1.452 fb_rx     cmd=1 val=331
+  1.453 frame_rx  AA 55 01 4B 01 4C
+  1.476 fb_rx     cmd=1 val=331
+  1.477 frame_rx  AA 55 01 4B 01 4C
+  1.495 fb_rx     cmd=1 val=331
+  1.496 frame_rx  AA 55 01 4B 01 4C
+  1.519 fb_rx     cmd=1 val=331
+  1.520 frame_rx  AA 55 01 4B 01 4C
+  1.534 fb_rx     cmd=1 val=331
+  1.534 frame_rx  AA 55 01 4B 01 4C
+  1.553 fb_rx     cmd=1 val=331
+  1.554 frame_rx  AA 55 01 4B 01 4C
+  1.575 fb_rx     cmd=1 val=331
+  1.576 frame_rx  AA 55 01 4B 01 4C
+  1.592 fb_rx     cmd=1 val=331
+  1.593 frame_rx  AA 55 01 4B 01 4C
+  1.612 fb_rx     cmd=1 val=331
+  1.613 frame_rx  AA 55 01 4B 01 4C
+  1.632 fb_rx     cmd=1 val=331
+  1.633 frame_rx  AA 55 01 4B 01 4C
+  1.652 fb_rx     cmd=1 val=331
+  1.652 frame_rx  AA 55 01 4B 01 4C
+  1.673 fb_rx     cmd=1 val=331
+  1.673 frame_rx  AA 55 01 4B 01 4C
+  1.694 fb_rx     cmd=1 val=331
+  1.700 frame_rx  AA 55 01 4B 01 4C
+  1.712 fb_rx     cmd=1 val=331
+  1.713 frame_rx  AA 55 01 4B 01 4C
+  1.733 fb_rx     cmd=1 val=331
+  1.734 frame_rx  AA 55 01 4B 01 4C
+  1.752 fb_rx     cmd=1 val=331
+  1.753 frame_rx  AA 55 01 4B 01 4C
+  1.774 fb_rx     cmd=1 val=331
+  1.777 frame_rx  AA 55 01 4B 01 4C
+  1.794 fb_rx     cmd=1 val=331
+  1.797 frame_rx  AA 55 01 4B 01 4C
+  1.820 fb_rx     cmd=1 val=331
+  1.821 frame_rx  AA 55 01 4B 01 4C
+  1.834 fb_rx     cmd=1 val=331
+  1.835 frame_rx  AA 55 01 4B 01 4C
+  1.854 fb_rx     cmd=1 val=331
+  1.855 frame_rx  AA 55 01 4B 01 4C
+  1.875 fb_rx     cmd=1 val=331
+  1.876 frame_rx  AA 55 01 4B 01 4C
+  1.894 fb_rx     cmd=1 val=331
+  1.895 frame_rx  AA 55 01 4B 01 4C
+  1.915 frame_rx  AA 55 01 4B 01 4C
+  1.917 fb_rx     cmd=1 val=331
+  1.933 frame_rx  AA 55 01 4B 01 4C
+  1.934 fb_rx     cmd=1 val=331
+  1.954 frame_rx  AA 55 01 4B 01 4C
+  1.954 fb_rx     cmd=1 val=331
+  1.974 frame_rx  AA 55 01 4B 01 4C
+  1.975 fb_rx     cmd=1 val=331
+  1.993 frame_rx  AA 55 01 4B 01 4C
+  1.994 fb_rx     cmd=1 val=331
+  2.013 frame_rx  AA 55 01 4B 01 4C
+  2.013 fb_rx     cmd=1 val=331
+  2.032 frame_rx  AA 55 01 4B 01 4C
+  2.032 fb_rx     cmd=1 val=331
+  2.063 fb_rx     cmd=1 val=331
+  2.063 frame_rx  AA 55 01 4B 01 4C
+  2.073 fb_rx     cmd=1 val=331
+  2.073 frame_rx  AA 55 01 4B 01 4C
+  2.093 fb_rx     cmd=1 val=331
+  2.094 frame_rx  AA 55 01 4B 01 4C
+  2.113 fb_rx     cmd=1 val=331
+  2.113 frame_rx  AA 55 01 4B 01 4C
+  2.132 fb_rx     cmd=1 val=331
+  2.133 frame_rx  AA 55 01 4B 01 4C
+  2.163 fb_rx     cmd=1 val=331
+  2.164 frame_rx  AA 55 01 4B 01 4C
+  2.174 fb_rx     cmd=1 val=331
+  2.175 frame_rx  AA 55 01 4B 01 4C
+  2.221 fb_rx     cmd=1 val=331
+  2.223 frame_rx  AA 55 01 4B 01 4C
+  2.226 fb_rx     cmd=1 val=331
+  2.228 frame_rx  AA 55 01 4B 01 4C
+  2.236 fb_rx     cmd=1 val=331
+  2.239 frame_rx  AA 55 01 4B 01 4C
+  2.253 fb_rx     cmd=1 val=331
+  2.254 frame_rx  AA 55 01 4B 01 4C
+  2.275 fb_rx     cmd=1 val=331
+  2.276 frame_rx  AA 55 01 4B 01 4C
+  2.296 fb_rx     cmd=1 val=331
+  2.297 frame_rx  AA 55 01 4B 01 4C
+  2.315 fb_rx     cmd=1 val=331
+  2.315 frame_rx  AA 55 01 4B 01 4C
+  2.342 fb_rx     cmd=1 val=331
+  2.343 frame_rx  AA 55 01 4B 01 4C
+  2.362 fb_rx     cmd=1 val=331
+  2.363 frame_rx  AA 55 01 4B 01 4C
+  2.382 fb_rx     cmd=1 val=331
+  2.383 frame_rx  AA 55 01 4B 01 4C
+  2.404 fb_rx     cmd=1 val=331
+  2.404 frame_rx  AA 55 01 4B 01 4C
+  2.422 fb_rx     cmd=1 val=331
+  2.423 frame_rx  AA 55 01 4B 01 4C
+  2.442 fb_rx     cmd=1 val=331
+  2.443 frame_rx  AA 55 01 4B 01 4C
+  2.463 fb_rx     cmd=1 val=331
+  2.463 frame_rx  AA 55 01 4B 01 4C
+  2.482 frame_rx  AA 55 01 4B 01 4C
+  2.484 fb_rx     cmd=1 val=331
+  2.494 fb_rx     cmd=1 val=331
+  2.495 frame_rx  AA 55 01 4B 01 4C
+  2.523 frame_rx  AA 55 01 4B 01 4C
+  2.524 send      straight 3cm (cmd=7 val=3)
+  2.527 fb_rx     cmd=1 val=331
+  2.527 frame_tx  AA 55 07 03 00 09
+  2.542 fb_rx     cmd=1 val=331
+  2.543 frame_rx  AA 55 01 4B 01 4C
+  2.565 fb_rx     cmd=1 val=331
+  2.566 frame_rx  AA 55 01 4B 01 4C
+  2.582 fb_rx     cmd=1 val=331
+  2.583 frame_rx  AA 55 01 4B 01 4C
+  2.604 state     open=True team='' cam=30/True ang=330/True
+  2.607 fb_rx     cmd=1 val=330
+  2.608 frame_rx  AA 55 01 4A 01 4B
+  2.622 fb_rx     cmd=1 val=330
+  2.623 frame_rx  AA 55 01 4A 01 4B
+  2.642 state     open=True team='' cam=30/True ang=329/True
+  2.643 fb_rx     cmd=1 val=329
+  2.643 frame_rx  AA 55 01 49 01 4A
+  2.663 fb_rx     cmd=1 val=329
+  2.663 frame_rx  AA 55 01 49 01 4A
+  2.682 fb_rx     cmd=1 val=329
+  2.683 frame_rx  AA 55 01 49 01 4A
+  2.703 fb_rx     cmd=1 val=329
+  2.704 frame_rx  AA 55 01 49 01 4A
+  2.724 fb_rx     cmd=1 val=329
+  2.725 frame_rx  AA 55 01 49 01 4A
+  2.733 fb_rx     cmd=7 val=0
+  2.733 frame_rx  AA 55 07 00 00 06
+  2.742 fb_rx     cmd=1 val=328
+  2.742 frame_rx  AA 55 01 48 01 49
+  2.743 state     open=True team='' cam=30/True ang=328/True
+  2.763 fb_rx     cmd=1 val=328
+  2.763 frame_rx  AA 55 01 48 01 49
+  2.783 fb_rx     cmd=1 val=328
+  2.783 frame_rx  AA 55 01 48 01 49
+  2.804 fb_rx     cmd=1 val=328
+  2.805 frame_rx  AA 55 01 48 01 49
+  2.823 fb_rx     cmd=1 val=328
+  2.823 frame_rx  AA 55 01 48 01 49
+  2.843 fb_rx     cmd=1 val=328
+  2.843 frame_rx  AA 55 01 48 01 49
+  2.865 fb_rx     cmd=1 val=328
+  2.868 frame_rx  AA 55 01 48 01 49
+  2.883 fb_rx     cmd=1 val=328
+  2.884 frame_rx  AA 55 01 48 01 49
+  2.903 fb_rx     cmd=1 val=328
+  2.907 frame_rx  AA 55 01 48 01 49
+  2.923 fb_rx     cmd=1 val=328
+  2.923 frame_rx  AA 55 01 48 01 49
+  2.943 fb_rx     cmd=1 val=327
+  2.943 frame_rx  AA 55 01 47 01 48
+  2.944 state     open=True team='' cam=30/True ang=327/True
+  2.963 fb_rx     cmd=1 val=327
+  2.964 frame_rx  AA 55 01 47 01 48
+  2.983 fb_rx     cmd=1 val=327
+  2.984 frame_rx  AA 55 01 47 01 48
+  3.004 fb_rx     cmd=1 val=327
+  3.005 frame_rx  AA 55 01 47 01 48
+  3.021 fb_rx     cmd=1 val=327
+  3.022 frame_rx  AA 55 01 47 01 48
+  3.045 fb_rx     cmd=1 val=327
+  3.046 frame_rx  AA 55 01 47 01 48
+  3.064 fb_rx     cmd=1 val=327
+  3.065 frame_rx  AA 55 01 47 01 48
+  3.085 fb_rx     cmd=1 val=327
+  3.089 frame_rx  AA 55 01 47 01 48
+  3.105 fb_rx     cmd=1 val=327
+  3.106 frame_rx  AA 55 01 47 01 48
+  3.123 state     open=True team='' cam=30/True ang=326/True
+  3.123 fb_rx     cmd=1 val=326
+  3.123 frame_rx  AA 55 01 46 01 47
+  3.142 fb_rx     cmd=1 val=326
+  3.143 frame_rx  AA 55 01 46 01 47
+  3.162 fb_rx     cmd=1 val=326
+  3.163 frame_rx  AA 55 01 46 01 47
+  3.183 fb_rx     cmd=1 val=326
+  3.184 frame_rx  AA 55 01 46 01 47
+  3.203 fb_rx     cmd=1 val=326
+  3.204 frame_rx  AA 55 01 46 01 47
+  3.225 fb_rx     cmd=1 val=326
+  3.228 frame_rx  AA 55 01 46 01 47
+  3.242 fb_rx     cmd=1 val=326
+  3.243 frame_rx  AA 55 01 46 01 47
+  3.263 fb_rx     cmd=1 val=326
+  3.264 frame_rx  AA 55 01 46 01 47
+  3.283 fb_rx     cmd=1 val=326
+  3.284 frame_rx  AA 55 01 46 01 47
+  3.304 fb_rx     cmd=1 val=326
+  3.305 frame_rx  AA 55 01 46 01 47
+  3.328 fb_rx     cmd=1 val=326
+  3.336 frame_rx  AA 55 01 46 01 47
+  3.338 fb_rx     cmd=1 val=326
+  3.338 frame_rx  AA 55 01 46 01 47
+  3.373 fb_rx     cmd=1 val=326
+  3.374 frame_rx  AA 55 01 46 01 47
+  3.385 fb_rx     cmd=1 val=326
+  3.386 frame_rx  AA 55 01 46 01 47
+  3.404 fb_rx     cmd=1 val=326
+  3.405 frame_rx  AA 55 01 46 01 47
+  3.418 fb_rx     cmd=1 val=326
+  3.418 frame_rx  AA 55 01 46 01 47
+  3.443 fb_rx     cmd=1 val=326
+  3.443 frame_rx  AA 55 01 46 01 47
+  3.463 fb_rx     cmd=1 val=326
+  3.463 frame_rx  AA 55 01 46 01 47
+  3.483 fb_rx     cmd=1 val=326
+  3.484 frame_rx  AA 55 01 46 01 47
+  3.505 fb_rx     cmd=1 val=326
+  3.505 frame_rx  AA 55 01 46 01 47
+  3.523 fb_rx     cmd=1 val=326
+  3.524 frame_rx  AA 55 01 46 01 47
+  3.543 fb_rx     cmd=1 val=326
+  3.543 frame_rx  AA 55 01 46 01 47
+  3.563 fb_rx     cmd=1 val=326
+  3.564 frame_rx  AA 55 01 46 01 47
+  3.583 fb_rx     cmd=1 val=326
+  3.584 frame_rx  AA 55 01 46 01 47
+  3.604 fb_rx     cmd=1 val=326
+  3.604 frame_rx  AA 55 01 46 01 47
+  3.623 fb_rx     cmd=1 val=326
+  3.624 frame_rx  AA 55 01 46 01 47
+  3.643 fb_rx     cmd=1 val=326
+  3.643 frame_rx  AA 55 01 46 01 47
+  3.663 fb_rx     cmd=1 val=326
+  3.664 frame_rx  AA 55 01 46 01 47
+  3.683 fb_rx     cmd=1 val=326
+  3.684 frame_rx  AA 55 01 46 01 47
+  3.703 fb_rx     cmd=1 val=326
+  3.704 frame_rx  AA 55 01 46 01 47
+  3.723 fb_rx     cmd=1 val=326
+  3.724 frame_rx  AA 55 01 46 01 47
+  3.743 fb_rx     cmd=1 val=326
+  3.744 frame_rx  AA 55 01 46 01 47
+  3.754 fb_rx     cmd=1 val=326
+  3.755 frame_rx  AA 55 01 46 01 47
+  3.783 fb_rx     cmd=1 val=326
+  3.784 frame_rx  AA 55 01 46 01 47
+  3.807 fb_rx     cmd=1 val=326
+  3.807 frame_rx  AA 55 01 46 01 47
+  3.823 fb_rx     cmd=1 val=326
+  3.824 frame_rx  AA 55 01 46 01 47
+  3.843 fb_rx     cmd=1 val=326
+  3.843 frame_rx  AA 55 01 46 01 47
+  3.863 fb_rx     cmd=1 val=326
+  3.864 frame_rx  AA 55 01 46 01 47
+  3.883 fb_rx     cmd=1 val=326
+  3.884 frame_rx  AA 55 01 46 01 47
+  3.903 fb_rx     cmd=1 val=326
+  3.904 frame_rx  AA 55 01 46 01 47
+  3.926 fb_rx     cmd=1 val=326
+  3.929 frame_rx  AA 55 01 46 01 47
+  3.943 fb_rx     cmd=1 val=326
+  3.944 frame_rx  AA 55 01 46 01 47
+  3.963 fb_rx     cmd=1 val=326
+  3.964 frame_rx  AA 55 01 46 01 47
+  3.983 fb_rx     cmd=1 val=326
+  3.984 frame_rx  AA 55 01 46 01 47
+  4.006 fb_rx     cmd=1 val=326
+  4.007 frame_rx  AA 55 01 46 01 47
+  4.023 fb_rx     cmd=1 val=326
+  4.024 frame_rx  AA 55 01 46 01 47
+  4.043 fb_rx     cmd=1 val=326
+  4.043 frame_rx  AA 55 01 46 01 47
+  4.063 fb_rx     cmd=1 val=326
+  4.064 frame_rx  AA 55 01 46 01 47
+  4.083 fb_rx     cmd=1 val=326
+  4.084 frame_rx  AA 55 01 46 01 47
+  4.104 fb_rx     cmd=1 val=326
+  4.104 frame_rx  AA 55 01 46 01 47
+  4.123 fb_rx     cmd=1 val=326
+  4.124 frame_rx  AA 55 01 46 01 47
+  4.143 fb_rx     cmd=1 val=326
+  4.143 frame_rx  AA 55 01 46 01 47
+  4.163 fb_rx     cmd=1 val=326
+  4.164 frame_rx  AA 55 01 46 01 47
+  4.183 fb_rx     cmd=1 val=326
+  4.184 frame_rx  AA 55 01 46 01 47
+  4.204 fb_rx     cmd=1 val=326
+  4.205 frame_rx  AA 55 01 46 01 47
+  4.223 fb_rx     cmd=1 val=326
+  4.224 frame_rx  AA 55 01 46 01 47
+  4.243 fb_rx     cmd=1 val=326
+  4.243 frame_rx  AA 55 01 46 01 47
+  4.263 fb_rx     cmd=1 val=326
+  4.264 frame_rx  AA 55 01 46 01 47
+  4.283 fb_rx     cmd=1 val=326
+  4.284 frame_rx  AA 55 01 46 01 47
+  4.306 fb_rx     cmd=1 val=326
+  4.307 frame_rx  AA 55 01 46 01 47
+  4.323 fb_rx     cmd=1 val=326
+  4.324 frame_rx  AA 55 01 46 01 47
+  4.343 fb_rx     cmd=1 val=326
+  4.343 frame_rx  AA 55 01 46 01 47
+  4.365 fb_rx     cmd=1 val=326
+  4.366 frame_rx  AA 55 01 46 01 47
+  4.384 fb_rx     cmd=1 val=326
+  4.385 frame_rx  AA 55 01 46 01 47
+  4.405 fb_rx     cmd=1 val=326
+  4.405 frame_rx  AA 55 01 46 01 47
+  4.423 fb_rx     cmd=1 val=326
+  4.423 frame_rx  AA 55 01 46 01 47
+  4.446 fb_rx     cmd=1 val=326
+  4.447 frame_rx  AA 55 01 46 01 47
+  4.463 fb_rx     cmd=1 val=326
+  4.463 frame_rx  AA 55 01 46 01 47
+  4.483 fb_rx     cmd=1 val=326
+  4.484 frame_rx  AA 55 01 46 01 47
+  4.503 fb_rx     cmd=1 val=326
+  4.504 frame_rx  AA 55 01 46 01 47
+  4.523 fb_rx     cmd=1 val=326
+  4.525 frame_rx  AA 55 01 46 01 47
+  4.543 fb_rx     cmd=1 val=326
+  4.543 frame_rx  AA 55 01 46 01 47
+  4.563 fb_rx     cmd=1 val=326
+  4.564 frame_rx  AA 55 01 46 01 47
+  4.583 fb_rx     cmd=1 val=326
+  4.584 frame_rx  AA 55 01 46 01 47
+  4.604 fb_rx     cmd=1 val=326
+  4.605 frame_rx  AA 55 01 46 01 47
+  4.623 fb_rx     cmd=1 val=326
+  4.624 frame_rx  AA 55 01 46 01 47
+  4.644 fb_rx     cmd=1 val=326
+  4.644 frame_rx  AA 55 01 46 01 47
+  4.663 fb_rx     cmd=1 val=326
+  4.664 frame_rx  AA 55 01 46 01 47
+  4.684 fb_rx     cmd=1 val=326
+  4.685 frame_rx  AA 55 01 46 01 47
+  4.708 fb_rx     cmd=1 val=326
+  4.709 frame_rx  AA 55 01 46 01 47
+  4.723 fb_rx     cmd=1 val=326
+  4.723 frame_rx  AA 55 01 46 01 47
+  4.743 fb_rx     cmd=1 val=326
+  4.743 frame_rx  AA 55 01 46 01 47
+  4.767 fb_rx     cmd=1 val=326
+  4.768 frame_rx  AA 55 01 46 01 47
+  4.782 fb_rx     cmd=1 val=326
+  4.783 frame_rx  AA 55 01 46 01 47
+  4.806 fb_rx     cmd=1 val=326
+  4.807 frame_rx  AA 55 01 46 01 47
+  4.823 fb_rx     cmd=1 val=326
+  4.824 frame_rx  AA 55 01 46 01 47
+  4.843 fb_rx     cmd=1 val=326
+  4.843 frame_rx  AA 55 01 46 01 47
+  4.871 fb_rx     cmd=1 val=326
+  4.874 frame_rx  AA 55 01 46 01 47
+  4.883 fb_rx     cmd=1 val=326
+  4.883 frame_rx  AA 55 01 46 01 47
+  4.904 fb_rx     cmd=1 val=326
+  4.905 frame_rx  AA 55 01 46 01 47
+  4.922 fb_rx     cmd=1 val=326
+  4.923 frame_rx  AA 55 01 46 01 47
+  4.944 fb_rx     cmd=1 val=326
+  4.944 frame_rx  AA 55 01 46 01 47
+  4.965 fb_rx     cmd=1 val=326
+  4.965 frame_rx  AA 55 01 46 01 47
+  4.983 fb_rx     cmd=1 val=326
+  4.984 frame_rx  AA 55 01 46 01 47
+  5.003 fb_rx     cmd=1 val=326
+  5.004 frame_rx  AA 55 01 46 01 47
+  5.023 fb_rx     cmd=1 val=326
+  5.024 frame_rx  AA 55 01 46 01 47
+  5.042 fb_rx     cmd=1 val=326
+  5.043 frame_rx  AA 55 01 46 01 47
+  5.068 fb_rx     cmd=1 val=326
+  5.069 frame_rx  AA 55 01 46 01 47
+  5.082 fb_rx     cmd=1 val=326
+  5.083 frame_rx  AA 55 01 46 01 47
+  5.104 fb_rx     cmd=1 val=326
+  5.105 frame_rx  AA 55 01 46 01 47
+  5.123 fb_rx     cmd=1 val=326
+  5.123 frame_rx  AA 55 01 46 01 47
+  5.142 fb_rx     cmd=1 val=326
+  5.143 frame_rx  AA 55 01 46 01 47
+  5.168 fb_rx     cmd=1 val=326
+  5.169 frame_rx  AA 55 01 46 01 47
+  5.182 fb_rx     cmd=1 val=326
+  5.183 frame_rx  AA 55 01 46 01 47
+  5.206 fb_rx     cmd=1 val=326
+  5.207 frame_rx  AA 55 01 46 01 47
+  5.223 fb_rx     cmd=1 val=326
+  5.224 frame_rx  AA 55 01 46 01 47
+  5.243 fb_rx     cmd=1 val=326
+  5.243 frame_rx  AA 55 01 46 01 47
+  5.266 fb_rx     cmd=1 val=326
+  5.267 frame_rx  AA 55 01 46 01 47
+  5.282 fb_rx     cmd=1 val=326
+  5.283 frame_rx  AA 55 01 46 01 47
+  5.304 fb_rx     cmd=1 val=326
+  5.305 frame_rx  AA 55 01 46 01 47
+  5.323 fb_rx     cmd=1 val=326
+  5.323 frame_rx  AA 55 01 46 01 47
+  5.343 fb_rx     cmd=1 val=326
+  5.343 frame_rx  AA 55 01 46 01 47
+  5.362 fb_rx     cmd=1 val=326
+  5.364 frame_rx  AA 55 01 46 01 47
+  5.384 fb_rx     cmd=1 val=326
+  5.385 frame_rx  AA 55 01 46 01 47
+  5.404 fb_rx     cmd=1 val=326
+  5.405 frame_rx  AA 55 01 46 01 47
+  5.423 fb_rx     cmd=1 val=326
+  5.424 frame_rx  AA 55 01 46 01 47
+  5.443 fb_rx     cmd=1 val=326
+  5.444 frame_rx  AA 55 01 46 01 47
+  5.465 fb_rx     cmd=1 val=326
+  5.466 frame_rx  AA 55 01 46 01 47
+  5.484 fb_rx     cmd=1 val=326
+  5.485 frame_rx  AA 55 01 46 01 47
+  5.504 fb_rx     cmd=1 val=326
+  5.505 frame_rx  AA 55 01 46 01 47
+  5.526 fb_rx     cmd=1 val=326
+  5.527 frame_rx  AA 55 01 46 01 47
+  5.544 fb_rx     cmd=1 val=326
+  5.544 frame_rx  AA 55 01 46 01 47
+  5.562 fb_rx     cmd=1 val=326
+  5.563 frame_rx  AA 55 01 46 01 47
+  5.582 fb_rx     cmd=1 val=326
+  5.583 frame_rx  AA 55 01 46 01 47
+  5.602 fb_rx     cmd=1 val=326
+  5.603 frame_rx  AA 55 01 46 01 47
+  5.624 fb_rx     cmd=1 val=326
+  5.625 frame_rx  AA 55 01 46 01 47
+  5.642 fb_rx     cmd=1 val=326
+  5.643 frame_rx  AA 55 01 46 01 47
+  5.662 fb_rx     cmd=1 val=326
+  5.662 frame_rx  AA 55 01 46 01 47
+  5.684 fb_rx     cmd=1 val=326
+  5.684 frame_rx  AA 55 01 46 01 47
+  5.703 fb_rx     cmd=1 val=326
+  5.704 frame_rx  AA 55 01 46 01 47
+  5.723 frame_rx  AA 55 01 46 01 47
+  5.724 fb_rx     cmd=1 val=326
+  5.743 frame_rx  AA 55 01 46 01 47
+  5.743 fb_rx     cmd=1 val=326
+  5.766 frame_rx  AA 55 01 46 01 47
+  5.768 fb_rx     cmd=1 val=326
+  5.783 fb_rx     cmd=1 val=326
+  5.783 frame_rx  AA 55 01 46 01 47
+  5.802 frame_rx  AA 55 01 46 01 47
+  5.804 fb_rx     cmd=1 val=326
+  5.822 frame_rx  AA 55 01 46 01 47
+  5.823 fb_rx     cmd=1 val=326
+  5.842 frame_rx  AA 55 01 46 01 47
+  5.842 fb_rx     cmd=1 val=326
+  5.862 fb_rx     cmd=1 val=326
+  5.862 frame_rx  AA 55 01 46 01 47
+  5.882 fb_rx     cmd=1 val=326
+  5.882 frame_rx  AA 55 01 46 01 47
+  5.903 fb_rx     cmd=1 val=326
+  5.904 frame_rx  AA 55 01 46 01 47
+  5.922 fb_rx     cmd=1 val=326
+  5.922 frame_rx  AA 55 01 46 01 47
+  5.942 frame_rx  AA 55 01 46 01 47
+  5.942 fb_rx     cmd=1 val=326
+  5.961 frame_rx  AA 55 01 46 01 47
+  5.962 fb_rx     cmd=1 val=326
+  5.982 fb_rx     cmd=1 val=326
+  5.982 frame_rx  AA 55 01 46 01 47
+  6.002 frame_rx  AA 55 01 46 01 47
+  6.003 fb_rx     cmd=1 val=326
+  6.023 fb_rx     cmd=1 val=326
+  6.024 frame_rx  AA 55 01 46 01 47
+  6.042 fb_rx     cmd=1 val=326
+  6.042 frame_rx  AA 55 01 46 01 47
+  6.062 frame_rx  AA 55 01 46 01 47
+  6.062 fb_rx     cmd=1 val=326
+  6.082 frame_rx  AA 55 01 46 01 47
+  6.083 fb_rx     cmd=1 val=326
+  6.104 frame_rx  AA 55 01 46 01 47
+  6.105 fb_rx     cmd=1 val=326
+  6.122 fb_rx     cmd=1 val=326
+  6.122 frame_rx  AA 55 01 46 01 47
+  6.142 frame_rx  AA 55 01 46 01 47
+  6.142 fb_rx     cmd=1 val=326
+  6.161 frame_rx  AA 55 01 46 01 47
+  6.162 fb_rx     cmd=1 val=326
+  6.182 fb_rx     cmd=1 val=326
+  6.182 frame_rx  AA 55 01 46 01 47
+  6.202 frame_rx  AA 55 01 46 01 47
+  6.202 fb_rx     cmd=1 val=326
+  6.224 frame_rx  AA 55 01 46 01 47
+  6.225 fb_rx     cmd=1 val=326
+  6.242 frame_rx  AA 55 01 46 01 47
+  6.243 fb_rx     cmd=1 val=326
+  6.262 frame_rx  AA 55 01 46 01 47
+  6.262 fb_rx     cmd=1 val=326
+  6.282 frame_rx  AA 55 01 46 01 47
+  6.283 fb_rx     cmd=1 val=326
+  6.307 fb_rx     cmd=1 val=326
+  6.307 frame_rx  AA 55 01 46 01 47
+  6.323 frame_rx  AA 55 01 46 01 47
+  6.323 fb_rx     cmd=1 val=326
+  6.342 frame_rx  AA 55 01 46 01 47
+  6.342 fb_rx     cmd=1 val=326
+  6.361 frame_rx  AA 55 01 46 01 47
+  6.362 fb_rx     cmd=1 val=326
+  6.383 fb_rx     cmd=1 val=326
+  6.383 frame_rx  AA 55 01 46 01 47
+  6.402 frame_rx  AA 55 01 46 01 47
+  6.403 fb_rx     cmd=1 val=326
+  6.422 frame_rx  AA 55 01 46 01 47
+  6.423 fb_rx     cmd=1 val=326
+  6.445 fb_rx     cmd=1 val=326
+  6.445 frame_rx  AA 55 01 46 01 47
+  6.454 frame_rx  AA 55 01 46 01 47
+  6.456 fb_rx     cmd=1 val=326
+  6.482 frame_rx  AA 55 01 46 01 47
+  6.482 fb_rx     cmd=1 val=326
+  6.502 fb_rx     cmd=1 val=326
+  6.502 frame_rx  AA 55 01 46 01 47
+  6.522 frame_rx  AA 55 01 46 01 47
+  6.522 fb_rx     cmd=1 val=326
+  6.541 frame_rx  AA 55 01 46 01 47
+  6.542 fb_rx     cmd=1 val=326
+  6.561 frame_rx  AA 55 01 46 01 47
+  6.562 fb_rx     cmd=1 val=326
+  6.582 frame_rx  AA 55 01 46 01 47
+  6.583 fb_rx     cmd=1 val=326
+  6.602 fb_rx     cmd=1 val=326
+  6.602 frame_rx  AA 55 01 46 01 47
+  6.622 frame_rx  AA 55 01 46 01 47
+  6.623 fb_rx     cmd=1 val=326
+  6.645 frame_rx  AA 55 01 46 01 47
+  6.646 fb_rx     cmd=1 val=326
+  6.654 fb_rx     cmd=1 val=326
+  6.654 frame_rx  AA 55 01 46 01 47
+  6.683 fb_rx     cmd=1 val=326
+  6.684 frame_rx  AA 55 01 46 01 47
+  6.703 frame_rx  AA 55 01 46 01 47
+  6.704 fb_rx     cmd=1 val=326
+  6.722 fb_rx     cmd=1 val=326
+  6.723 frame_rx  AA 55 01 46 01 47
+  6.742 frame_rx  AA 55 01 46 01 47
+  6.742 fb_rx     cmd=1 val=326
+  6.761 frame_rx  AA 55 01 46 01 47
+  6.762 fb_rx     cmd=1 val=326
+  6.782 fb_rx     cmd=1 val=326
+  6.782 frame_rx  AA 55 01 46 01 47
+  6.802 fb_rx     cmd=1 val=326
+  6.802 frame_rx  AA 55 01 46 01 47
+  6.826 frame_rx  AA 55 01 46 01 47
+  6.827 fb_rx     cmd=1 val=326
+  6.842 frame_rx  AA 55 01 46 01 47
+  6.842 fb_rx     cmd=1 val=326
+  6.861 frame_rx  AA 55 01 46 01 47
+  6.862 fb_rx     cmd=1 val=326
+  6.882 frame_rx  AA 55 01 46 01 47
+  6.883 fb_rx     cmd=1 val=326
+  6.902 fb_rx     cmd=1 val=326
+  6.902 frame_rx  AA 55 01 46 01 47
+  6.923 frame_rx  AA 55 01 46 01 47
+  6.926 fb_rx     cmd=1 val=326
+  6.942 frame_rx  AA 55 01 46 01 47
+  6.942 fb_rx     cmd=1 val=326
+  6.961 frame_rx  AA 55 01 46 01 47
+  6.962 fb_rx     cmd=1 val=326
+  6.982 frame_rx  AA 55 01 46 01 47
+  6.983 fb_rx     cmd=1 val=326
+  7.002 frame_rx  AA 55 01 46 01 47
+  7.002 fb_rx     cmd=1 val=326
+  7.026 frame_rx  AA 55 01 46 01 47
+  7.027 fb_rx     cmd=1 val=326
+  7.042 frame_rx  AA 55 01 46 01 47
+  7.042 fb_rx     cmd=1 val=326
+  7.061 frame_rx  AA 55 01 46 01 47
+  7.062 fb_rx     cmd=1 val=326
+  7.082 frame_rx  AA 55 01 46 01 47
+  7.083 fb_rx     cmd=1 val=326
+  7.102 fb_rx     cmd=1 val=326
+  7.102 frame_rx  AA 55 01 46 01 47
+  7.122 fb_rx     cmd=1 val=326
+  7.122 frame_rx  AA 55 01 46 01 47
+  7.142 frame_rx  AA 55 01 46 01 47
+  7.142 fb_rx     cmd=1 val=326
+  7.161 frame_rx  AA 55 01 46 01 47
+  7.162 fb_rx     cmd=1 val=326
+  7.182 frame_rx  AA 55 01 46 01 47
+  7.183 fb_rx     cmd=1 val=326
+  7.202 frame_rx  AA 55 01 46 01 47
+  7.202 fb_rx     cmd=1 val=326
+  7.222 fb_rx     cmd=1 val=326
+  7.223 frame_rx  AA 55 01 46 01 47
+  7.242 fb_rx     cmd=1 val=326
+  7.242 frame_rx  AA 55 01 46 01 47
+  7.261 frame_rx  AA 55 01 46 01 47
+  7.262 fb_rx     cmd=1 val=326
+  7.282 frame_rx  AA 55 01 46 01 47
+  7.283 fb_rx     cmd=1 val=326
+  7.303 fb_rx     cmd=1 val=326
+  7.309 frame_rx  AA 55 01 46 01 47
+  7.322 fb_rx     cmd=1 val=326
+  7.323 frame_rx  AA 55 01 46 01 47
+  7.342 fb_rx     cmd=1 val=326
+  7.342 frame_rx  AA 55 01 46 01 47
+  7.362 fb_rx     cmd=1 val=326
+  7.362 frame_rx  AA 55 01 46 01 47
+  7.374 fb_rx     cmd=1 val=326
+  7.375 frame_rx  AA 55 01 46 01 47
+  7.411 fb_rx     cmd=1 val=326
+  7.412 frame_rx  AA 55 01 46 01 47
+  7.423 fb_rx     cmd=1 val=326
+  7.423 frame_rx  AA 55 01 46 01 47
+  7.442 fb_rx     cmd=1 val=326
+  7.442 frame_rx  AA 55 01 46 01 47
+  7.462 fb_rx     cmd=1 val=326
+  7.462 frame_rx  AA 55 01 46 01 47
+  7.474 fb_rx     cmd=1 val=326
+  7.475 frame_rx  AA 55 01 46 01 47
+  7.524 fb_rx     cmd=1 val=326
+  7.525 send      turn 20deg (cmd=5 val=20)
+  7.526 frame_rx  AA 55 01 46 01 47
+  7.528 fb_rx     cmd=1 val=326
+  7.529 frame_rx  AA 55 01 46 01 47
+  7.531 frame_tx  AA 55 05 14 00 18
+  7.542 fb_rx     cmd=1 val=326
+  7.543 frame_rx  AA 55 01 46 01 47
+  7.562 fb_rx     cmd=1 val=326
+  7.562 frame_rx  AA 55 01 46 01 47
+  7.582 fb_rx     cmd=1 val=326
+  7.583 frame_rx  AA 55 01 46 01 47
+  7.607 state     open=True team='' cam=30/True ang=325/True
+  7.607 fb_rx     cmd=1 val=325
+  7.608 frame_rx  AA 55 01 45 01 46
+  7.623 state     open=True team='' cam=30/True ang=324/True
+  7.623 fb_rx     cmd=1 val=324
+  7.624 frame_rx  AA 55 01 44 01 45
+  7.642 state     open=True team='' cam=30/True ang=323/True
+  7.643 fb_rx     cmd=1 val=323
+  7.643 frame_rx  AA 55 01 43 01 44
+  7.662 state     open=True team='' cam=30/True ang=321/True
+  7.662 fb_rx     cmd=1 val=321
+  7.663 frame_rx  AA 55 01 41 01 42
+  7.683 state     open=True team='' cam=30/True ang=320/True
+  7.684 fb_rx     cmd=1 val=320
+  7.684 frame_rx  AA 55 01 40 01 41
+  7.703 state     open=True team='' cam=30/True ang=318/True
+  7.704 fb_rx     cmd=1 val=318
+  7.704 frame_rx  AA 55 01 3E 01 3F
+  7.722 fb_rx     cmd=1 val=317
+  7.722 frame_rx  AA 55 01 3D 01 3E
+  7.723 state     open=True team='' cam=30/True ang=317/True
+  7.742 fb_rx     cmd=1 val=315
+  7.742 frame_rx  AA 55 01 3B 01 3C
+  7.743 state     open=True team='' cam=30/True ang=315/True
+  7.762 frame_rx  AA 55 01 3A 01 3B
+  7.762 state     open=True team='' cam=30/True ang=314/True
+  7.762 fb_rx     cmd=1 val=314
+  7.782 fb_rx     cmd=1 val=312
+  7.782 frame_rx  AA 55 01 38 01 39
+  7.783 state     open=True team='' cam=30/True ang=312/True
+  7.802 frame_rx  AA 55 01 37 01 38
+  7.804 state     open=True team='' cam=30/True ang=311/True
+  7.804 fb_rx     cmd=1 val=311
+  7.822 frame_rx  AA 55 01 36 01 37
+  7.823 state     open=True team='' cam=30/True ang=310/True
+  7.823 fb_rx     cmd=1 val=310
+  7.842 frame_rx  AA 55 01 35 01 36
+  7.842 state     open=True team='' cam=30/True ang=309/True
+  7.842 fb_rx     cmd=1 val=309
+  7.862 frame_rx  AA 55 01 34 01 35
+  7.862 state     open=True team='' cam=30/True ang=308/True
+  7.862 fb_rx     cmd=1 val=308
+  7.882 fb_rx     cmd=1 val=308
+  7.882 frame_rx  AA 55 01 34 01 35
+  7.902 frame_rx  AA 55 01 33 01 34
+  7.903 state     open=True team='' cam=30/True ang=307/True
+  7.904 fb_rx     cmd=1 val=307
+  7.922 frame_rx  AA 55 01 33 01 34
+  7.923 fb_rx     cmd=1 val=307
+  7.942 frame_rx  AA 55 01 33 01 34
+  7.942 fb_rx     cmd=1 val=307
+  7.961 frame_rx  AA 55 01 33 01 34
+  7.962 fb_rx     cmd=1 val=307
+  7.982 frame_rx  AA 55 01 33 01 34
+  7.983 fb_rx     cmd=1 val=307
+  8.002 frame_rx  AA 55 01 33 01 34
+  8.003 fb_rx     cmd=1 val=307
+  8.022 fb_rx     cmd=1 val=307
+  8.022 frame_rx  AA 55 01 33 01 34
+  8.042 frame_rx  AA 55 01 33 01 34
+  8.042 fb_rx     cmd=1 val=307
+  8.061 frame_rx  AA 55 01 33 01 34
+  8.062 fb_rx     cmd=1 val=307
+  8.082 fb_rx     cmd=1 val=307
+  8.082 frame_rx  AA 55 01 33 01 34
+  8.108 frame_rx  AA 55 01 33 01 34
+  8.108 fb_rx     cmd=1 val=307
+  8.122 frame_rx  AA 55 01 33 01 34
+  8.122 fb_rx     cmd=1 val=307
+  8.142 frame_rx  AA 55 01 33 01 34
+  8.142 fb_rx     cmd=1 val=307
+  8.161 frame_rx  AA 55 01 33 01 34
+  8.162 fb_rx     cmd=1 val=307
+  8.182 fb_rx     cmd=1 val=307
+  8.182 frame_rx  AA 55 01 33 01 34
+  8.202 frame_rx  AA 55 01 33 01 34
+  8.203 fb_rx     cmd=1 val=307
+  8.222 fb_rx     cmd=1 val=307
+  8.223 frame_rx  AA 55 01 33 01 34
+  8.242 frame_rx  AA 55 01 33 01 34
+  8.242 fb_rx     cmd=1 val=307
+  8.261 frame_rx  AA 55 01 33 01 34
+  8.262 fb_rx     cmd=1 val=307
+  8.283 fb_rx     cmd=1 val=307
+  8.283 frame_rx  AA 55 01 33 01 34
+  8.302 frame_rx  AA 55 01 33 01 34
+  8.303 fb_rx     cmd=1 val=307
+  8.322 fb_rx     cmd=1 val=307
+  8.322 frame_rx  AA 55 01 33 01 34
+  8.346 fb_rx     cmd=1 val=307
+  8.347 frame_rx  AA 55 01 33 01 34
+  8.362 frame_rx  AA 55 01 33 01 34
+  8.363 fb_rx     cmd=1 val=307
+  8.383 frame_rx  AA 55 01 33 01 34
+  8.384 fb_rx     cmd=1 val=307
+  8.402 fb_rx     cmd=1 val=307
+  8.402 frame_rx  AA 55 01 33 01 34
+  8.422 fb_rx     cmd=1 val=307
+  8.422 frame_rx  AA 55 01 33 01 34
+  8.442 frame_rx  AA 55 01 33 01 34
+  8.442 fb_rx     cmd=1 val=307
+  8.461 frame_rx  AA 55 01 33 01 34
+  8.462 fb_rx     cmd=1 val=307
+  8.482 fb_rx     cmd=1 val=307
+  8.482 frame_rx  AA 55 01 33 01 34
+  8.502 frame_rx  AA 55 01 33 01 34
+  8.502 fb_rx     cmd=1 val=307
+  8.522 frame_rx  AA 55 01 33 01 34
+  8.523 fb_rx     cmd=1 val=307
+  8.542 frame_rx  AA 55 01 33 01 34
+  8.542 fb_rx     cmd=1 val=307
+  8.562 frame_rx  AA 55 01 33 01 34
+  8.562 fb_rx     cmd=1 val=307
+  8.582 fb_rx     cmd=1 val=307
+  8.582 frame_rx  AA 55 01 33 01 34
+  8.602 fb_rx     cmd=1 val=307
+  8.602 frame_rx  AA 55 01 33 01 34
+  8.622 fb_rx     cmd=1 val=307
+  8.622 frame_rx  AA 55 01 33 01 34
+  8.642 frame_rx  AA 55 01 33 01 34
+  8.642 fb_rx     cmd=1 val=307
+  8.661 frame_rx  AA 55 01 33 01 34
+  8.662 fb_rx     cmd=1 val=307
+  8.682 frame_rx  AA 55 01 33 01 34
+  8.683 fb_rx     cmd=1 val=307
+  8.707 fb_rx     cmd=1 val=307
+  8.708 frame_rx  AA 55 01 33 01 34
+  8.723 fb_rx     cmd=1 val=307
+  8.724 frame_rx  AA 55 01 33 01 34
+  8.742 fb_rx     cmd=1 val=307
+  8.742 frame_rx  AA 55 01 33 01 34
+  8.762 fb_rx     cmd=1 val=307
+  8.762 frame_rx  AA 55 01 33 01 34
+  8.783 fb_rx     cmd=1 val=307
+  8.783 frame_rx  AA 55 01 33 01 34
+  8.809 fb_rx     cmd=1 val=307
+  8.810 frame_rx  AA 55 01 33 01 34
+  8.823 fb_rx     cmd=1 val=307
+  8.823 frame_rx  AA 55 01 33 01 34
+  8.842 fb_rx     cmd=1 val=307
+  8.843 frame_rx  AA 55 01 33 01 34
+  8.862 fb_rx     cmd=1 val=307
+  8.862 frame_rx  AA 55 01 33 01 34
+  8.883 fb_rx     cmd=1 val=307
+  8.883 frame_rx  AA 55 01 33 01 34
+  8.910 fb_rx     cmd=1 val=307
+  8.918 frame_rx  AA 55 01 33 01 34
+  8.919 fb_rx     cmd=1 val=307
+  8.920 frame_rx  AA 55 01 33 01 34
+  8.942 fb_rx     cmd=1 val=307
+  8.943 frame_rx  AA 55 01 33 01 34
+  8.962 fb_rx     cmd=1 val=307
+  8.962 frame_rx  AA 55 01 33 01 34
+  8.983 fb_rx     cmd=1 val=307
+  8.983 frame_rx  AA 55 01 33 01 34
+  9.010 fb_rx     cmd=1 val=307
+  9.020 frame_rx  AA 55 01 33 01 34
+  9.024 fb_rx     cmd=1 val=307
+  9.024 frame_rx  AA 55 01 33 01 34
+  9.042 fb_rx     cmd=1 val=307
+  9.044 frame_rx  AA 55 01 33 01 34
+  9.062 fb_rx     cmd=1 val=307
+  9.062 frame_rx  AA 55 01 33 01 34
+  9.084 fb_rx     cmd=1 val=307
+  9.084 frame_rx  AA 55 01 33 01 34
+  9.114 fb_rx     cmd=1 val=307
+  9.116 frame_rx  AA 55 01 33 01 34
+  9.122 fb_rx     cmd=1 val=307
+  9.124 frame_rx  AA 55 01 33 01 34
+  9.142 fb_rx     cmd=1 val=307
+  9.143 frame_rx  AA 55 01 33 01 34
+  9.162 fb_rx     cmd=1 val=307
+  9.162 frame_rx  AA 55 01 33 01 34
+  9.184 fb_rx     cmd=1 val=307
+  9.184 frame_rx  AA 55 01 33 01 34
+  9.221 fb_rx     cmd=1 val=307
+  9.222 frame_rx  AA 55 01 33 01 34
+  9.225 fb_rx     cmd=1 val=307
+  9.226 frame_rx  AA 55 01 33 01 34
+  9.242 fb_rx     cmd=1 val=307
+  9.244 frame_rx  AA 55 01 33 01 34
+  9.262 fb_rx     cmd=1 val=307
+  9.262 frame_rx  AA 55 01 33 01 34
+  9.285 fb_rx     cmd=1 val=307
+  9.286 frame_rx  AA 55 01 33 01 34
+  9.303 frame_rx  AA 55 01 33 01 34
+  9.305 fb_rx     cmd=1 val=307
+  9.324 frame_rx  AA 55 01 33 01 34
+  9.326 fb_rx     cmd=1 val=307
+  9.348 fb_rx     cmd=1 val=307
+  9.349 frame_rx  AA 55 01 33 01 34
+  9.363 fb_rx     cmd=1 val=307
+  9.364 frame_rx  AA 55 01 33 01 34
+  9.383 fb_rx     cmd=1 val=307
+  9.384 frame_rx  AA 55 01 33 01 34
+  9.403 fb_rx     cmd=1 val=307
+  9.404 frame_rx  AA 55 01 33 01 34
+  9.423 fb_rx     cmd=1 val=307
+  9.424 frame_rx  AA 55 01 33 01 34
+  9.443 fb_rx     cmd=1 val=307
+  9.444 frame_rx  AA 55 01 33 01 34
+  9.462 fb_rx     cmd=1 val=307
+  9.463 frame_rx  AA 55 01 33 01 34
+  9.484 fb_rx     cmd=1 val=307
+  9.485 frame_rx  AA 55 01 33 01 34
+  9.503 fb_rx     cmd=1 val=307
+  9.504 frame_rx  AA 55 01 33 01 34
+  9.524 fb_rx     cmd=1 val=307
+  9.525 frame_rx  AA 55 01 33 01 34
+  9.543 fb_rx     cmd=1 val=307
+  9.544 frame_rx  AA 55 01 33 01 34
+  9.562 fb_rx     cmd=1 val=307
+  9.563 frame_rx  AA 55 01 33 01 34
+  9.585 fb_rx     cmd=1 val=307
+  9.586 frame_rx  AA 55 01 33 01 34
+  9.604 fb_rx     cmd=1 val=307
+  9.605 frame_rx  AA 55 01 33 01 34
+  9.630 fb_rx     cmd=1 val=307
+  9.630 frame_rx  AA 55 01 33 01 34
+  9.642 fb_rx     cmd=1 val=307
+  9.643 frame_rx  AA 55 01 33 01 34
+  9.663 frame_rx  AA 55 01 33 01 34
+  9.664 fb_rx     cmd=1 val=307
+  9.682 fb_rx     cmd=1 val=307
+  9.683 frame_rx  AA 55 01 33 01 34
+  9.708 fb_rx     cmd=1 val=307
+  9.708 frame_rx  AA 55 01 33 01 34
+  9.722 frame_rx  AA 55 01 33 01 34
+  9.722 fb_rx     cmd=1 val=307
+  9.742 fb_rx     cmd=1 val=307
+  9.742 frame_rx  AA 55 01 33 01 34
+  9.762 frame_rx  AA 55 01 33 01 34
+  9.762 fb_rx     cmd=1 val=307
+  9.782 fb_rx     cmd=1 val=307
+  9.782 frame_rx  AA 55 01 33 01 34
+  9.808 frame_rx  AA 55 01 33 01 34
+  9.809 fb_rx     cmd=1 val=307
+  9.822 frame_rx  AA 55 01 33 01 34
+  9.822 fb_rx     cmd=1 val=307
+  9.842 fb_rx     cmd=1 val=307
+  9.842 frame_rx  AA 55 01 33 01 34
+  9.861 frame_rx  AA 55 01 33 01 34
+  9.862 fb_rx     cmd=1 val=307
+  9.882 fb_rx     cmd=1 val=307
+  9.882 frame_rx  AA 55 01 33 01 34
+  9.911 fb_rx     cmd=1 val=307
+  9.911 frame_rx  AA 55 01 33 01 34
+  9.922 frame_rx  AA 55 01 33 01 34
+  9.923 fb_rx     cmd=1 val=307
+  9.942 frame_rx  AA 55 01 33 01 34
+  9.942 fb_rx     cmd=1 val=307
+  9.962 fb_rx     cmd=1 val=307
+  9.963 frame_rx  AA 55 01 33 01 34
+  9.983 fb_rx     cmd=1 val=307
+  9.983 frame_rx  AA 55 01 33 01 34
+ 10.012 fb_rx     cmd=1 val=307
+ 10.015 frame_rx  AA 55 01 33 01 34
+ 10.022 fb_rx     cmd=1 val=307
+ 10.023 frame_rx  AA 55 01 33 01 34
+ 10.043 fb_rx     cmd=1 val=307
+ 10.043 frame_rx  AA 55 01 33 01 34
+ 10.062 fb_rx     cmd=1 val=307
+ 10.062 frame_rx  AA 55 01 33 01 34
+ 10.084 fb_rx     cmd=1 val=307
+ 10.085 frame_rx  AA 55 01 33 01 34
+ 10.122 fb_rx     cmd=1 val=307
+ 10.124 frame_rx  AA 55 01 33 01 34
+ 10.127 fb_rx     cmd=1 val=307
+ 10.128 frame_rx  AA 55 01 33 01 34
+ 10.142 fb_rx     cmd=1 val=307
+ 10.143 frame_rx  AA 55 01 33 01 34
+ 10.162 fb_rx     cmd=1 val=307
+ 10.163 frame_rx  AA 55 01 33 01 34
+ 10.182 fb_rx     cmd=1 val=307
+ 10.183 frame_rx  AA 55 01 33 01 34
+ 10.207 fb_rx     cmd=1 val=307
+ 10.208 frame_rx  AA 55 01 33 01 34
+ 10.223 fb_rx     cmd=1 val=307
+ 10.223 frame_rx  AA 55 01 33 01 34
+ 10.242 fb_rx     cmd=1 val=307
+ 10.243 frame_rx  AA 55 01 33 01 34
+ 10.262 fb_rx     cmd=1 val=307
+ 10.263 frame_rx  AA 55 01 33 01 34
+ 10.284 fb_rx     cmd=1 val=307
+ 10.285 frame_rx  AA 55 01 33 01 34
+ 10.321 fb_rx     cmd=1 val=307
+ 10.326 frame_rx  AA 55 01 33 01 34
+ 10.335 fb_rx     cmd=1 val=307
+ 10.336 frame_rx  AA 55 01 33 01 34
+ 10.343 fb_rx     cmd=1 val=307
+ 10.344 frame_rx  AA 55 01 33 01 34
+ 10.363 fb_rx     cmd=1 val=307
+ 10.363 frame_rx  AA 55 01 33 01 34
+ 10.384 fb_rx     cmd=1 val=307
+ 10.385 frame_rx  AA 55 01 33 01 34
+ 10.421 fb_rx     cmd=1 val=307
+ 10.424 frame_rx  AA 55 01 33 01 34
+ 10.425 fb_rx     cmd=1 val=307
+ 10.425 frame_rx  AA 55 01 33 01 34
+ 10.442 fb_rx     cmd=1 val=307
+ 10.443 frame_rx  AA 55 01 33 01 34
+ 10.462 fb_rx     cmd=1 val=307
+ 10.463 frame_rx  AA 55 01 33 01 34
+ 10.483 fb_rx     cmd=1 val=307
+ 10.484 frame_rx  AA 55 01 33 01 34
+ 10.507 fb_rx     cmd=1 val=307
+ 10.510 frame_rx  AA 55 01 33 01 34
+ 10.523 fb_rx     cmd=1 val=307
+ 10.523 frame_rx  AA 55 01 33 01 34
+ 10.542 fb_rx     cmd=1 val=307
+ 10.543 frame_rx  AA 55 01 33 01 34
+ 10.562 fb_rx     cmd=1 val=307
+ 10.562 frame_rx  AA 55 01 33 01 34
+ 10.583 fb_rx     cmd=1 val=307
+ 10.584 frame_rx  AA 55 01 33 01 34
+ 10.608 fb_rx     cmd=1 val=307
+ 10.612 frame_rx  AA 55 01 33 01 34
+ 10.623 fb_rx     cmd=1 val=307
+ 10.623 frame_rx  AA 55 01 33 01 34
+ 10.642 fb_rx     cmd=1 val=307
+ 10.643 frame_rx  AA 55 01 33 01 34
+ 10.662 fb_rx     cmd=1 val=307
+ 10.663 frame_rx  AA 55 01 33 01 34
+ 10.684 fb_rx     cmd=1 val=307
+ 10.685 frame_rx  AA 55 01 33 01 34
+ 10.720 fb_rx     cmd=1 val=307
+ 10.721 frame_rx  AA 55 01 33 01 34
+ 10.730 fb_rx     cmd=1 val=307
+ 10.731 frame_rx  AA 55 01 33 01 34
+ 10.742 fb_rx     cmd=1 val=307
+ 10.743 frame_rx  AA 55 01 33 01 34
+ 10.762 fb_rx     cmd=1 val=307
+ 10.763 frame_rx  AA 55 01 33 01 34
+ 10.783 fb_rx     cmd=1 val=307
+ 10.784 frame_rx  AA 55 01 33 01 34
+ 10.809 fb_rx     cmd=1 val=307
+ 10.812 frame_rx  AA 55 01 33 01 34
+ 10.823 fb_rx     cmd=1 val=307
+ 10.823 frame_rx  AA 55 01 33 01 34
+ 10.842 fb_rx     cmd=1 val=307
+ 10.843 frame_rx  AA 55 01 33 01 34
+ 10.862 fb_rx     cmd=1 val=307
+ 10.862 frame_rx  AA 55 01 33 01 34
+ 10.883 fb_rx     cmd=1 val=307
+ 10.884 frame_rx  AA 55 01 33 01 34
+ 10.908 fb_rx     cmd=1 val=307
+ 10.912 frame_rx  AA 55 01 33 01 34
+ 10.923 fb_rx     cmd=1 val=307
+ 10.923 frame_rx  AA 55 01 33 01 34
+ 10.942 fb_rx     cmd=1 val=307
+ 10.943 frame_rx  AA 55 01 33 01 34
+ 10.962 fb_rx     cmd=1 val=307
+ 10.962 frame_rx  AA 55 01 33 01 34
+ 10.983 fb_rx     cmd=1 val=307
+ 10.984 frame_rx  AA 55 01 33 01 34
+ 11.008 fb_rx     cmd=1 val=307
+ 11.012 frame_rx  AA 55 01 33 01 34
+ 11.023 fb_rx     cmd=1 val=307
+ 11.023 frame_rx  AA 55 01 33 01 34
+ 11.042 fb_rx     cmd=1 val=307
+ 11.043 frame_rx  AA 55 01 33 01 34
+ 11.062 fb_rx     cmd=1 val=307
+ 11.062 frame_rx  AA 55 01 33 01 34
+ 11.083 fb_rx     cmd=1 val=307
+ 11.084 frame_rx  AA 55 01 33 01 34
+ 11.108 fb_rx     cmd=1 val=307
+ 11.112 frame_rx  AA 55 01 33 01 34
+ 11.123 fb_rx     cmd=1 val=307
+ 11.123 frame_rx  AA 55 01 33 01 34
+ 11.142 fb_rx     cmd=1 val=307
+ 11.143 frame_rx  AA 55 01 33 01 34
+ 11.162 fb_rx     cmd=1 val=307
+ 11.162 frame_rx  AA 55 01 33 01 34
+ 11.183 fb_rx     cmd=1 val=307
+ 11.184 frame_rx  AA 55 01 33 01 34
+ 11.208 fb_rx     cmd=1 val=307
+ 11.212 frame_rx  AA 55 01 33 01 34
+ 11.222 fb_rx     cmd=1 val=307
+ 11.223 frame_rx  AA 55 01 33 01 34
+ 11.242 fb_rx     cmd=1 val=307
+ 11.243 frame_rx  AA 55 01 33 01 34
+ 11.262 fb_rx     cmd=1 val=307
+ 11.262 frame_rx  AA 55 01 33 01 34
+ 11.283 fb_rx     cmd=1 val=307
+ 11.284 frame_rx  AA 55 01 33 01 34
+ 11.308 fb_rx     cmd=1 val=307
+ 11.312 frame_rx  AA 55 01 33 01 34
+ 11.323 fb_rx     cmd=1 val=307
+ 11.323 frame_rx  AA 55 01 33 01 34
+ 11.342 fb_rx     cmd=1 val=307
+ 11.343 frame_rx  AA 55 01 33 01 34
+ 11.362 fb_rx     cmd=1 val=307
+ 11.362 frame_rx  AA 55 01 33 01 34
+ 11.383 fb_rx     cmd=1 val=307
+ 11.384 frame_rx  AA 55 01 33 01 34
+ 11.407 fb_rx     cmd=1 val=307
+ 11.412 frame_rx  AA 55 01 33 01 34
+ 11.423 fb_rx     cmd=1 val=307
+ 11.423 frame_rx  AA 55 01 33 01 34
+ 11.442 fb_rx     cmd=1 val=307
+ 11.443 frame_rx  AA 55 01 33 01 34
+ 11.462 fb_rx     cmd=1 val=307
+ 11.462 frame_rx  AA 55 01 33 01 34
+ 11.485 fb_rx     cmd=1 val=307
+ 11.486 frame_rx  AA 55 01 33 01 34
+ 11.504 fb_rx     cmd=1 val=307
+ 11.505 frame_rx  AA 55 01 33 01 34
+ 11.522 fb_rx     cmd=1 val=307
+ 11.523 frame_rx  AA 55 01 33 01 34
+ 11.542 frame_rx  AA 55 01 33 01 34
+ 11.543 fb_rx     cmd=1 val=307
+ 11.562 frame_rx  AA 55 01 33 01 34
+ 11.563 fb_rx     cmd=1 val=307
+ 11.584 frame_rx  AA 55 01 33 01 34
+ 11.585 fb_rx     cmd=1 val=307
+ 11.602 frame_rx  AA 55 01 33 01 34
+ 11.602 fb_rx     cmd=1 val=307
+ 11.622 fb_rx     cmd=1 val=307
+ 11.622 frame_rx  AA 55 01 33 01 34
+ 11.642 frame_rx  AA 55 01 33 01 34
+ 11.642 fb_rx     cmd=1 val=307
+ 11.661 frame_rx  AA 55 01 33 01 34
+ 11.662 fb_rx     cmd=1 val=307
+ 11.682 frame_rx  AA 55 01 33 01 34
+ 11.683 fb_rx     cmd=1 val=307
+ 11.702 frame_rx  AA 55 01 33 01 34
+ 11.703 fb_rx     cmd=1 val=307
+ 11.722 frame_rx  AA 55 01 33 01 34
+ 11.722 fb_rx     cmd=1 val=307
+ 11.742 frame_rx  AA 55 01 33 01 34
+ 11.742 fb_rx     cmd=1 val=307
+ 11.761 frame_rx  AA 55 01 33 01 34
+ 11.762 fb_rx     cmd=1 val=307
+ 11.782 fb_rx     cmd=1 val=307
+ 11.782 frame_rx  AA 55 01 33 01 34
+ 11.820 fb_rx     cmd=1 val=307
+ 11.820 frame_rx  AA 55 01 33 01 34
+ 11.821 fb_rx     cmd=1 val=307
+ 11.821 frame_rx  AA 55 01 33 01 34
+ 11.843 frame_rx  AA 55 01 33 01 34
+ 11.843 fb_rx     cmd=1 val=307
+ 11.862 frame_rx  AA 55 01 33 01 34
+ 11.862 fb_rx     cmd=1 val=307
+ 11.882 fb_rx     cmd=1 val=307
+ 11.882 frame_rx  AA 55 01 33 01 34
+ 11.902 frame_rx  AA 55 01 33 01 34
+ 11.903 fb_rx     cmd=1 val=307
+ 11.922 fb_rx     cmd=1 val=307
+ 11.922 frame_rx  AA 55 01 33 01 34
+ 11.942 frame_rx  AA 55 01 33 01 34
+ 11.942 fb_rx     cmd=1 val=307
+ 11.961 frame_rx  AA 55 01 33 01 34
+ 11.962 fb_rx     cmd=1 val=307
+ 11.982 frame_rx  AA 55 01 33 01 34
+ 11.983 fb_rx     cmd=1 val=307
+ 12.002 frame_rx  AA 55 01 33 01 34
+ 12.003 fb_rx     cmd=1 val=307
+ 12.023 fb_rx     cmd=1 val=307
+ 12.023 frame_rx  AA 55 01 33 01 34
+ 12.041 fb_rx     cmd=1 val=307
+ 12.044 frame_rx  AA 55 01 33 01 34
+ 12.063 fb_rx     cmd=1 val=307
+ 12.064 frame_rx  AA 55 01 33 01 34
+ 12.084 fb_rx     cmd=1 val=307
+ 12.085 frame_rx  AA 55 01 33 01 34
+ 12.102 fb_rx     cmd=1 val=307
+ 12.102 frame_rx  AA 55 01 33 01 34
+ 12.122 fb_rx     cmd=1 val=307
+ 12.123 frame_rx  AA 55 01 33 01 34
+ 12.142 frame_rx  AA 55 01 33 01 34
+ 12.144 fb_rx     cmd=1 val=307
+ 12.162 frame_rx  AA 55 01 33 01 34
+ 12.163 fb_rx     cmd=1 val=307
+ 12.182 frame_rx  AA 55 01 33 01 34
+ 12.184 fb_rx     cmd=1 val=307
+ 12.202 frame_rx  AA 55 01 33 01 34
+ 12.204 fb_rx     cmd=1 val=307
+ 12.217 frame_rx  AA 55 01 33 01 34
+ 12.218 fb_rx     cmd=1 val=307
+ 12.242 fb_rx     cmd=1 val=307
+ 12.243 frame_rx  AA 55 01 33 01 34
+ 12.262 frame_rx  AA 55 01 33 01 34
+ 12.263 fb_rx     cmd=1 val=307
+ 12.284 frame_rx  AA 55 01 33 01 34
+ 12.287 fb_rx     cmd=1 val=307
+ 12.302 frame_rx  AA 55 01 33 01 34
+ 12.307 fb_rx     cmd=1 val=307
+ 12.323 frame_rx  AA 55 01 33 01 34
+ 12.325 fb_rx     cmd=1 val=307
+ 12.342 frame_rx  AA 55 01 33 01 34
+ 12.343 fb_rx     cmd=1 val=307
+ 12.362 fb_rx     cmd=1 val=307
+ 12.362 frame_rx  AA 55 01 33 01 34
+ 12.382 fb_rx     cmd=1 val=307
+ 12.383 frame_rx  AA 55 01 33 01 34
+ 12.402 fb_rx     cmd=1 val=307
+ 12.404 frame_rx  AA 55 01 33 01 34
+ 12.422 fb_rx     cmd=1 val=307
+ 12.423 frame_rx  AA 55 01 33 01 34
+ 12.442 fb_rx     cmd=1 val=307
+ 12.443 frame_rx  AA 55 01 33 01 34
+ 12.462 fb_rx     cmd=1 val=307
+ 12.462 frame_rx  AA 55 01 33 01 34
+ 12.483 fb_rx     cmd=1 val=307
+ 12.483 frame_rx  AA 55 01 33 01 34
+ 12.502 fb_rx     cmd=1 val=307
+ 12.503 frame_rx  AA 55 01 33 01 34
+ 12.522 fb_rx     cmd=1 val=307
+ 12.523 frame_rx  AA 55 01 33 01 34
+ 12.542 fb_rx     cmd=1 val=307
+ 12.542 send      stop (cmd=8 val=0)
+ 12.543 frame_rx  AA 55 01 33 01 34
+ 12.544 frame_tx  AA 55 08 00 00 07
+ 12.562 frame_rx  AA 55 01 33 01 34
+ 12.562 fb_rx     cmd=1 val=307
+ 12.582 fb_rx     cmd=1 val=307
+ 12.582 frame_rx  AA 55 01 33 01 34
+ 12.612 fb_rx     cmd=1 val=307
+ 12.612 frame_rx  AA 55 01 33 01 34
+ 12.622 frame_rx  AA 55 01 33 01 34
+ 12.622 fb_rx     cmd=1 val=307
+ 12.642 frame_rx  AA 55 01 33 01 34
+ 12.642 fb_rx     cmd=1 val=307
+ 12.661 frame_rx  AA 55 01 33 01 34
+ 12.662 fb_rx     cmd=1 val=307
+ 12.682 frame_rx  AA 55 01 33 01 34
+ 12.683 fb_rx     cmd=1 val=307
+ 12.702 frame_rx  AA 55 01 33 01 34
+ 12.702 fb_rx     cmd=1 val=307
+ 12.733 fb_rx     cmd=1 val=307
+ 12.733 frame_rx  AA 55 01 33 01 34
+ 12.743 frame_rx  AA 55 01 33 01 34
+ 12.744 fb_rx     cmd=1 val=307
+ 12.763 frame_rx  AA 55 01 33 01 34
+ 12.764 fb_rx     cmd=1 val=307
+ 12.784 fb_rx     cmd=1 val=307
+ 12.785 frame_rx  AA 55 01 33 01 34
+ 12.802 frame_rx  AA 55 01 33 01 34
+ 12.803 fb_rx     cmd=1 val=307
+ 12.822 frame_rx  AA 55 01 33 01 34
+ 12.822 fb_rx     cmd=1 val=307
+ 12.842 frame_rx  AA 55 01 33 01 34
+ 12.842 fb_rx     cmd=1 val=307
+ 12.862 fb_rx     cmd=1 val=307
+ 12.863 frame_rx  AA 55 01 33 01 34
+ 12.883 fb_rx     cmd=1 val=307
+ 12.883 frame_rx  AA 55 01 33 01 34
+ 12.902 fb_rx     cmd=1 val=307
+ 12.903 frame_rx  AA 55 01 33 01 34
+ 12.923 fb_rx     cmd=1 val=307
+ 12.923 frame_rx  AA 55 01 33 01 34
+ 12.942 fb_rx     cmd=1 val=307
+ 12.943 frame_rx  AA 55 01 33 01 34
+ 12.962 fb_rx     cmd=1 val=307
+ 12.962 frame_rx  AA 55 01 33 01 34
+ 12.984 fb_rx     cmd=1 val=307
+ 12.985 frame_rx  AA 55 01 33 01 34
+ 13.002 fb_rx     cmd=1 val=307
+ 13.003 frame_rx  AA 55 01 33 01 34
+ 13.035 fb_rx     cmd=1 val=307
+ 13.036 frame_rx  AA 55 01 33 01 34
+ 13.042 fb_rx     cmd=1 val=307
+ 13.043 frame_rx  AA 55 01 33 01 34
+ 13.062 fb_rx     cmd=1 val=307
+ 13.063 frame_rx  AA 55 01 33 01 34
+ 13.082 fb_rx     cmd=1 val=307
+ 13.083 frame_rx  AA 55 01 33 01 34
+ 13.103 fb_rx     cmd=1 val=307
+ 13.103 frame_rx  AA 55 01 33 01 34
+ 13.123 fb_rx     cmd=1 val=307
+ 13.123 frame_rx  AA 55 01 33 01 34
+ 13.142 fb_rx     cmd=1 val=307
+ 13.143 frame_rx  AA 55 01 33 01 34
+ 13.162 fb_rx     cmd=1 val=307
+ 13.162 frame_rx  AA 55 01 33 01 34
+ 13.183 fb_rx     cmd=1 val=307
+ 13.183 frame_rx  AA 55 01 33 01 34
+ 13.203 fb_rx     cmd=1 val=307
+ 13.206 frame_rx  AA 55 01 33 01 34
+ 13.224 fb_rx     cmd=1 val=307
+ 13.225 frame_rx  AA 55 01 33 01 34
+ 13.243 fb_rx     cmd=1 val=307
+ 13.243 frame_rx  AA 55 01 33 01 34
+ 13.262 frame_rx  AA 55 01 33 01 34
+ 13.262 fb_rx     cmd=1 val=307
+ 13.282 frame_rx  AA 55 01 33 01 34
+ 13.282 fb_rx     cmd=1 val=307
+ 13.304 frame_rx  AA 55 01 33 01 34
+ 13.305 fb_rx     cmd=1 val=307
+ 13.322 frame_rx  AA 55 01 33 01 34
+ 13.322 fb_rx     cmd=1 val=307
+ 13.342 frame_rx  AA 55 01 33 01 34
+ 13.342 fb_rx     cmd=1 val=307
+ 13.361 frame_rx  AA 55 01 33 01 34
+ 13.362 fb_rx     cmd=1 val=307
+ 13.383 fb_rx     cmd=1 val=307
+ 13.384 frame_rx  AA 55 01 33 01 34
+ 13.403 fb_rx     cmd=1 val=307
+ 13.404 frame_rx  AA 55 01 33 01 34
+ 13.427 frame_rx  AA 55 01 33 01 34
+ 13.428 fb_rx     cmd=1 val=307
+ 13.442 frame_rx  AA 55 01 33 01 34
+ 13.443 fb_rx     cmd=1 val=307
+ 13.463 frame_rx  AA 55 01 33 01 34
+ 13.465 fb_rx     cmd=1 val=307
+ 13.486 frame_rx  AA 55 01 33 01 34
+ 13.487 fb_rx     cmd=1 val=307
+ 13.502 frame_rx  AA 55 01 33 01 34
+ 13.502 fb_rx     cmd=1 val=307
+ 13.524 frame_rx  AA 55 01 33 01 34
+ 13.525 fb_rx     cmd=1 val=307
+ 13.542 frame_rx  AA 55 01 33 01 34
+ 13.542 fb_rx     cmd=1 val=307
+ 13.562 frame_rx  AA 55 01 33 01 34
+ 13.562 send      camera 0 (cmd=4 val=0)
+ 13.562 fb_rx     cmd=1 val=307
+ 13.563 state     open=True team='' cam=0/True ang=307/True
+ 13.563 frame_tx  AA 55 04 00 00 03
+ 13.582 frame_rx  AA 55 01 33 01 34
+ 13.582 fb_rx     cmd=1 val=307
+ 13.602 frame_rx  AA 55 01 33 01 34
+ 13.603 fb_rx     cmd=1 val=307
+ 13.622 frame_rx  AA 55 01 33 01 34
+ 13.622 fb_rx     cmd=1 val=307
+ 13.642 frame_rx  AA 55 01 33 01 34
+ 13.642 fb_rx     cmd=1 val=307
+ 13.661 frame_rx  AA 55 01 33 01 34
+ 13.662 fb_rx     cmd=1 val=307
+ 13.682 frame_rx  AA 55 01 33 01 34
+ 13.683 fb_rx     cmd=1 val=307
+ 13.702 frame_rx  AA 55 01 33 01 34
+ 13.703 fb_rx     cmd=1 val=307
+ 13.723 frame_rx  AA 55 01 33 01 34
+ 13.724 fb_rx     cmd=1 val=307
+ 13.742 frame_rx  AA 55 01 33 01 34
+ 13.743 fb_rx     cmd=1 val=307
+ 13.761 frame_rx  AA 55 01 33 01 34
+ 13.762 fb_rx     cmd=1 val=307
+ 13.782 frame_rx  AA 55 01 33 01 34
+ 13.783 fb_rx     cmd=1 val=307
+ 13.802 frame_rx  AA 55 01 33 01 34
+ 13.803 fb_rx     cmd=1 val=307
+ 13.823 frame_rx  AA 55 01 33 01 34
+ 13.824 fb_rx     cmd=1 val=307
+ 13.842 frame_rx  AA 55 01 33 01 34
+ 13.843 fb_rx     cmd=1 val=307
+ 13.862 frame_rx  AA 55 01 33 01 34
+ 13.862 fb_rx     cmd=1 val=307
+ 13.882 frame_rx  AA 55 01 33 01 34
+ 13.883 fb_rx     cmd=1 val=307
+ 13.902 frame_rx  AA 55 01 33 01 34
+ 13.903 fb_rx     cmd=1 val=307
+ 13.924 frame_rx  AA 55 01 33 01 34
+ 13.925 fb_rx     cmd=1 val=307
+ 13.943 frame_rx  AA 55 01 33 01 34
+ 13.943 fb_rx     cmd=1 val=307
+ 13.962 frame_rx  AA 55 01 33 01 34
+ 13.962 fb_rx     cmd=1 val=307
+ 13.982 frame_rx  AA 55 01 33 01 34
+ 13.983 fb_rx     cmd=1 val=307
+ 14.002 frame_rx  AA 55 01 33 01 34
+ 14.003 fb_rx     cmd=1 val=307
+ 14.024 frame_rx  AA 55 01 33 01 34
+ 14.024 fb_rx     cmd=1 val=307
+ 14.043 frame_rx  AA 55 01 33 01 34
+ 14.043 fb_rx     cmd=1 val=307
+ 14.062 frame_rx  AA 55 01 33 01 34
+ 14.062 fb_rx     cmd=1 val=307
+ 14.082 frame_rx  AA 55 01 33 01 34
+ 14.083 fb_rx     cmd=1 val=307
+ 14.102 frame_rx  AA 55 01 33 01 34
+ 14.103 fb_rx     cmd=1 val=307
+ 14.123 frame_rx  AA 55 01 33 01 34
+ 14.124 fb_rx     cmd=1 val=307
+ 14.142 frame_rx  AA 55 01 33 01 34
+ 14.143 fb_rx     cmd=1 val=307
+ 14.162 frame_rx  AA 55 01 33 01 34
+ 14.162 fb_rx     cmd=1 val=307
+ 14.183 frame_rx  AA 55 01 33 01 34
+ 14.184 fb_rx     cmd=1 val=307
+ 14.202 frame_rx  AA 55 01 33 01 34
+ 14.203 fb_rx     cmd=1 val=307
+ 14.226 frame_rx  AA 55 01 33 01 34
+ 14.227 fb_rx     cmd=1 val=307
+ 14.242 frame_rx  AA 55 01 33 01 34
+ 14.242 fb_rx     cmd=1 val=307
+ 14.262 frame_rx  AA 55 01 33 01 34
+ 14.262 fb_rx     cmd=1 val=307
+ 14.282 frame_rx  AA 55 01 33 01 34
+ 14.282 fb_rx     cmd=1 val=307
+ 14.302 frame_rx  AA 55 01 33 01 34
+ 14.302 fb_rx     cmd=1 val=307
+ 14.322 fb_rx     cmd=1 val=307
+ 14.323 frame_rx  AA 55 01 33 01 34
+ 14.342 frame_rx  AA 55 01 33 01 34
+ 14.342 fb_rx     cmd=1 val=307
+ 14.362 frame_rx  AA 55 01 33 01 34
+ 14.362 fb_rx     cmd=1 val=307
+ 14.383 frame_rx  AA 55 01 33 01 34
+ 14.383 fb_rx     cmd=1 val=307
+ 14.402 frame_rx  AA 55 01 33 01 34
+ 14.402 fb_rx     cmd=1 val=307
+ 14.422 frame_rx  AA 55 01 33 01 34
+ 14.423 fb_rx     cmd=1 val=307
+ 14.442 fb_rx     cmd=1 val=307
+ 14.442 frame_rx  AA 55 01 33 01 34
+ 14.462 frame_rx  AA 55 01 33 01 34
+ 14.462 fb_rx     cmd=1 val=307
+ 14.482 fb_rx     cmd=1 val=307
+ 14.483 frame_rx  AA 55 01 33 01 34
+ 14.502 frame_rx  AA 55 01 33 01 34
+ 14.502 fb_rx     cmd=1 val=307
+ 14.523 fb_rx     cmd=1 val=307
+ 14.523 frame_rx  AA 55 01 33 01 34
+ 14.542 frame_rx  AA 55 01 33 01 34
+ 14.542 fb_rx     cmd=1 val=307
+ 14.561 frame_rx  AA 55 01 33 01 34
+ 14.562 fb_rx     cmd=1 val=307
+ 14.582 frame_rx  AA 55 01 33 01 34
+ 14.583 fb_rx     cmd=1 val=307
+ 14.601 frame_rx  AA 55 01 33 01 34
+ 14.602 fb_rx     cmd=1 val=307
+ 14.622 frame_rx  AA 55 01 33 01 34
+ 14.622 fb_rx     cmd=1 val=307
+ 14.642 fb_rx     cmd=1 val=307
+ 14.642 frame_rx  AA 55 01 33 01 34
+ 14.662 fb_rx     cmd=1 val=307
+ 14.662 frame_rx  AA 55 01 33 01 34
+ 14.682 fb_rx     cmd=1 val=307
+ 14.683 frame_rx  AA 55 01 33 01 34
+ 14.702 fb_rx     cmd=1 val=307
+ 14.703 frame_rx  AA 55 01 33 01 34
+ 14.722 fb_rx     cmd=1 val=307
+ 14.723 frame_rx  AA 55 01 33 01 34
+ 14.742 fb_rx     cmd=1 val=307
+ 14.743 frame_rx  AA 55 01 33 01 34
+ 14.762 fb_rx     cmd=1 val=307
+ 14.762 frame_rx  AA 55 01 33 01 34
+ 14.784 fb_rx     cmd=1 val=307
+ 14.785 frame_rx  AA 55 01 33 01 34
+ 14.803 fb_rx     cmd=1 val=307
+ 14.805 frame_rx  AA 55 01 33 01 34
+ 14.825 fb_rx     cmd=1 val=307
+ 14.828 frame_rx  AA 55 01 33 01 34
+ 14.844 fb_rx     cmd=1 val=307
+ 14.844 frame_rx  AA 55 01 33 01 34
+ 14.862 fb_rx     cmd=1 val=307
+ 14.862 frame_rx  AA 55 01 33 01 34
+ 14.882 fb_rx     cmd=1 val=307
+ 14.883 frame_rx  AA 55 01 33 01 34
+ 14.903 fb_rx     cmd=1 val=307
+ 14.903 frame_rx  AA 55 01 33 01 34
+ 14.922 fb_rx     cmd=1 val=307
+ 14.923 frame_rx  AA 55 01 33 01 34
+ 14.945 fb_rx     cmd=1 val=307
+ 14.946 frame_rx  AA 55 01 33 01 34
+ 14.962 fb_rx     cmd=1 val=307
+ 14.963 frame_rx  AA 55 01 33 01 34
+ 14.983 fb_rx     cmd=1 val=307
+ 14.983 frame_rx  AA 55 01 33 01 34
+ 15.004 fb_rx     cmd=1 val=307
+ 15.004 frame_rx  AA 55 01 33 01 34
+ 15.022 fb_rx     cmd=1 val=307
+ 15.023 frame_rx  AA 55 01 33 01 34
+ 15.042 fb_rx     cmd=1 val=307
+ 15.042 frame_rx  AA 55 01 33 01 34
+ 15.061 fb_rx     cmd=1 val=307
+ 15.062 frame_rx  AA 55 01 33 01 34

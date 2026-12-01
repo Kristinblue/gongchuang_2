@@ -1,0 +1,28 @@
+{
+ "results": [
+  {
+   "name": "0.3 m/s 急停",
+   "speed_at_stop_m_s": 0.293,
+   "stop_time_s": 0.508,
+   "stop_distance_m": 0.0859,
+   "tail_drift_m": 0.0001,
+   "samples_after_stop": 43
+  },
+  {
+   "name": "0.15 m/s 急停",
+   "speed_at_stop_m_s": 0.135,
+   "stop_time_s": 0.284,
+   "stop_distance_m": 0.0242,
+   "tail_drift_m": 0.0003,
+   "samples_after_stop": 27
+  },
+  {
+   "name": "定距 40cm 结束停车",
+   "speed_at_stop_m_s": 0.124,
+   "stop_time_s": 0.208,
+   "stop_distance_m": 0.0159,
+   "tail_drift_m": 0.0001,
+   "samples_after_stop": 64
+  }
+ ]
+}

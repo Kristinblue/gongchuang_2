@@ -1,0 +1,13 @@
+Starting >>> robot_interfaces
+Finished <<< robot_interfaces [0.92s]
+Starting >>> communication_pkg
+Starting >>> vision_pkg
+Finished <<< vision_pkg [26.4s]
+Starting >>> desktop_server_pkg
+Finished <<< communication_pkg [28.0s]
+Starting >>> action_pkg
+Finished <<< action_pkg [2.11s]
+Starting >>> tests_pkg
+Finished <<< tests_pkg [2.01s]
+Read from remote host 192.168.60.2: Connection reset by peer
+client_loop: send disconnect: Connection reset by peer
