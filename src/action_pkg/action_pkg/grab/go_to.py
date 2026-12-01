@@ -175,20 +175,25 @@ class GoTo:
         self.rank1_score = 1. / max(.1, chosen[3])
         return self.rank1_target
 
-    def _confirm_search_target(self, candidate):
-        """搜寻阶段连续两帧看到同一无遮挡目标才确认锁定，防止单帧跳变。"""
+    def _confirm_search_target(self, candidate, now=None):
+        """搜寻阶段停车后连续稳定约 200ms 看到同一无遮挡目标才确认锁定，防止单帧跳变。"""
         if candidate is None:
             self._cand_key, self._cand_point, self._cand_hits = None, None, 0
+            self._cand_at = None
             return None
+        now = time.monotonic() if now is None else now
         key = candidate['name'], candidate['id']
         pt = bottom_center(candidate)
         same = (self._cand_key == key or
                 (self._cand_key is not None and self._cand_key[0] == key[0]
                  and self._cand_point is not None and math.hypot(pt[0] - self._cand_point[0], pt[1] - self._cand_point[1]) <= 70))
-        self._cand_hits = self._cand_hits + 1 if same else 1
+        if same and self._cand_at is not None:
+            self._cand_hits += 1
+        else:
+            self._cand_hits = 1
+            self._cand_at = now
         self._cand_key, self._cand_point = key, pt
-        need = int(self.config.get('search_confirm_frames', 2))
-        return candidate if self._cand_hits >= need else None
+        return candidate if (self._cand_hits >= 2 and (now - self._cand_at) * 1000 >= 200) else None
 
     def second_rank(self, objs):
         """追踪已锁定的类别和位置，同位换号自动继承，短暂丢失时原地等。"""
@@ -231,8 +236,18 @@ class GoTo:
         self.rank2_target, self.target_point = None, None
         self.rank2_hits = 0
         self.rank2_misses = 0
-        self._cand_key = self._cand_point = None
-        self._cand_hits = 0
+        self._confirm_search_target(None)
+        self._stop_at = None
+
+    def _reset_search_turn(self):
+        """清空单圈搜寻旋转的角度累计、停车分析与候选确认状态。"""
+        self._confirm_search_target(None)
+        self.search_start_angle = None
+        self._last_angle = None
+        self._turned_deg = 0
+        self._stop_at = None
+        self._stop_settle_ms = 0
+        self._resume_guard_deg = None
 
     def reset(self):
         """下一次run从Search重新开始；不复位物理场景，不在每帧调用。"""
@@ -240,14 +255,13 @@ class GoTo:
         self.rank1_target = self.rank2_target = self.target_point = None
         self.rank2_hits = 0
         self.rank2_misses = 0
-        self._cand_key = self._cand_point = None
-        self._cand_hits = 0
         self.state, self.note = 'search', '准备搜寻'
         self.search_step, self.search_turn_sent = -1, False
         self.camera_value = self.config.get('search_camera_1',30)
         self._step_at, self._camera_at = 0., None
         self._track_at = float('-inf')
         self.align_hits = 0
+        self._reset_search_turn()
 
     def run(self, objs, now=None, turn_done=None, safety_ahead=False):
         """每张新图调用一次，执行Search→Track，到位返回True，否则返回False。
@@ -274,29 +288,85 @@ class GoTo:
                 return False
             if not self.view_ready(now):
                 return False
-            target = self._confirm_search_target(self.first_rank(objs, now=now))
-            if target is not None:
+            if self.search_step==2:
+                target = self._confirm_search_target(self.first_rank(objs, now=now), now=now)
+                if target is not None:
+                    self.cmd.move_stop()
+                    self.start_track(now)
+                    self.rank2_target = target
+                    self.note = '发现可用画面，停车进入追踪'
+                elif safety_ahead:
+                    self._next_search(now)
+                else:
+                    # 正数为向前挪位；原负值会反向倒车。
+                    self.cmd.move_straight(abs(int(self.config.get('lost_move',200))))
+                    self.cmd.move_turn(0)
+                    duration = self.config.get('camera_settle_ms',400)+self.config.get('lost_move_ms',1000)
+                    if (now-self._step_at)*1000>=duration:
+                        self._next_search(now)
+                return False
+            # 1) 记录本轮搜寻旋转的初始角度，并逐帧累加顺时针已转度数（含急停滑行）。
+            if self.cmd.angle is None:
+                self._last_angle = None
+            elif self.search_start_angle is None:
+                self.search_start_angle = self.cmd.angle
+                self._last_angle = self.cmd.angle
+                self._turned_deg = 0
+            elif self._last_angle is None:
+                self._last_angle = self.cmd.angle
+            else:
+                # 命令正数表示顺时针，STM32 航向顺时针减小。
+                delta = (self.cmd.angle - self._last_angle + 180) % 360 - 180
+                self._turned_deg += -delta
+                self._last_angle = self.cmd.angle
+            # 2) 旋转时不做 first_rank，只要画面有救援物块就先停车分析。
+            has_targets = bool(self._targets(self._materials(objs)))
+            if not has_targets:
+                self._resume_guard_deg = None
+            # 3) 停车后按时间窗口分析：前 300ms 刹稳，之后连续 200ms 稳定进 track，满 1s 未确认则续转剩余度数。
+            if self._stop_at is not None:
+                elapsed_ms = (now - self._stop_at) * 1000
+                if elapsed_ms < self._stop_settle_ms:
+                    return False
+                target = self._confirm_search_target(self.first_rank(objs, now=now), now=now)
+                if target is not None:
+                    self.cmd.move_stop()
+                    self.start_track(now)
+                    self.rank2_target = target
+                    self.note = '发现可用画面，停车进入追踪'
+                    return False
+                stop_ms = float(self.config.get('search_stop_ms', 1000))
+                if elapsed_ms < stop_ms:
+                    return False
+                self._stop_at = None
+                self._confirm_search_target(None)
+                self._resume_guard_deg = (self._turned_deg + 8) if has_targets else None
+            # 4) 见目标立停；未停车分析时发送或继续旋转剩余度数。
+            if has_targets and (self._resume_guard_deg is None or self._turned_deg >= self._resume_guard_deg):
+                was_turning = self.search_turn_sent
                 self.cmd.move_stop()
-                self.start_track(now)
-                self.rank2_target = target
-                self.note = '发现可用画面，停车进入追踪'
-            elif self.search_step==2:
-                if safety_ahead:
+                self.search_turn_sent = False
+                self._stop_at = now
+                self._stop_settle_ms = 300 if was_turning else 0
+                self._confirm_search_target(None)
+                self.note = '发现目标，停车分析画面'
+                return False
+            if not self.search_turn_sent:
+                if self.search_start_angle is None:
+                    self.note = '等待 STM32 上报导航角度'
+                    return False
+                remaining = 360 - round(max(0., self._turned_deg))
+                if remaining <= 3:
                     self._next_search(now)
                     return False
-                # 正数为向前挪位；原负值会反向倒车。
-                self.cmd.move_straight(abs(int(self.config.get('lost_move',200))))
-                self.cmd.move_turn(0)
-                duration = self.config.get('camera_settle_ms',400)+self.config.get('lost_move_ms',1000)
-                if (now-self._step_at)*1000>=duration:
-                    self._next_search(now)
-            elif not self.search_turn_sent:
-                self.search_turn_sent = self.cmd.move_turn_angle(360)
+                self.search_turn_sent = self.cmd.move_turn_angle(remaining)
                 if self.search_turn_sent:
                     self._step_at = now
+                    if remaining < 360:
+                        self.note = f'未确认目标，继续旋转剩余 {remaining}°'
                 else:
                     self.note = '等待 STM32 上报导航角度'
-            elif turn_done:
+            elif turn_done or self._turned_deg >= 357:
                 self._next_search(now)
             elif now - self._step_at >= 15:
                 # 未收到角度到位时先停车，留在原地重新搜寻。
@@ -375,5 +445,6 @@ class GoTo:
             self.camera_value = camera
             self.cmd.camera(camera)
         self.search_turn_sent = False
+        self._reset_search_turn()
         self._step_at = now
         self.note = '搜寻救援目标'

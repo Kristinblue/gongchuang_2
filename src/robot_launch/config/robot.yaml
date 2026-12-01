@@ -79,7 +79,7 @@ task_node:
       track_gate_px: 150
       lost_frames: 8
       corridor_half_m: 0.06
-      search_confirm_frames: 2
+      search_stop_ms: 1000
     grab:
       # 抓取时单独压低相机。合爪范围以 near_camera_deg 和 720p 原图为准，实机需标定。
       camera_deg: 55

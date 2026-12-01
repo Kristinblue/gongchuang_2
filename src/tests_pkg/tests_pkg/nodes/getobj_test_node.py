@@ -30,7 +30,7 @@ class GetObjTest(Node):
             'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3,
             'dx_thres': 20, 'dy_thres': 20,
             'camera_settle_ms': 400, 'lost_move': 200, 'lost_move_ms': 1000,
-            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.06, 'search_confirm_frames': 2,
+            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.06, 'search_stop_ms': 1000,
         }, 'trans.')
         grab = self.parameters({'width': 1280, 'height': 720, 'camera_deg': 55, 'camera_settle_ms': 700,
                                 'near_camera_deg': 67, 'near_y': 575,
