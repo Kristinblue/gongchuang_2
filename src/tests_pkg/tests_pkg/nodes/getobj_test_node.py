@@ -30,15 +30,15 @@ class GetObjTest(Node):
             'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3,
             'dx_thres': 20, 'dy_thres': 20,
             'camera_settle_ms': 400, 'lost_move': 200, 'lost_move_ms': 1000,
-            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.025, 'search_stop_ms': 1000,
+            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.025, 'search_stop_ms': 650,
         }, 'trans.')
         grab = self.parameters({'width': 1280, 'height': 720,
-                                'forward_cm': 14, 'close_settle_ms': 500, 'retreat_cm': 5,
+                                'forward_cm': 14, 'close_settle_ms': 350, 'retreat_cm': 5,
                                 'verify_deg': 72, 'verify_min_y': 200,
-                                'verify_settle_ms': 1000, 'verify_timeout_ms': 2000,
+                                'verify_settle_ms': 850, 'verify_timeout_ms': 1600,
                                 'confirm_frames': 5, 'scatter_attempts': 3,
-                                'scatter_push_cm': 17, 'scatter_back_cm': 16, 'scatter_sweep_deg': 28,
-                                'retreat_search_cm': 15, 'drive_timeout_ms': 5000, 'timeout_ms': 25000}, 'grab.')
+                                'scatter_push_cm': 12, 'scatter_back_cm': 12, 'scatter_sweep_deg': 28,
+                                'retreat_search_cm': 12, 'drive_timeout_ms': 5000, 'timeout_ms': 25000}, 'grab.')
         # CameraModel 要内参，launch 从 camera_node.calibration 转成 calibration.* 传进来。
         calibration = self.parameters({
             'calib_width': 1280, 'calib_height': 720,

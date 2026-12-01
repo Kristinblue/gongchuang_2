@@ -418,6 +418,8 @@ class GoTo:
                 return False
             if self.rank2_target is not None and self._send_track_turn(self.rank2_target, now, '先转向对准目标'):
                 return False
+            # 未执行转向时搜寻阶段已停车确认过，跳过额外的 0.25s 转向稳态等待。
+            self._track_at = now - .25
             self._track_phase = 'drive'
         if self._track_phase == 'turning':
             if not turn_done and now - self._track_turn_at < 5.0:

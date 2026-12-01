@@ -73,7 +73,8 @@ class Grabber:
         """返回 grab（继续）、search（重新找）或 grab_closed（合爪后停车）。"""
         if self.phase == 'retreat_search':
             if not self.runner.active:
-                if not self.phase_timer.is_timeout(350):
+                open_wait = min(250, self.config.get('close_settle_ms', 350))
+                if not self.phase_timer.is_timeout(open_wait):
                     return 'grab'
                 self.runner.load([('back', 'drive', -abs(self._retreat_cm), self.config['drive_timeout_ms'])])
                 return 'grab'
