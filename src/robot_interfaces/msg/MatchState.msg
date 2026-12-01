@@ -5,8 +5,3 @@ uint64 frames
 bool target_known
 int32 target_id
 string target_name
-int16 dx        # 抓取对准时目标底边中心相对参考点的横向误差，正=目标在右
-int16 dy        # 抓取对准时底边离目标行还有多少像素，正=还没走到
-int16 dead_x    # 当前对准阶段的横向死区（像素），和 Grabber 判定用的一致
-int16 goal_y    # 当前对准阶段的纵向目标行（像素）
-bool aimed      # 当前帧是否已经进死区

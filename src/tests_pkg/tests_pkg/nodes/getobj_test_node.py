@@ -11,7 +11,6 @@ from action_pkg.grab.grabber import Grabber
 from action_pkg.task_controller import GRAB_CLOSED, STOP
 from communication_pkg.my_cmd import MyCMD
 from robot_interfaces.msg import Command, Feedback, MatchState, Objects, State
-from vision_pkg.detect.objs import bottom_center
 
 from ..utils.runner import run_node
 
@@ -28,19 +27,18 @@ class GetObjTest(Node):
         super().__init__('getobj_test_node')
         point = self.parameters({'x0': 640., 'y0': 630.}, 'point.')
         trans = self.parameters({
-            'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3, 'align_px': 20,
+            'search_camera_1': 30, 'search_camera_2': 20, 'first': False, 'confirm_frames': 3,
+            'dx_thres': 20, 'dy_thres': 20,
             'camera_settle_ms': 400, 'lost_move': 200, 'lost_move_ms': 1000,
-            'track_gate_px': 150, 'turn_only_px': 80,
+            'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.06, 'search_confirm_frames': 2,
         }, 'trans.')
-        trans.update(self.parameters({'dx_thres': trans['align_px'], 'dy_thres': trans['align_px']}, 'trans.'))
-        trans['score'] = self.parameters({'green': 4., 'black': 4., 'orange': 2.}, 'trans.score.')
         grab = self.parameters({'width': 1280, 'height': 720, 'camera_deg': 55, 'camera_settle_ms': 700,
                                 'near_camera_deg': 67, 'near_y': 575,
                                 'y_min': 670, 'y_max': 710,
                                 'align_px': 20, 'forward_px': 150, 'aim_forward_cm': 8,
                                 'confirm_frames': 3, 'lost_frames': 8, 'settle_ms': 500,
                                 'timeout_ms': 25000, 'stuck_ms': 4000, 'verify_deg': 72, 'scatter_attempts': 3,
-                                'scatter_back_cm': 8, 'scatter_push_cm': 17,
+                                'scatter_back_cm': 16, 'scatter_push_cm': 17, 'scatter_sweep_deg': 28,
                                 'scatter_drive_timeout_ms': 3000}, 'grab.')
         # CameraModel 要内参，launch 从 camera_node.calibration 转成 calibration.* 传进来。
         calibration = self.parameters({
@@ -166,11 +164,6 @@ class GetObjTest(Node):
                 self.stop_drive()
                 self.state = GRAB_CLOSED
             elif state == 'search':
-                if self.grabber.aborted_target is not None:
-                    self.go_to.skip_point = bottom_center(self.grabber.aborted_target)
-                    self.go_to.skip_name = self.grabber.aborted_target.get('name')
-                    self.go_to.skip_until = time.monotonic() + 12.0
-                    self.grabber.aborted_target = None
                 self.enter_search()
             return
         # 搜寻换俯角后先等画面稳定，避免拿旧角度的图做判断。
@@ -205,8 +198,6 @@ class GetObjTest(Node):
             stage = 'waiting_start' if self.can_start() else 'waiting_ready'
         match = MatchState(stage=stage, phase=self.grabber.phase if self.state == 'grab' else '',
                            frames=self.frames, note=self.note)
-        if self.state == 'grab':
-            self.grabber.fill_aim_state(match)
         if selected is not None:
             match.target_known = True
             match.target_id = selected.id

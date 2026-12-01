@@ -4,7 +4,6 @@
 
 import time
 
-from vision_pkg.detect.objs import bottom_center
 from .delivery import Delivery
 from .init_dis import InitDisributor
 from .grab.grabber import Grabber
@@ -160,11 +159,6 @@ class Task:
                     self._change_state('seek')
                     self.delivery.start(self.team, self.grabber.target_key[0])
                 elif state != self.state:
-                    if state == 'search' and self.grabber.aborted_target is not None:
-                        self.go_to.skip_point = bottom_center(self.grabber.aborted_target)
-                        self.go_to.skip_name = self.grabber.aborted_target.get('name')
-                        self.go_to.skip_until = self._now + 12.0
-                        self.grabber.aborted_target = None
                     self._change_state(state)
                 return
             # GoTo 的返回值表示有没有到位。还在运行时，用 GoTo 自己的状态更新当前阶段。

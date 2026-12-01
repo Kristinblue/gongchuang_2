@@ -37,14 +37,9 @@ class Grabber:
         self.verify_key = None
         self.camera_deg = self.config.get('camera_deg', 55)
         self.phase, self.note = 'camera', ''
-        # 预览要显示的对准量，只在 approach / near 阶段有值。
-        self.dx, self.dy = None, None
-        self.dead_x, self.goal_y = None, None
-        self.aimed = False
         self.hits, self.misses = 0, 0
         self.scatter_count = 0
         self.regripped = 0
-        self.aborted_target = None
         self.stuck = False
         self._watch_phase, self._watch_point, self._watch_angle = None, None, None
         self._retreat_cm = 0
@@ -53,18 +48,6 @@ class Grabber:
         self.timer.reset()
         self.phase_timer.reset()
         self.watch.reset()
-
-    def fill_aim_state(self, match):
-        """把这一帧的对准量写进状态消息，供预览叠加 dx/dy 与死区。
-
-        Args:
-            match: 要填的 robot_interfaces/msg/MatchState 消息。
-        """
-        if self.dx is None:
-            return
-        match.dx, match.dy = self.dx, self.dy
-        match.dead_x, match.goal_y = self.dead_x, self.goal_y
-        match.aimed = self.aimed
 
     def _safety_ahead(self, safety_zones, min_y_ratio=.26):
         """判断车前正中区域是否紧邻或正对任一方安全区。"""
@@ -89,20 +72,23 @@ class Grabber:
         if near:
             self.camera_deg = self.config['near_camera_deg']
             self.phase = 'near_camera'
+            self.cmd.camera(self.camera_deg)
+            self.note = '追踪到位，压低相机并等待新画面'
         else:
-            # 先只低头观察：停在抓取角画面上，看过效果再决定是否前进。
-            self.phase = 'aim'
-        self.cmd.camera(self.camera_deg)
-        self.note = '追踪到位，压低相机并等待新画面'
+            # 不再先低头等待：追踪到位直接开爪，写死前进一段再合爪。
+            if camera_deg is not None:
+                self.camera_deg = camera_deg
+            self.cmd.grab(0)
+            forward_cm = self.config['aim_forward_cm']
+            self.runner.load([('forward', 'drive', forward_cm,
+                               self.config['scatter_drive_timeout_ms'])])
+            self.phase = 'forward'
+            self.note = f"开爪直接前进 {forward_cm} cm"
         self.timer.start()
         self.phase_timer.start()
 
     def run(self, objs, camera_ready=True, safety_zones=None):
         """返回 grab（继续）、search（重新找）或 grab_closed（合爪后停车）。"""
-        # 只有 aim / approach / near 在对准物块，其他阶段画面上的 dx/dy 清空。
-        if self.phase not in ('aim', 'approach', 'near'):
-            self.dx = self.dy = None
-            self.aimed = False
         if self.phase == 'retreat_search':
             if not self.runner.active:
                 if not self.phase_timer.is_timeout(350):
@@ -113,21 +99,6 @@ class Grabber:
             if status in ('done', 'timeout'):
                 self.cmd.move_stop()
                 return 'search'
-            return 'grab'
-        if self.phase == 'aim':
-            # track 后直接低头：画面稳定就开爪，写死前进一段再合爪。
-            self.cmd.move_stop()
-            self.hits = self.misses = 0
-            if not self.phase_timer.is_timeout(self.config['camera_settle_ms']):
-                return 'grab'
-            self.show_aim(objs)
-            self.cmd.grab(0)
-            self.runner.reset()
-            self.runner.load([('aim', 'drive', self.config.get('aim_forward_cm', 8),
-                               self.config['scatter_drive_timeout_ms'])])
-            self.phase = 'forward'
-            self.note = f"低头后开爪，写死前进 {self.config.get('aim_forward_cm', 8)} cm"
-            self.phase_timer.restart()
             return 'grab'
         if self.phase == 'forward':
             status = self.runner.step()
@@ -190,7 +161,6 @@ class Grabber:
                 if self.phase == 'near' and self.jaw_blocked(objs):
                     return self.start_scatter('近处丢失目标，爪口仍有物块', safety_zones)
                 if self.phase == 'near':
-                    self.aborted_target = self.last_target or self.anchor
                     return self.retry('抓取近处丢失目标，直线后退重新搜寻', release=True, retreat_cm=18)
                 return self.retry(f'抓取目标丢失（{self.phase}），重新搜寻')
             return 'grab'
@@ -223,12 +193,8 @@ class Grabber:
         dx = x - self.x0
         near = self.phase == 'near'
         align = 2*self.config['align_px']
-        if near:
-            # 走到爪尖附近时，目标能搭进来一部分就值得先试抓。
-            align = max(align, min(.08*width, (x2-x1)/4))
-        else:
-            # approach 阶段只差几十像素就原地大角度转车，车容易卡在物块前；按块宽放宽，交给近处死区去收。
-            align = max(align, min(.08*width, (x2-x1)/4))
+        # 走到爪尖附近时，目标能搭进来一部分就值得先试抓。
+        align = max(align, min(.08*width, (x2-x1)/4))
         # 连续指令却没看到车动或航向变化，判定下位机没执行，停车自检。
         if self.stuck:
             return 'grab'
@@ -265,11 +231,7 @@ class Grabber:
         goal = y_min - .05*height if near else self.config['near_y']
         if near and target['name'] == 'orange':
             goal = min(goal, .76 * height)
-        # 记下这一帧的对准量，预览画面上画 dx/dy 和死区。
-        self.dx, self.dy = int(dx), int(y - goal)
-        self.dead_x, self.goal_y = int(align), int(goal)
-        self.aimed = abs(dx) <= align and y >= goal and (near or y1 >= 2)
-        if self.aimed:
+        if abs(dx) <= align and y >= goal and (near or y1 >= 2):
             self.cmd.move_stop()
             self.hits += 1
             if self.hits >= self.config['confirm_frames']:
@@ -396,15 +358,20 @@ class Grabber:
         self.runner.reset()
         self.cmd.move_stop()
         if self.scatter_count >= self.config['scatter_attempts']:
-            self.aborted_target = self.last_target or self.anchor
             return self.retry('局部打散次数用完，直线后退重新搜寻', release=True, retreat_cm=22)
         self.scatter_count += 1
-        # 全程保持闭爪：避免张爪露出 110mm 前导铲把物块一路推入安全区。
-        self.cmd.grab(1)
-        angle = int(self.config.get('scatter_sweep_deg', 28))
-        self._sweep_deg = angle * self._sweep_direction(safety_zones)
+        self._sweep_deg = 0
+        if safety_zones:
+            # 安全区前全程保持闭爪：避免张爪露出 110mm 前导铲把物块一路推入安全区。
+            self.cmd.grab(1)
+            angle = int(self.config['scatter_sweep_deg'])
+            self._sweep_deg = angle * self._sweep_direction(safety_zones)
+            self.note = f'{note}，闭爪向{"右" if self._sweep_deg > 0 else "左"}侧拨散'
+        else:
+            # 正常抓取时开爪直推，把堵在爪口的旁块推散。
+            self.cmd.grab(0)
+            self.note = f'{note}，开爪向前推'
         self.phase = 'scatter'
-        self.note = f'{note}，闭爪向{"右" if self._sweep_deg > 0 else "左"}侧拨散'
         self.hits = 0
         self.misses = 0
         self.verify_point = None
@@ -415,25 +382,31 @@ class Grabber:
 
     def scatter(self):
         cfg = self.config
-        # 闭爪稳定后用尖楔形爪头横向侧拨并回正后退，不直推物块进安全区。
         if not self.runner.active:
             if not self.phase_timer.is_timeout(cfg['settle_ms']):
                 return 'grab'
             drive_timeout = cfg['scatter_drive_timeout_ms']
-            turn_timeout = 3000 + abs(self._sweep_deg) * 95
-            self.runner.load([
-                ('sweep', 'turn', self._sweep_deg, turn_timeout),
-                ('center', 'turn', -self._sweep_deg, turn_timeout),
-                ('back', 'drive', -cfg['scatter_back_cm'], drive_timeout),
-            ])
+            if self._sweep_deg:
+                # 闭爪稳定后用尖楔形爪头横向侧拨并回正后退，不直推物块进安全区。
+                turn_timeout = 3000 + abs(self._sweep_deg) * 95
+                self.runner.load([
+                    ('sweep', 'turn', self._sweep_deg, turn_timeout),
+                    ('center', 'turn', -self._sweep_deg, turn_timeout),
+                    ('back', 'drive', -cfg['scatter_back_cm'], drive_timeout),
+                ])
+            else:
+                self.runner.load([
+                    ('push', 'drive', cfg['scatter_push_cm'], drive_timeout),
+                    ('back', 'drive', -cfg['scatter_back_cm'], drive_timeout),
+                ])
             return 'grab'
         status = self.runner.step()
         if status == 'timeout':
-            return self.retry('打散侧拨未收到到位回包，停车重新搜寻', release=True)
+            return self.retry('打散未收到到位回包，停车重新搜寻', release=True)
         if status == 'done':
             self.camera_deg = cfg['camera_deg']
             self.cmd.camera(self.camera_deg)
-            self.phase, self.note = 'scatter_check', '侧拨后停车退开，看看近处能不能再夹'
+            self.phase, self.note = 'scatter_check', '打散后停车退开，看看近处能不能再夹'
             self.phase_timer.restart()
         return 'grab'
 
@@ -475,7 +448,7 @@ class Grabber:
         # 连续看到同一新 ID 后再前进，靠近时始终用新 ID 锁定。
         candidates = [obj for obj in objs if obj['name'] == self.anchor['name']
                       and obj['observed'] and not obj['in_safe_zone']]
-        adjusting_view = self.phase in ('camera', 'near_camera', 'aim')
+        adjusting_view = self.phase in ('camera', 'near_camera')
         if self.target_key is not None:
             exact = next((obj for obj in candidates if (obj['name'], obj['id']) == self.target_key), None)
             if exact is not None or adjusting_view or self.last_target is None:
@@ -528,26 +501,6 @@ class Grabber:
         self.target_key = target['name'], target['id']
         return target
 
-    def show_aim(self, objs):
-        """算这一帧的对准量给预览画死区和 dx/dy，不驱动任何动作。
-
-        Args:
-            objs: 当前帧的物块列表。
-        """
-        target = self.find_target(objs)
-        if target is None:
-            self.dx = self.dy = None
-            self.aimed = False
-            return
-        x1, y1, x2, y2 = target['box']
-        width = self.config['width']
-        x, y = bottom_center(target)
-        align = max(2*self.config['align_px'], min(.08*width, (x2-x1)/4))
-        goal = self.config['near_y']
-        self.dx, self.dy = int(x - self.x0), int(y - goal)
-        self.dead_x, self.goal_y = int(align), int(goal)
-        self.aimed = abs(self.dx) <= self.dead_x and self.dy >= 0
-
     def _motion_stuck(self, x, y):
         """指令一直在发，但画面目标和 STM32 航向都不变时判定卡住。
 
@@ -569,7 +522,7 @@ class Grabber:
             self._watch_point, self._watch_angle = (x, y), self.cmd.angle
             self.watch.restart()
             return False
-        return self.watch.is_timeout(self.config.get('stuck_ms', 4000))
+        return self.watch.is_timeout(self.config['stuck_ms'])
 
     def retry(self, note, release=False, retreat_cm=20):
         self.runner.reset()
