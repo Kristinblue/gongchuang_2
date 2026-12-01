@@ -50,3 +50,17 @@ colcon build --base-paths src --packages-select communication_pkg
 
 测试脚本里用 `ps -eo pid,args | grep "[s]erial_test_node"` 检查残留。
 远程脚本后台运行时 bash 会让后台命令忽略 SIGINT，测 Ctrl+C 需要用 pty 让 run.sh 在前台。
+
+## 客户端 exe 更新（12:56）
+
+关闭运行中的客户端后重新编译并复制到 dist：
+
+```powershell
+cd tools/laptop_server
+cmake --build build --parallel 2
+Copy-Item build/GongchuangClient.exe dist/GongchuangClient.exe -Force
+```
+
+MinGW 和 Qt 的 bin 目录要先加到 PATH：
+`D:/MySoftware/QT/Tools/mingw1310_64/bin`、`D:/MySoftware/QT/6.12.0/mingw_64/bin`。
+
