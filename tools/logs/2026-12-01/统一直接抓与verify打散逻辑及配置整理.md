@@ -85,3 +85,26 @@ git merge --ff-only origin/exp/getobj
 bash tools/build.sh
 bash tools/preview.sh start preview
 ```
+
+---
+
+## 补充调整（23:20 ~ 23:57，仅本地改好并验证，未提交推送）
+
+1. **抓取前进与两种后退距离**（`robot.yaml` / `getobj_test_node.py` / `task_node.py`）：
+   - `forward_cm`: `8` → `10`
+   - `retreat_cm`: `7` → `5`
+   - `retreat_search_cm`: `22` → `15`
+
+2. **`verify` 复查极简化**（`grabber.py`、`robot.yaml`）：
+   - 新增 `verify_min_y: 200`，`confirm_frames`: `3` → `5`；
+   - 删掉贴边裁剪、`abs(x - x0)` 居中限制、相邻帧位移抖动检查和连续不间断限制；
+   - `verify()` 只要爪口横向范围内且底边 `y2 >= verify_min_y` 的框**有且只有 1 块且颜色等于目标色**，在 `verify_timeout_ms` 内累计达到 5 帧（漏检不清零）即确认 `grab_closed`；多块/错块累计 5 帧或超时直接进打散。
+
+3. **`track` 改为先算水平偏角转正，再 PID 走直线到位**（`go_to.py`）：
+   - 新增 `_target_turn_deg()`：按标定水平焦距 `fx`（未标定回退 `focal_length`）由 `atan2(x - x0, fx)` 算水平偏角，不做单目测距；
+   - 刚进 `track` 时若 `abs(deg) > 3`，先按 `x0` 平移锁定框并发送 `move_turn_angle(deg)` 转正，等 `turn_done`（最多 5 秒）后进入直行；若 `abs(deg) <= 3` 直接进入直行；
+   - 直行阶段发 `move_straight(-dy)` 走 PID 直线（行进中顺带小幅 `move_turn` 纠偏），到位条件改为只需 `y_aligned`（`abs(dy) < dy_thres`）连续 `confirm_frames` 帧即进入 `grab` 定距直抓，不再因为原地小 `dx` 静摩擦卡死超时。
+
+4. **本地 WSL 编译与自测**：
+   - `colcon build --packages-select action_pkg tests_pkg robot_launch` 编译通过；
+   - `test_goto_search.py`（8 场景）与 `test_grabber_unified.py`（5 场景）全部通过。

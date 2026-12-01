@@ -438,11 +438,11 @@ class GoTo:
             return False
         cam1 = int(self.config.get('search_camera_1', 30))
         x,y = bottom_center(target)
-        if self.camera_value != cam1 and y >= .52 * self.height:
+        if self.camera_value != cam1 and y >= .62 * self.height:
             # 远搜 20° 追近后切回 30°，按俯角差更新锁定框纵坐标以续上同一目标。
             self.cmd.move_stop()
             x1, y1, x2, y2 = target['box']
-            dy_proj = project_row(y2, self.height, self.width, cam1 - self.camera_value) - y2
+            dy_proj = project_row(y2, self.height, self.width, cam1 - self.camera_value, camera=self.camera, x=x) - y2
             self.rank2_target = dict(target, box=(x1, max(0., y1 + dy_proj), x2, max(1., min(self.height - 1., y2 + dy_proj))))
             self.camera_value = cam1
             self._camera_at = now
