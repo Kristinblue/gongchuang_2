@@ -6,7 +6,6 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <robot_interfaces/msg/safety_detection.hpp>
-#include <robot_interfaces/msg/safety_regions.hpp>
 #include <sensor_msgs/image_encodings.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <std_srvs/srv/set_bool.hpp>
@@ -36,8 +35,7 @@ public:
       }
       return result;
     });
-    publisher_ = create_publisher<Detection>("vision/safety_detection", rclcpp::SensorDataQoS().keep_last(1));
-    regions_ = create_publisher<robot_interfaces::msg::SafetyRegions>("vision/safety_regions_raw", rclcpp::SensorDataQoS());
+    publisher_ = create_publisher<Detection>("vision/safety_detection", rclcpp::SensorDataQoS());
     paired_ = declare_parameter("paired", false);
     set_enabled(paired_);
     service_ = create_service<SetBool>("vision/safety_detector/enable",
@@ -88,7 +86,7 @@ private:
       auto ranges = vision_pkg::default_hsv;
       for (std::size_t i = 0; i < ranges.size(); ++i)
         read_range(get_parameter("hsv." + std::string(vision_pkg::hsv_names[i])).as_integer_array(), ranges[i]);
-      const auto safety = detector_.detect(frame, ranges, nullptr, paired_);
+      const auto safety = detector_.detect(frame, ranges);
       Detection detection;
       detection.header = image.header;
       detection.flag = safety.flag;
@@ -101,23 +99,6 @@ private:
         pixel.y = static_cast<float>(point.y);
       }
       publisher_->publish(detection);
-
-      // 保留主轮廓供投放和感知节点过滤物块使用。
-      robot_interfaces::msg::SafetyRegions regions;
-      regions.header = image.header;
-      auto add = [&regions](const vision_pkg::Safety &zone) {
-        if (zone.flag != "r_safety" && zone.flag != "b_safety") return;
-        auto &region = regions.regions.emplace_back();
-        region.name = zone.flag;
-        const auto &polygon = zone.object_polygon.empty() ? zone.polygon : zone.object_polygon;
-        for (const auto &point : polygon) {
-          auto &pixel = region.polygon.emplace_back();
-          pixel.x = static_cast<float>(point.x);
-          pixel.y = static_cast<float>(point.y);
-        }
-      };
-      add(safety);
-      regions_->publish(regions);
     } catch (const std::exception &error) {
       RCLCPP_WARN(get_logger(), "[SafetyDetector] %s", error.what());
     }
@@ -126,7 +107,6 @@ private:
   vision_pkg::SafetyDetector detector_;
   OnSetParametersCallbackHandle::SharedPtr hsv_callback_;
   rclcpp::Publisher<Detection>::SharedPtr publisher_;
-  rclcpp::Publisher<robot_interfaces::msg::SafetyRegions>::SharedPtr regions_;
   bool paired_ = false;
   rclcpp::Subscription<Image>::SharedPtr camera_;
   rclcpp::Service<SetBool>::SharedPtr service_;

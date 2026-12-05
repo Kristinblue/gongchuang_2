@@ -65,7 +65,7 @@ class Task:
             return self.go_to.config.get('camera_settle_ms', 400)
         if self.state in ('seek', 'align_zone', 'clear_check', 'deliver') and self.delivery:
             return self.delivery.settle_ms
-        return self.grabber.config.get('camera_settle_ms', 700)
+        return self.grabber.config.get('verify_settle_ms', 700)
 
     @property
     def phase(self) -> str:

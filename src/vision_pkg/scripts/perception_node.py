@@ -11,7 +11,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rclpy.time import Time
 from sensor_msgs.msg import Image
 
-from robot_interfaces.msg import Object, Objects, SafetyRegions, State
+from robot_interfaces.msg import Object, Objects, SafetyDetection, State
 from vision_pkg.detect.get_objs import GetObjs
 
 COLORS = {'green': (65,190,80), 'orange': (0,140,255), 'black': (160,100,230),
@@ -91,8 +91,8 @@ class PerceptionNode(Node):
             self.create_subscription(Objects, 'vision/detections',
                                      lambda det: self.pair(det, self.detections), qos)
             if self.pair_safety:
-                self.create_subscription(SafetyRegions, 'vision/safety_regions_raw',
-                                         lambda zones: self.pair(zones, self.safety), qos)
+                self.create_subscription(SafetyDetection, 'vision/safety_detection',
+                                         lambda zone: self.pair(zone, self.safety), qos)
         else:
             self.create_subscription(Image, 'camera/image', self.preview.publish, qos)
         self.create_subscription(State, 'robot/state', self.robot_state,
@@ -119,9 +119,9 @@ class PerceptionNode(Node):
         if key in self.frames and key in self.detections and (not self.pair_safety or key in self.safety):
             self.last_key = key
             self.process(self.frames.pop(key), self.detections.pop(key),
-                         self.safety.pop(key, SafetyRegions(header=message.header)))
+                         self.safety.pop(key, SafetyDetection(header=message.header)))
 
-    def process(self, image, detections, zones):
+    def process(self, image, detections, zone):
         width, height = image.width, image.height
         if (image.encoding != 'bgr8' or not width or not height or image.step < width * 3 or
                 len(image.data) != image.step * height):
@@ -147,8 +147,8 @@ class PerceptionNode(Node):
                 classes.append(processor.labels.index(obj.name))
                 scores.append(obj.score)
         objects = processor.process(frame, boxes, classes, scores, ready, angle)
-        polygons = [np.asarray([(p.x,p.y) for p in region.polygon], dtype=np.float32)
-                    for region in zones.regions if len(region.polygon) >= 3]
+        polygons = ([np.asarray([(p.x, p.y) for p in zone.polygon], dtype=np.float32)]
+                    if zone.flag in ('r_safety', 'b_safety') and len(zone.polygon) >= 3 else [])
 
         # 给轮廓和检测框的像素抖动留一点误差，按图像高度缩放。
         zone_margin = 8. * height / 720

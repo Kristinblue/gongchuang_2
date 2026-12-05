@@ -18,11 +18,13 @@ date modified: 2026-12-1  12：38
 - 我是ROS2和c++初学者
 - c++我基本只会些基础类，智能指针，lambda，RAII思想，vector，和异常处理，但是有c语言基础。我特别喜欢类。
 
+## 合作说明
+下位机代码在https://github.com/Kristinblue/gongc ，提交时直接用我的默认账号提交就行
 ## 我的要求
 
 - md开头有`hyf-docs`的是专门我自己写的，agent可看但勿动
 - `tools/logs/` 记时间、改动和关键命令。模型权重放在 `assets/models/`。模型、账号私钥、本地配置和编译输出不入 Git。里面专门存放做一些事情的记录，我通常会让你把日志写进去，要记录好时间，每一天的放一个文件夹里。如果是md就稍微整理一下，这种主要是给我看的，记录做过的事情，简单说明，以及那些命令，因为你只是替我做事了但我仍然需要学习这些命令；如果输入输出太多就放txt文件里
-- 不要改我的注释，那都是我的心血
+- 不要随便改我的注释，那都是我的心血
 - 保留已有变量名、类和方法名，以及 YAML 参数名和层级。需要改名时先说明原因。
 - 电脑客户端还没完善，不要弄压缩包，就是exe就行，因为我一直要改
 - 尽量使用原有的变量名，不要总包一些别的否则我会分不清
@@ -31,7 +33,10 @@ date modified: 2026-12-1  12：38
 
 ## 版本管理
 - Git 提交说明使用中文。
-- agent提交用Git Author，统一使用 `工具名@agent.invalid` 格式的虚拟邮箱。每次提交通过 `git commit --author` 指定身份（codex，agy，ccdeepseek），ccdeepseek是我在claude里面的，模型是deepseeek
+- 每次提交Agent 通过 Co-Authored-By 进行共同署名` 指定身份
+    - codex用 Co-Authored-By: Codex <codex@openai.com>
+    - agy用Co-Authored-By: Gemini <200291788+gemini-code-assist@users.noreply.github.com>
+    - claude里面的deepseek用Co-Authored-By: ccDeepSeek <ccdeepseek@agent.invalid>
 - 根据我的要求建立分支和worktree。分支主要有这几种，feat/，fix/，exp/，refractor/
 - 推送听我指令
 - 香橙派上也是git仓库，两端拉取推送
