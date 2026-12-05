@@ -72,7 +72,7 @@ task_node:
       first: true
       confirm_frames: 3
       dx_thres: 65
-      dy_thres: 45
+      dy_thres: 75
       camera_settle_ms: 400
       lost_move: 200
       lost_move_ms: 1000
@@ -83,7 +83,7 @@ task_node:
     grab:
       # 按抓取阶段顺序排列：forward → close → retreat → verify → scatter → retreat_search → 通用超时。
       # 1. forward：追踪到位后开爪定距前进
-      forward_cm: 14
+      forward_cm: 10
       # 2. close：前进到位后合爪稳住（scatter 开爪前也复用此等待）
       close_settle_ms: 350
       # 3. retreat：合爪后拉退离开物块堆
@@ -91,12 +91,16 @@ task_node:
       # 4. verify：低头复查爪口是否仅抓到一块正确目标
       verify_deg: 72
       verify_min_y: 200              # 72° 视角下爪尖纵坐标像素，底边大于此值才算在爪内
+      verify_x_offset: 0             # 复查爪口相对 point.x0 的偏移（原图像素，正值右移）
+      verify_half_top_ratio: 0.11     # 上沿半宽占原图宽度的比例
+      verify_half_bottom_ratio: 0.24  # 下段半宽占原图宽度的比例
       verify_settle_ms: 850
       verify_timeout_ms: 1600
       confirm_frames: 5
       # 5. scatter：复查异常（未抓到/多块/错块）时打散重抓
       scatter_attempts: 3
-      scatter_push_cm: 12            # 正常打散开爪直推距离（厘米）
+      scatter_pre_back_cm: 5         # 正常打散前先后退距离（厘米）
+      scatter_push_cm: 12            # 正常打散闭爪直推距离（厘米）
       scatter_back_cm: 12            # 打散后退距离（厘米）
       scatter_sweep_deg: 28          # 安全区前闭爪侧拨角度（度）
       # 6. retreat_search：连续打散用完或放弃抓取时，开爪后退回 search

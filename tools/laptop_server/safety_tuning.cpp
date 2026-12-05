@@ -1,7 +1,9 @@
 #include "safety_tuning.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
+#include <vector>
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDir>
@@ -232,7 +234,7 @@ SafetyTuning::SafetyTuning(QNetworkAccessManager &http) : http_(http) {
   auto *layout = new QHBoxLayout;
   page->addLayout(layout, 1);
   grid_ = new QGridLayout;
-  const QString titles[]{"原图 · 拖框取样", "紫色掩膜", "红蓝掩膜", "识别结果"};
+  const QString titles[]{"原图 · 拖框取样 · 简化安全区", "俯视图 · 全通道与安全区", "紫/红/蓝 合并掩膜", "识别结果 · 原始凸包"};
   for (int i = 0; i < 4; ++i) {
     auto *group = groups_[i] = new QGroupBox(titles[i]);
     auto *box = new QVBoxLayout(group);
@@ -794,6 +796,87 @@ void SafetyTuning::syncHsv(bool save) {
   });
 }
 
+namespace {
+
+struct TopDownCalib {
+  double w{1280.0}, h{720.0}, fx{0.0}, fy{0.0}, cx{0.0}, cy{0.0};
+  double fwd{0.122}, right{0.0}, z{0.149}, pitch_off{0.0};
+  double k1{0.0}, k2{0.0}, p1{0.0}, p2{0.0}, k3{0.0};
+};
+
+TopDownCalib parse_calib(const QJsonObject &obj) {
+  TopDownCalib c;
+  if (obj.isEmpty()) return c;
+  c.w = obj.value("w").toDouble(1280.0);
+  c.h = obj.value("h").toDouble(720.0);
+  c.fx = obj.value("fx").toDouble(0.0);
+  c.fy = obj.value("fy").toDouble(0.0);
+  c.cx = obj.value("cx").toDouble(0.0);
+  c.cy = obj.value("cy").toDouble(0.0);
+  c.fwd = obj.value("fwd").toDouble(0.122);
+  c.right = obj.value("right").toDouble(0.0);
+  c.z = obj.value("z").toDouble(0.149);
+  c.pitch_off = obj.value("pitch_off").toDouble(0.0);
+  const auto dist = obj.value("dist").toArray();
+  if (dist.size() >= 1) c.k1 = dist[0].toDouble();
+  if (dist.size() >= 2) c.k2 = dist[1].toDouble();
+  if (dist.size() >= 3) c.p1 = dist[2].toDouble();
+  if (dist.size() >= 4) c.p2 = dist[3].toDouble();
+  if (dist.size() >= 5) c.k3 = dist[4].toDouble();
+  return c;
+}
+
+bool ground_project(double px, double py, int w, int h, double pitch_deg, const TopDownCalib &c,
+                    double &fwd_m, double &right_m) {
+  constexpr double kPi = 3.14159265358979323846;
+  const bool cal = c.fx > 0.0 && c.fy > 0.0 && c.w > 0.0 && c.h > 0.0;
+  double fx, fy, cx, cy;
+  if (cal) {
+    const double sx = double(w) / c.w, sy = double(h) / c.h;
+    fx = c.fx * sx;
+    fy = c.fy * sy;
+    cx = c.cx > 0.0 ? c.cx * sx : w * 0.5;
+    cy = c.cy > 0.0 ? c.cy * sy : h * 0.5;
+  } else {
+    fx = fy = w / (2.0 * std::tan(70.0 * kPi / 360.0));
+    cx = w * 0.5;
+    cy = h * 0.5;
+  }
+  const double x0 = (px - cx) / fx, y0 = (py - cy) / fy;
+  double u = x0, v = y0;
+  if (cal && (std::abs(c.k1) > 1e-9 || std::abs(c.k2) > 1e-9 || std::abs(c.p1) > 1e-9 ||
+              std::abs(c.p2) > 1e-9 || std::abs(c.k3) > 1e-9)) {
+    for (int it = 0; it < 5; ++it) {
+      const double r2 = u * u + v * v;
+      const double ic = 1.0 / std::max(0.2, 1.0 + ((c.k3 * r2 + c.k2) * r2 + c.k1) * r2);
+      const double dx = 2.0 * c.p1 * u * v + c.p2 * (r2 + 2.0 * u * u);
+      const double dy = c.p1 * (r2 + 2.0 * v * v) + 2.0 * c.p2 * u * v;
+      u = (x0 - dx) * ic;
+      v = (y0 - dy) * ic;
+    }
+  }
+  const double a = (pitch_deg + c.pitch_off) * kPi / 180.0;
+  const double down = std::sin(a) + v * std::cos(a);
+  if (down <= 0.02) return false;
+  const double scale = c.z / down;
+  fwd_m = c.fwd + scale * (std::cos(a) - v * std::sin(a));
+  right_m = c.right + scale * u;
+  return fwd_m > 0.05;
+}
+
+double block_radius(const QString &name) {
+  return name == "orange" ? 0.025 : 0.02;
+}
+
+bool same_box(const QJsonArray &a, const QJsonArray &b) {
+  if (a.size() != 5 || b.size() != 5 || a[0].toString() != b[0].toString()) return false;
+  for (int i = 1; i < 5; ++i)
+    if (std::abs(a[i].toDouble() - b[i].toDouble()) > 2.0) return false;
+  return true;
+}
+
+}  // namespace
+
 void SafetyTuning::showFrame() {
   if (image_.isNull()) {
     for (auto *view : views_) view->setImage({});
@@ -823,33 +906,91 @@ void SafetyTuning::showFrame() {
       {upper.x, std::max(18, upper.y - 4)}, cv::FONT_HERSHEY_SIMPLEX, font_size, color, thickness, cv::LINE_AA);
   };
   const auto boxes = overlays_.value("boxes").toArray();
+  const auto selected_box = overlays_.value("target").toArray();
   const auto draw_reference = [&](cv::Mat &canvas) {
-    draw_box(canvas, overlays_.value("target").toArray(), true);
+    draw_box(canvas, selected_box, true);
     const auto point = overlays_.value("point").toArray();
     if (point.size() != 2) return;
     const cv::Point pixel(qRound(point[0].toDouble()), qRound(point[1].toDouble()));
     if (cv::Rect(0, 0, canvas.cols, canvas.rows).contains(pixel))
       cv::drawMarker(canvas, pixel, {70, 180, 0}, cv::MARKER_CROSS, 16, thickness, cv::LINE_AA);
   };
+
+  vision_pkg::SafetyHsv ranges{};
+  bool hsv_valid = false;
+  vision_pkg::SafetyDebug debug;
+  vision_pkg::Safety result;
+  std::vector<cv::Point> simple_poly;
+  if (safety_enabled_) {
+    const QRect sample = selection_.isEmpty() ? image_.rect() : selection_.intersected(image_.rect());
+    cv::Mat hsv_image;
+    cv::cvtColor(bgr(cv::Rect(sample.x(), sample.y(), sample.width(), sample.height())), hsv_image, cv::COLOR_BGR2HSV);
+    histogram_->setHsv(hsv_image);
+    ranges = hsv();
+    hsv_valid = std::all_of(ranges.begin(), ranges.end(), vision_pkg::valid_hsv);
+    if (hsv_valid) {
+      result = detector_.detect(bgr, ranges, &debug);
+      if (result.status.detected && result.polygon.size() >= 3) {
+        const double peri = cv::arcLength(result.polygon, true);
+        cv::approxPolyDP(result.polygon, simple_poly, std::max(4.0, 0.035 * peri), true);
+        if (simple_poly.size() < 3) simple_poly = result.polygon;
+      }
+    }
+  }
+
+  const auto draw_verify_guide = [&](cv::Mat &canvas) {
+    const int verify_min_y = overlays_.value("verify_min_y").toInt(200);
+    const double cam_angle = overlays_.contains("cam_angle") ? overlays_.value("cam_angle").toDouble(-1.0) : -1.0;
+    const auto st = overlays_.value("stage").toString();
+    const bool show_verify = (st == "grab/verify") || (st == "grab_closed") || (cam_angle >= 60.0);
+    if (!show_verify || verify_min_y < 0 || verify_min_y >= canvas.rows) return;
+    const auto point = overlays_.value("point").toArray();
+    const double point_x = point.size() == 2 ? point[0].toDouble() : (canvas.cols / 2.0);
+    const int cx = qRound(point_x + overlays_.value("verify_x_offset").toInt());
+    const int half_top = qRound(overlays_.value("verify_half_top_ratio").toDouble(0.11) * canvas.cols);
+    const int half_bot = qRound(overlays_.value("verify_half_bottom_ratio").toDouble(0.24) * canvas.cols);
+    const int y_knee = verify_min_y + qRound((0.13 * canvas.cols) / 0.42);
+    cv::line(canvas, {0, verify_min_y}, {canvas.cols - 1, verify_min_y}, {255, 80, 255}, thickness, cv::LINE_AA);
+    cv::line(canvas, {cx - half_top, verify_min_y}, {cx - half_bot, y_knee}, {255, 220, 40}, thickness, cv::LINE_AA);
+    cv::line(canvas, {cx + half_top, verify_min_y}, {cx + half_bot, y_knee}, {255, 220, 40}, thickness, cv::LINE_AA);
+    if (y_knee < canvas.rows - 1) {
+      cv::line(canvas, {cx - half_bot, y_knee}, {cx - half_bot, canvas.rows - 1}, {255, 220, 40}, thickness, cv::LINE_AA);
+      cv::line(canvas, {cx + half_bot, y_knee}, {cx + half_bot, canvas.rows - 1}, {255, 220, 40}, thickness, cv::LINE_AA);
+    }
+    cv::putText(canvas, "verify_min_y: " + std::to_string(verify_min_y),
+                {10, std::max(18, verify_min_y - 6)}, cv::FONT_HERSHEY_SIMPLEX, font_size, {255, 80, 255}, thickness, cv::LINE_AA);
+  };
+
+  // [0] 第一行第一列：原图 + YOLO框 + 简化后的安全区框图
   QImage preview = image_;
   const auto track = overlays_.value("track_error").toObject();
   const bool has_track_target = track.contains("dx_px");
   const bool within_tolerance = track.value("within_tolerance").toBool();
-  if (!boxes.isEmpty() || (!safety_enabled_ && !overlays_.isEmpty()) || has_track_target) {
+  const bool draw_simple_safety = safety_enabled_ && result.status.detected && !simple_poly.empty();
+  const auto stage = overlays_.value("stage").toString();
+  const double cam_angle_hdr = overlays_.contains("cam_angle") ? overlays_.value("cam_angle").toDouble(-1.0) : -1.0;
+  const bool show_verify_guide = (stage == "grab/verify") || (stage == "grab_closed") || (cam_angle_hdr >= 60.0);
+  if (!boxes.isEmpty() || (!safety_enabled_ && !overlays_.isEmpty()) || has_track_target || draw_simple_safety || show_verify_guide) {
     cv::Mat marked(preview.height(), preview.width(), CV_8UC3, preview.bits(), preview.bytesPerLine());
     for (const auto &box : boxes) draw_box(marked, box.toArray(), false);
     if (!safety_enabled_) draw_reference(marked);
+    draw_verify_guide(marked);
+    if (draw_simple_safety) {
+      const cv::Scalar scol = result.status.full ? cv::Scalar(0, 235, 255) : cv::Scalar(0, 150, 255);
+      const std::vector<std::vector<cv::Point>> sp_arr{simple_poly};
+      cv::polylines(marked, sp_arr, true, scol, thickness + 1, cv::LINE_AA);
+      for (const auto &pt : simple_poly) cv::circle(marked, pt, thickness + 2, scol, -1, cv::LINE_AA);
+    }
     if (has_track_target) {
       const int dx = static_cast<int>(track.value("dx_px").toDouble());
       const int dy = static_cast<int>(track.value("dy_px").toDouble());
       const auto text = cv::format("(%+d, %+d) px", dx, dy);
       const cv::Point origin(10, std::max(24, marked.rows / 12));
-      const cv::Scalar color = within_tolerance ? cv::Scalar{80,255,80} : cv::Scalar{30,210,250};
-      cv::putText(marked, text, origin, cv::FONT_HERSHEY_SIMPLEX, font_size, {0,0,0}, thickness + 2, cv::LINE_AA);
+      const cv::Scalar color = within_tolerance ? cv::Scalar{80, 255, 80} : cv::Scalar{30, 210, 250};
+      cv::putText(marked, text, origin, cv::FONT_HERSHEY_SIMPLEX, font_size, {0, 0, 0}, thickness + 2, cv::LINE_AA);
       cv::putText(marked, text, origin, cv::FONT_HERSHEY_SIMPLEX, font_size, color, thickness, cv::LINE_AA);
     }
   }
-  const auto stage = overlays_.value("stage").toString();
   const auto title = stage.isEmpty() ? QString("waiting") : QString(stage).replace("/", " / ");
   views_[0]->setImage(preview, {}, title);
   if (track.isEmpty()) {
@@ -860,34 +1001,203 @@ void SafetyTuning::showFrame() {
     frame_info_->setText(QString("阈值 (%1, %2) px  ·  %3")
       .arg(track.value("dx_thres").toInt(old_limit)).arg(track.value("dy_thres").toInt(old_limit)).arg(state));
   }
+
+  // [1] 第一行第二列：圆形极坐标俯视图（全部物块通道 + 投影安全区）
+  const bool has_topdown = !boxes.isEmpty() || (safety_enabled_ && result.status.detected && !result.polygon.empty());
+  if (!has_topdown) {
+    views_[1]->setImage({});
+  } else {
+    const double pitch_deg = overlays_.contains("cam_angle") ? overlays_.value("cam_angle").toDouble(30.0) : 30.0;
+    const double corridor_half = overlays_.value("corridor_half_m").toDouble(0.025);
+    const TopDownCalib calib = parse_calib(overlays_.value("calib").toObject());
+
+    struct ProjObj {
+      QString name;
+      double fx{0.0}, ry{0.0}, dist{0.0}, ux{1.0}, uy{0.0};
+      bool eligible{false}, selected{false}, blocked{false};
+    };
+    std::vector<ProjObj> proj_objs;
+    for (const auto &raw : boxes) {
+      const auto box = raw.toArray();
+      if (box.size() != 5) continue;
+      const QString name = box[0].toString();
+      if (name != "green" && name != "orange" && name != "black" && name != "blue") continue;
+      const double px = 0.5 * (box[1].toDouble() + box[3].toDouble());
+      const double py = box[4].toDouble();
+      double fwd = 0.0, right = 0.0;
+      if (!ground_project(px, py, bgr.cols, bgr.rows, pitch_deg, calib, fwd, right)) continue;
+      const double dist = std::hypot(fwd, right);
+      if (dist <= 0.05) continue;
+      ProjObj po;
+      po.name = name;
+      po.fx = fwd;
+      po.ry = right;
+      po.dist = dist;
+      po.ux = fwd / dist;
+      po.uy = right / dist;
+      po.eligible = (name == "green" || name == "black" || name == "orange");
+      po.selected = same_box(box, selected_box);
+      proj_objs.push_back(std::move(po));
+    }
+    for (std::size_t i = 0; i < proj_objs.size(); ++i) {
+      if (!proj_objs[i].eligible) continue;
+      for (std::size_t j = 0; j < proj_objs.size(); ++j) {
+        if (i == j) continue;
+        const double proj = proj_objs[j].fx * proj_objs[i].ux + proj_objs[j].ry * proj_objs[i].uy;
+        if (proj > 0.05 && proj < proj_objs[i].dist - 0.025) {
+          const double perp = std::abs(proj_objs[j].fx * proj_objs[i].uy - proj_objs[j].ry * proj_objs[i].ux);
+          if (perp < corridor_half + block_radius(proj_objs[j].name)) {
+            proj_objs[i].blocked = true;
+            break;
+          }
+        }
+      }
+    }
+
+    std::vector<cv::Point2d> safety_ground;
+    if (safety_enabled_ && result.status.detected && !result.polygon.empty()) {
+      for (const auto &pt : result.polygon) {
+        double fwd = 0.0, right = 0.0;
+        if (ground_project(pt.x, pt.y, bgr.cols, bgr.rows, pitch_deg, calib, fwd, right)) {
+          safety_ground.emplace_back(fwd, right);
+        }
+      }
+    }
+
+    double max_r = 1.5;
+    for (const auto &po : proj_objs) max_r = std::max(max_r, std::min(2.6, po.dist + 0.18));
+    for (const auto &sg : safety_ground) max_r = std::max(max_r, std::min(2.6, std::hypot(sg.x, sg.y) + 0.15));
+
+    const int S = 520;
+    const int cx_map = S / 2, cy_map = S - 42;
+    const double scale_px = (S - 72) / max_r;
+    const auto g2p = [&](double fwd_m, double right_m) -> cv::Point {
+      return {qRound(cx_map + right_m * scale_px), qRound(cy_map - fwd_m * scale_px)};
+    };
+
+    cv::Mat map(S, S, CV_8UC3, cv::Scalar(248, 250, 252));
+    for (double rm = 0.3; rm <= max_r + 0.05; rm += 0.3) {
+      const int rad = qRound(rm * scale_px);
+      cv::ellipse(map, {cx_map, cy_map}, {rad, rad}, 0, -165, -15, {220, 225, 232}, 1, cv::LINE_AA);
+      cv::putText(map, cv::format("%.1fm", rm), {cx_map + 4, std::max(14, cy_map - rad + 13)},
+                  cv::FONT_HERSHEY_SIMPLEX, 0.38, {135, 145, 158}, 1, cv::LINE_AA);
+    }
+    for (int deg : {-45, 0, 45}) {
+      const double rad = deg * 3.14159265358979323846 / 180.0;
+      cv::line(map, {cx_map, cy_map}, g2p(max_r * std::cos(rad), max_r * std::sin(rad)),
+               {226, 230, 236}, 1, cv::LINE_AA);
+    }
+
+    // 先画投影后的安全区多边形
+    if (safety_ground.size() >= 3) {
+      std::vector<cv::Point> sp_px;
+      sp_px.reserve(safety_ground.size());
+      for (const auto &sg : safety_ground) sp_px.push_back(g2p(sg.x, sg.y));
+      cv::Scalar scol(200, 60, 200);
+      if (result.flag.find("red") != std::string::npos) scol = {50, 50, 230};
+      else if (result.flag.find("blue") != std::string::npos) scol = {230, 125, 40};
+      const std::vector<std::vector<cv::Point>> sp_arr{sp_px};
+      cv::Mat ov = map.clone();
+      cv::fillPoly(ov, sp_arr, scol);
+      cv::addWeighted(ov, 0.25, map, 0.75, 0.0, map);
+      cv::polylines(map, sp_arr, true, scol, 2, cv::LINE_AA);
+    }
+
+    // 再画全部目标的进爪通道（先红后绿，确保选中和可抓通道清晰在前）
+    cv::Mat cov = map.clone();
+    for (const auto &po : proj_objs) {
+      if (!po.eligible || po.blocked) continue;
+      const double hw = corridor_half + 0.02;
+      const double nx = -po.uy, ny = po.ux;
+      const double end_d = std::max(0.08, po.dist - 0.025);
+      std::vector<cv::Point> band{
+        g2p(po.ux * 0.05 - nx * hw, po.uy * 0.05 - ny * hw),
+        g2p(po.ux * end_d - nx * hw, po.uy * end_d - ny * hw),
+        g2p(po.ux * end_d + nx * hw, po.uy * end_d + ny * hw),
+        g2p(po.ux * 0.05 + nx * hw, po.uy * 0.05 + ny * hw),
+      };
+      cv::fillPoly(cov, std::vector<std::vector<cv::Point>>{band},
+                   po.selected ? cv::Scalar(110, 235, 195) : cv::Scalar(150, 230, 170));
+    }
+    cv::addWeighted(cov, 0.42, map, 0.58, 0.0, map);
+
+    for (const auto &po : proj_objs) {
+      if (!po.eligible) continue;
+      const cv::Point dst = g2p(po.fx, po.ry);
+      if (po.blocked) {
+        cv::line(map, {cx_map, cy_map}, dst, {85, 85, 225}, 1, cv::LINE_AA);
+      } else {
+        cv::line(map, {cx_map, cy_map}, dst, po.selected ? cv::Scalar(0, 195, 220) : cv::Scalar(40, 165, 70),
+                 po.selected ? 2 : 1, cv::LINE_AA);
+      }
+    }
+
+    // 最后画各物块圆点与标注
+    for (const auto &po : proj_objs) {
+      const cv::Point p = g2p(po.fx, po.ry);
+      const int rp = std::max(5, qRound(block_radius(po.name) * scale_px));
+      cv::Scalar col(140, 140, 140);
+      if (po.name == "green") col = {50, 180, 50};
+      else if (po.name == "orange") col = {0, 130, 255};
+      else if (po.name == "black") col = {35, 35, 35};
+      else if (po.name == "blue") col = {225, 135, 40};
+      cv::circle(map, p, rp, col, -1, cv::LINE_AA);
+      if (po.selected) {
+        cv::circle(map, p, rp + 4, {0, 210, 255}, 2, cv::LINE_AA);
+      } else if (po.blocked) {
+        cv::line(map, {p.x - 5, p.y - 5}, {p.x + 5, p.y + 5}, {0, 0, 230}, 2);
+        cv::line(map, {p.x - 5, p.y + 5}, {p.x + 5, p.y - 5}, {0, 0, 230}, 2);
+      }
+      cv::putText(map, cv::format("%c%.2f", po.name.toUpper().at(0).toLatin1(), po.dist),
+                  {p.x + rp + 3, p.y + 4}, cv::FONT_HERSHEY_SIMPLEX, 0.36, {45, 50, 60}, 1, cv::LINE_AA);
+    }
+    cv::circle(map, {cx_map, cy_map}, 7, {45, 55, 70}, -1, cv::LINE_AA);
+    const QString top_badge = QString("%1deg · r=%2m").arg(pitch_deg, 0, 'f', 0).arg(corridor_half, 0, 'f', 3);
+    views_[1]->setImage(QImage(map.data, map.cols, map.rows, map.step, QImage::Format_BGR888).copy(), top_badge);
+  }
+
   if (!safety_enabled_) return;
-  const QRect sample = selection_.isEmpty() ? image_.rect() : selection_.intersected(image_.rect());
-  cv::Mat hsv_image;
-  cv::cvtColor(bgr(cv::Rect(sample.x(), sample.y(), sample.width(), sample.height())), hsv_image, cv::COLOR_BGR2HSV);
-  histogram_->setHsv(hsv_image);
-  const auto ranges = hsv();
-  if (!std::all_of(ranges.begin(), ranges.end(), vision_pkg::valid_hsv)) {
-    for (std::size_t i = 1; i < views_.size(); ++i) views_[i]->setImage({});
+  if (!hsv_valid) {
+    views_[2]->setImage({});
+    views_[3]->setImage({});
     return;
   }
 
-  vision_pkg::SafetyDebug debug;
-  const auto result = detector_.detect(bgr, ranges, &debug);
-  cv::Mat purple = cv::Mat::zeros(bgr.size(), CV_8UC1);
-  cv::Mat colors = cv::Mat::zeros(bgr.size(), CV_8UC3);
+  // [2] 第二行第一列：紫色 + 红蓝掩膜合并显示
+  cv::Mat combined = cv::Mat::zeros(bgr.size(), CV_8UC3);
+  if (debug.roi.area() > 0) {
+    cv::Mat dst = combined(debug.roi);
+    if (!debug.red.empty()) {
+      cv::Mat ch(dst.size(), CV_8UC3, cv::Scalar::all(0));
+      cv::insertChannel(debug.red, ch, 2);
+      cv::max(dst, ch, dst);
+    }
+    if (!debug.blue.empty()) {
+      cv::Mat ch(dst.size(), CV_8UC3, cv::Scalar::all(0));
+      cv::insertChannel(debug.blue, ch, 0);
+      cv::max(dst, ch, dst);
+    }
+    if (!debug.purple.empty()) {
+      cv::Mat bgr_purple[3];
+      bgr_purple[0] = debug.purple * 0.85;
+      bgr_purple[1] = debug.purple * 0.20;
+      bgr_purple[2] = debug.purple * 0.85;
+      cv::Mat ch;
+      cv::merge(bgr_purple, 3, ch);
+      cv::max(dst, ch, dst);
+    }
+  }
+  views_[2]->setImage(QImage(combined.data, combined.cols, combined.rows, combined.step, QImage::Format_BGR888).copy());
+
+  // [3] 第二行第二列（第 4 格）：原始凸包检测结果
   cv::Mat overlay = bgr.clone();
   for (const auto &box : boxes) draw_box(overlay, box.toArray(), false);
-  if (!debug.purple.empty()) debug.purple.copyTo(purple(debug.roi));
-  if (!debug.red.empty()) {
-    cv::insertChannel(debug.red, colors(debug.roi), 2);
-    cv::insertChannel(debug.blue, colors(debug.roi), 0);
-  }
   if (result.status.detected) {
-    cv::polylines(overlay, result.polygon, true, result.status.full ? cv::Scalar(0, 220, 255) : cv::Scalar(0, 130, 255), 2, cv::LINE_AA);
+    cv::polylines(overlay, result.polygon, true,
+                  result.status.full ? cv::Scalar(0, 220, 255) : cv::Scalar(0, 130, 255), 2, cv::LINE_AA);
   }
   draw_reference(overlay);
-  views_[1]->setImage(QImage(purple.data, purple.cols, purple.rows, purple.step, QImage::Format_Grayscale8).copy());
-  views_[2]->setImage(QImage(colors.data, colors.cols, colors.rows, colors.step, QImage::Format_BGR888).copy());
+  draw_verify_guide(overlay);
   views_[3]->setImage(QImage(overlay.data, overlay.cols, overlay.rows, overlay.step, QImage::Format_BGR888).copy(),
     QString::fromStdString(result.flag) + (result.status.ok ? " · ok=True" : " · ok=False"), title);
 }

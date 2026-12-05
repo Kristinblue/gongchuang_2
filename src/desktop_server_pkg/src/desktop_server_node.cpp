@@ -58,6 +58,22 @@ public:
     const auto point_x = declare_parameter("point.x0", 640.0);
     const auto point_y = declare_parameter("point.y0", 630.0);
     const int verify_min_y = declare_parameter("grab.verify_min_y", 200);
+    const int verify_x_offset = declare_parameter("grab.verify_x_offset", 0);
+    const double verify_half_top_ratio = declare_parameter("grab.verify_half_top_ratio", 0.11);
+    const double verify_half_bottom_ratio = declare_parameter("grab.verify_half_bottom_ratio", 0.24);
+    const double corridor_half_m = declare_parameter("trans.corridor_half_m", 0.025);
+    SafetyCalib calib;
+    calib.width = static_cast<double>(declare_parameter("calibration.calib_width", 1280));
+    calib.height = static_cast<double>(declare_parameter("calibration.calib_height", 720));
+    calib.fx = declare_parameter("calibration.fx", 0.0);
+    calib.fy = declare_parameter("calibration.fy", 0.0);
+    calib.cx = declare_parameter("calibration.cx", 0.0);
+    calib.cy = declare_parameter("calibration.cy", 0.0);
+    calib.dist_coeffs = declare_parameter("calibration.dist_coeffs", std::vector<double>{0.0, 0.0, 0.0, 0.0, 0.0});
+    calib.forward_m = declare_parameter("calibration.forward_m", 0.122);
+    calib.right_m = declare_parameter("calibration.right_m", 0.0);
+    calib.height_m = declare_parameter("calibration.height_m", 0.149);
+    calib.pitch_offset_deg = declare_parameter("calibration.pitch_offset_deg", 0.0);
     if (source != "usb" && source != "http") throw std::invalid_argument("camera_source");
     const auto width = declare_parameter("preview_width", 640);
     const auto height = declare_parameter("preview_height", 360);
@@ -226,7 +242,8 @@ public:
         }, [this](bool) { --viewers_; });
     });
     safety_http_ = std::make_unique<SafetyHttp>(*this, server_,
-      declare_parameter("yolo_enabled", false), point_x, point_y, [this] {
+      declare_parameter("yolo_enabled", false), point_x, point_y, verify_min_y, verify_x_offset,
+      verify_half_top_ratio, verify_half_bottom_ratio, corridor_half_m, calib, [this] {
         std::lock_guard lock(mutex_);
         return (stage_ == "track" || stage_ == "grab") ? selected_ : Objects::ConstSharedPtr{};
       }, [this] {
@@ -235,11 +252,17 @@ public:
       }, [this] {
         std::lock_guard lock(mutex_);
         return track_error_;
+      }, [this] {
+        std::lock_guard lock(mutex_);
+        return camera_angle_;
       });
     if (!server_.bind_to_port(host, port)) throw std::runtime_error("无法监听 HTTP 端口");
     // HTTP 接请求和图像压缩各跑各的，ROS 的 spin 在 main() 里继续接话题和参数服务回复。
     http_ = std::thread([this] { server_.listen_after_bind(); });
-    encode_ = std::thread([=] { encode_loop(width, height, point_x, point_y, verify_min_y, mode == "track"); });
+    encode_ = std::thread([=] {
+      encode_loop(width, height, point_x, point_y, verify_min_y, verify_x_offset,
+                  verify_half_top_ratio, verify_half_bottom_ratio, mode == "track");
+    });
     RCLCPP_INFO(get_logger(), "[DesktopServer] http://%s:%d (%s)", host.c_str(), port, source.c_str());
   }
 
@@ -276,7 +299,9 @@ private:
   }
 
   // 每 100 ms 检查一次。先在锁内取出最新画面和状态，缩放、画框和压缩都放在锁外。
-  void encode_loop(int width, int height, double point_x, double point_y, int verify_min_y, bool show_track) {
+  void encode_loop(int width, int height, double point_x, double point_y,
+                   int verify_min_y, int verify_x_offset, double verify_half_top_ratio,
+                   double verify_half_bottom_ratio, bool show_track) {
     Image::ConstSharedPtr last;
     TrackError::ConstSharedPtr last_track;
     int last_quality = 0;
@@ -328,13 +353,13 @@ private:
           // 低头复查（或相机俯角 >= 60°）时标出 verify_min_y 爪尖阈值线和 V 形爪口检测区。
           const bool show_verify = (stage == "grab" && phase == "verify") ||
             stage == "grab_closed" || (angle && *angle >= 60);
-          if (show_verify && verify_min_y > 0 && verify_min_y < frame.rows) {
+          if (show_verify && verify_min_y >= 0 && verify_min_y < frame.rows) {
             const int vy = cvRound(verify_min_y * scale);
-            const int cx = cvRound(point_x * scale);
+            const int cx = cvRound((point_x + verify_x_offset) * scale);
             const double w_small = frame.cols * scale;
-            const int half_top = cvRound(0.11 * w_small);
-            const int half_bot = cvRound(0.24 * w_small);
-            const int y_knee = std::min(small.rows - 1, vy + cvRound((0.13 * w_small) / 0.42));
+            const int half_top = cvRound(verify_half_top_ratio * w_small);
+            const int half_bot = cvRound(verify_half_bottom_ratio * w_small);
+            const int y_knee = vy + cvRound((0.13 * w_small) / 0.42);
             cv::line(small, {0, vy}, {small.cols - 1, vy}, {255, 80, 255}, 1, cv::LINE_AA);
             cv::line(small, {cx - half_top, vy}, {cx - half_bot, y_knee}, {255, 220, 40}, 1, cv::LINE_AA);
             cv::line(small, {cx + half_top, vy}, {cx + half_bot, y_knee}, {255, 220, 40}, 1, cv::LINE_AA);

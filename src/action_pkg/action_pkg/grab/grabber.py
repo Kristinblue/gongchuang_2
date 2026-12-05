@@ -31,6 +31,7 @@ class Grabber:
         self.hits, self.misses = 0, 0
         self._retreat_cm = 0
         self._sweep_deg = 0
+        self._scatter_step = ''
         self.runner.reset()
         self.timer.reset()
         self.phase_timer.reset()
@@ -118,7 +119,8 @@ class Grabber:
         if self.phase == 'verify':
             if not camera_ready:
                 self.cmd.move_stop()
-                self.hits = 0
+                self.hits = self.misses = 0
+                self.target_key = None
                 return 'grab'
             return self.verify(objs, safety_zones)
         if self.phase == 'scatter':
@@ -130,46 +132,61 @@ class Grabber:
         return [obj for obj in objs if obj['name'] in ('green', 'black', 'orange', 'blue')
                 and obj['observed']]
 
-    def in_jaw(self, objs, min_y=None):
-        """只数爪口 V 形包容区内的框，避免爪臂外侧旁块触发误打散。"""
+    def in_jaw(self, objs, min_y=None, *, include_edges=False):
+        """按框底边中点判断入爪，可额外纳入明显压过爪口边界的框。"""
         width = self.config['width']
+        center = self.x0 + self.config.get('verify_x_offset', 0)
         if min_y is None:
             min_y = self.config['verify_min_y']
+        half_top = self.config.get('verify_half_top_ratio', .11) * width
+        half_bot = self.config.get('verify_half_bottom_ratio', .24) * width
+        knee_height = (.13 / .42) * width
         out = []
         for obj in self.visible_blocks(objs):
             x1, _, x2, y2 = obj['box']
             if y2 < min_y:
                 continue
             cx = .5 * (x1 + x2)
-            # 72° 视角下合爪呈上窄下宽 V 形：爪尖处半宽约 0.11W，向下随 y2 张开至 0.24W。
-            half = min(.24 * width, .11 * width + .42 * max(0., y2 - min_y))
-            if abs(cx - self.x0) <= half:
+            fraction = min(1., (y2 - min_y) / knee_height)
+            half = half_top + fraction * (half_bot - half_top)
+            if abs(cx - center) <= half:
                 out.append(obj)
+            elif include_edges and x2 > x1:
+                overlap = min(x2, center + half) - max(x1, center - half)
+                if overlap >= .40 * (x2 - x1):
+                    out.append(obj)
         return out
 
     def wrong_load(self, carried):
         return len(carried) > 1 or any(obj['name'] != self.anchor['name'] for obj in carried)
 
     def verify(self, objs, safety_zones=None):
-        """低头后只看爪内是否有且仅有 1 块同色目标，不要求连续帧，累计到 confirm_frames 即可。"""
-        if not self.phase_timer.is_timeout(self.config['verify_settle_ms']):
+        """低头后连续确认同一个单块目标，爪口边界有旁块时中断确认。"""
+        settle_ms = self.config['verify_settle_ms']
+        if not self.phase_timer.is_timeout(settle_ms):
             return 'grab'
-        carried = self.in_jaw(objs)
-        wrong = self.wrong_load(carried)
-        if wrong:
+        if self.phase_timer.is_timeout(settle_ms + self.config['verify_timeout_ms']):
+            return self.start_scatter('复查未确认抓到目标，准备打散重抓', safety_zones)
+        carried = self.in_jaw(objs, include_edges=True)
+        if self.wrong_load(carried):
+            self.hits = 0
+            self.target_key = None
             self.misses += 1
             if self.misses >= self.config['confirm_frames']:
-                return self.start_scatter('合爪复查发现多块或错块', safety_zones)
-        elif carried:
-            key = carried[0]['name'], carried[0]['id']
-            self.target_key = key
-            self.hits += 1
-            if self.hits >= self.config['confirm_frames']:
-                self.scatter_count = 0
-                self.note = '已用新画面确认爪口只有一个目标'
-                return 'grab_closed'
-        if self.phase_timer.is_timeout(self.config['verify_settle_ms'] + self.config['verify_timeout_ms']):
-            return self.start_scatter('复查未确认抓到目标，准备打散重抓', safety_zones)
+                return self.start_scatter('合爪复查发现爪口有多块或错块', safety_zones)
+        else:
+            self.misses = 0
+            if self.in_jaw(carried):
+                key = carried[0]['name'], carried[0]['id']
+                self.hits = self.hits + 1 if key == self.target_key else 1
+                self.target_key = key
+                if self.hits >= self.config['confirm_frames']:
+                    self.scatter_count = 0
+                    self.note = f'连续 {self.hits} 帧确认爪口只有一个目标'
+                    return 'grab_closed'
+            else:
+                self.hits = 0
+                self.target_key = None
         return 'grab'
 
     def _sweep_direction(self, safety_zones):
@@ -197,9 +214,10 @@ class Grabber:
             self._sweep_deg = angle * self._sweep_direction(safety_zones)
             self.note = f'{note}，闭爪向{"右" if self._sweep_deg > 0 else "左"}侧拨散'
         else:
-            # 正常抓取时开爪直推，把堵在爪口的旁块推散。
+            # 正常打散：先开爪后退离开原物块，再闭爪前推散开。
             self.cmd.grab(0)
-            self.note = f'{note}，开爪向前推'
+            self._scatter_step = 'open'
+            self.note = f'{note}，开爪后退再闭爪推散'
         self.phase = 'scatter'
         self.hits = 0
         self.misses = 0
@@ -209,11 +227,11 @@ class Grabber:
 
     def scatter(self):
         cfg = self.config
-        if not self.runner.active:
-            if not self.phase_timer.is_timeout(cfg['close_settle_ms']):
-                return 'grab'
-            drive_timeout = cfg['drive_timeout_ms']
-            if self._sweep_deg:
+        drive_timeout = cfg['drive_timeout_ms']
+        if self._sweep_deg:
+            if not self.runner.active:
+                if not self.phase_timer.is_timeout(cfg['close_settle_ms']):
+                    return 'grab'
                 # 闭爪稳定后用尖楔形爪头横向侧拨并回正后退，不直推物块进安全区。
                 turn_timeout = 3000 + abs(self._sweep_deg) * 95
                 self.runner.load([
@@ -221,16 +239,39 @@ class Grabber:
                     ('center', 'turn', -self._sweep_deg, turn_timeout),
                     ('back', 'drive', -cfg['scatter_back_cm'], drive_timeout),
                 ])
-            else:
+                return 'grab'
+        elif not self.runner.active:
+            if self._scatter_step == 'open':
+                if not self.phase_timer.is_timeout(cfg['close_settle_ms']):
+                    return 'grab'
+                pre_back = abs(int(cfg.get('scatter_pre_back_cm', 5)))
+                if pre_back > 0:
+                    self._scatter_step = 'pre_back'
+                    self.runner.load([('pre_back', 'drive', -pre_back, drive_timeout)])
+                    return 'grab'
+                self.cmd.grab(1)
+                self._scatter_step = 'close'
+                self.phase_timer.restart()
+                return 'grab'
+            if self._scatter_step == 'close':
+                if not self.phase_timer.is_timeout(cfg['close_settle_ms']):
+                    return 'grab'
+                self._scatter_step = 'push_back'
                 self.runner.load([
                     ('push', 'drive', cfg['scatter_push_cm'], drive_timeout),
                     ('back', 'drive', -cfg['scatter_back_cm'], drive_timeout),
                 ])
-            return 'grab'
+                return 'grab'
         status = self.runner.step()
         if status == 'timeout':
             return self.retry('打散未收到到位回包，停车重新搜寻', release=True)
         if status == 'done':
+            if not self._sweep_deg and self._scatter_step == 'pre_back':
+                self.cmd.move_stop()
+                self.cmd.grab(1)
+                self._scatter_step = 'close'
+                self.phase_timer.restart()
+                return 'grab'
             self.cmd.move_stop()
             self.note = '打散完成，回到搜寻重新选择目标'
             return 'search'

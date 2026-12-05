@@ -33,11 +33,12 @@ class GetObjTest(Node):
             'track_gate_px': 150, 'lost_frames': 8, 'corridor_half_m': 0.025, 'search_stop_ms': 650,
         }, 'trans.')
         grab = self.parameters({'width': 1280, 'height': 720,
-                                'forward_cm': 14, 'close_settle_ms': 350, 'retreat_cm': 5,
-                                'verify_deg': 72, 'verify_min_y': 200,
+                                'forward_cm': 10, 'close_settle_ms': 350, 'retreat_cm': 5,
+                                'verify_deg': 72, 'verify_min_y': 200, 'verify_x_offset': 0,
+                                'verify_half_top_ratio': .11, 'verify_half_bottom_ratio': .24,
                                 'verify_settle_ms': 850, 'verify_timeout_ms': 1600,
                                 'confirm_frames': 5, 'scatter_attempts': 3,
-                                'scatter_push_cm': 12, 'scatter_back_cm': 12, 'scatter_sweep_deg': 28,
+                                'scatter_pre_back_cm': 5, 'scatter_push_cm': 12, 'scatter_back_cm': 12, 'scatter_sweep_deg': 28,
                                 'retreat_search_cm': 12, 'drive_timeout_ms': 5000, 'timeout_ms': 25000}, 'grab.')
         # CameraModel 要内参，launch 从 camera_node.calibration 转成 calibration.* 传进来。
         calibration = self.parameters({
