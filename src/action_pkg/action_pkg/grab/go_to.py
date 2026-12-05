@@ -248,6 +248,7 @@ class GoTo:
         self._track_phase = 'turn'
         self._track_turn_at = 0.
         self._recentered = False
+        self._sliver_stepping = False
         self.rank2_target, self.target_point = None, None
         self.rank2_hits = 0
         self.rank2_misses = 0
@@ -263,6 +264,7 @@ class GoTo:
         self._stop_at = None
         self._stop_settle_ms = 0
         self._resume_guard_deg = None
+        self._sliver_stepping = False
 
     def reset(self):
         """下一次run从Search重新开始；不复位物理场景，不在每帧调用。"""
@@ -278,6 +280,9 @@ class GoTo:
         self._track_phase = 'turn'
         self._track_turn_at = 0.
         self._recentered = False
+        self._sliver_stepping = False
+        self._sliver_step_at = 0.
+        self._sliver_cooldown_until = float('-inf')
         self.align_hits = 0
         self._reset_search_turn()
 
@@ -340,6 +345,16 @@ class GoTo:
                     if (now-self._step_at)*1000>=duration:
                         self._next_search(now)
                 return False
+            if self._sliver_stepping:
+                if not self.cmd.straight_done and (now - self._sliver_step_at) < 3.0:
+                    return False
+                self.cmd.move_stop()
+                self._sliver_stepping = False
+                self._stop_at = now
+                self._stop_settle_ms = 200
+                self._confirm_search_target(None)
+                self.note = '前移5cm完成，重新确认目标'
+                return False
             # 1) 记录本轮搜寻旋转的初始角度，并逐帧累加顺时针已转度数（含急停滑行）。
             if self.cmd.angle is None:
                 self._last_angle = None
@@ -354,10 +369,23 @@ class GoTo:
                 delta = (self.cmd.angle - self._last_angle + 180) % 360 - 180
                 self._turned_deg += -delta
                 self._last_angle = self.cmd.angle
-            # 2) 旋转时不做 first_rank，只要画面有救援物块就先停车分析（30° 时忽略顶边极窄残框）。
-            targets = self._targets(self._materials(objs))
+            # 2) 旋转时不做 first_rank，只要画面有救援物块就先停车分析（30° 时仅在顶边露出极窄条且冷却期外则先前进 5cm）。
+            raw_targets = self._targets(self._materials(objs))
             if self.search_step == 0:
-                targets = [obj for obj in targets if not (obj['box'][1] <= 2 and obj['box'][3] - obj['box'][1] < 24)]
+                sliver_targets = [obj for obj in raw_targets if obj['box'][1] <= 2 and obj['box'][3] - obj['box'][1] < 28]
+                targets = [obj for obj in raw_targets if obj not in sliver_targets]
+            else:
+                sliver_targets = []
+                targets = raw_targets
+            if not targets and sliver_targets and not safety_ahead and self._stop_at is None and now >= self._sliver_cooldown_until:
+                self.cmd.move_stop()
+                self.search_turn_sent = False
+                self.cmd.move_straight_dis(5)
+                self._sliver_stepping = True
+                self._sliver_step_at = now
+                self._sliver_cooldown_until = now + 5.0
+                self.note = '顶边发现窄条目标，前进5cm后重新确认'
+                return False
             has_targets = bool(targets)
             if not has_targets:
                 self._resume_guard_deg = None

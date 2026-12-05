@@ -26,6 +26,7 @@ def nodes(context):
     # 追踪测试、正式任务和预览上的十字使用同一参考点。
     point = task_params.get('point', {})
     point_x, point_y = float(point.get('x0', 640.0)), float(point.get('y0', 630.0))
+    verify_min_y = int((task_params.get('grab') or {}).get('verify_min_y', 200))
     camera = settings.get('camera_node', {}).get('ros__parameters', {})
     raw_calib = {} if (source == 'http' or value('sim_distribute') == 'true') else (camera.get('calibration') or {})
     calib_overrides = {
@@ -68,7 +69,7 @@ def nodes(context):
         if value(name):
             preview[name] = int(value(name))
     actions = [
-        node('desktop_server_pkg', 'desktop_server_node', camera_source=source, mode=mode, yolo_enabled=bool(model), port=int(value('port')), **{'point.x0': point_x, 'point.y0': point_y, **preview}),
+        node('desktop_server_pkg', 'desktop_server_node', camera_source=source, mode=mode, yolo_enabled=bool(model), port=int(value('port')), **{'point.x0': point_x, 'point.y0': point_y, 'grab.verify_min_y': verify_min_y, **preview}),
         node('vision_pkg', 'perception_node', detect=bool(model), pair_safety=bool(model),
              camera_settle_ms=trans.get('camera_settle_ms', 400), **calib_overrides),
         node('vision_pkg', 'camera_node', device=value('camera_device'),
