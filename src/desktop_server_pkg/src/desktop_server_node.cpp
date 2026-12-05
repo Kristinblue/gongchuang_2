@@ -54,9 +54,10 @@ public:
     const int port = declare_parameter("port", 8080);
     const auto source = declare_parameter("camera_source", "usb");
     const auto mode = declare_parameter("mode", "preview");
-    // 追踪测试用的参考点，画在预览画面上，坐标以相机原图为准。
+    // 追踪测试用的参考点与低头复查爪尖线，画在预览画面上，坐标以相机原图为准。
     const auto point_x = declare_parameter("point.x0", 640.0);
     const auto point_y = declare_parameter("point.y0", 630.0);
+    const int verify_min_y = declare_parameter("grab.verify_min_y", 200);
     if (source != "usb" && source != "http") throw std::invalid_argument("camera_source");
     const auto width = declare_parameter("preview_width", 640);
     const auto height = declare_parameter("preview_height", 360);
@@ -238,7 +239,7 @@ public:
     if (!server_.bind_to_port(host, port)) throw std::runtime_error("无法监听 HTTP 端口");
     // HTTP 接请求和图像压缩各跑各的，ROS 的 spin 在 main() 里继续接话题和参数服务回复。
     http_ = std::thread([this] { server_.listen_after_bind(); });
-    encode_ = std::thread([=] { encode_loop(width, height, point_x, point_y, mode == "track"); });
+    encode_ = std::thread([=] { encode_loop(width, height, point_x, point_y, verify_min_y, mode == "track"); });
     RCLCPP_INFO(get_logger(), "[DesktopServer] http://%s:%d (%s)", host.c_str(), port, source.c_str());
   }
 
@@ -275,12 +276,12 @@ private:
   }
 
   // 每 100 ms 检查一次。先在锁内取出最新画面和状态，缩放、画框和压缩都放在锁外。
-  void encode_loop(int width, int height, double point_x, double point_y, bool show_track) {
+  void encode_loop(int width, int height, double point_x, double point_y, int verify_min_y, bool show_track) {
     Image::ConstSharedPtr last;
     TrackError::ConstSharedPtr last_track;
     int last_quality = 0;
     bool last_target = false;
-    std::string last_stage;
+    std::string last_stage, last_phase;
     std::optional<int> last_angle;
     while (!stop_) {
       const auto next = std::chrono::steady_clock::now() + 100ms;
@@ -292,7 +293,7 @@ private:
       Image::ConstSharedPtr image;
       TrackError::ConstSharedPtr track;
       Objects::ConstSharedPtr selected;
-      std::string stage;
+      std::string stage, phase;
       std::optional<int> angle;
       {
         std::lock_guard lock(mutex_);
@@ -300,6 +301,7 @@ private:
         track = track_error_;
         selected = selected_;
         stage = stage_;
+        phase = phase_;
         angle = camera_angle_;
       }
       if (track && (!image || !target_stamp_fresh(track->header, image->header, 500'000'000))) track.reset();
@@ -308,7 +310,7 @@ private:
       const bool has_target = image && (stage == "track" || stage == "grab") && selected &&
         target_stamp_fresh(selected->header, image->header) && !selected->items.empty();
       if (image && (image != last || track != last_track || quality != last_quality || has_target != last_target ||
-          stage != last_stage || angle != last_angle) && image->encoding == "bgr8" &&
+          stage != last_stage || phase != last_phase || angle != last_angle) && image->encoding == "bgr8" &&
           image->width && image->height && image->step >= image->width * 3 &&
           image->data.size() >= static_cast<size_t>(image->step) * image->height) {
         try {
@@ -322,6 +324,26 @@ private:
           if (reference.x >= 0 && reference.y >= 0 && reference.x < small.cols && reference.y < small.rows) {
             cv::drawMarker(small, reference, {80, 255, 80}, cv::MARKER_CROSS, 14, 2);
             cv::circle(small, reference, 4, {80, 255, 80}, 1, cv::LINE_AA);
+          }
+          // 低头复查（或相机俯角 >= 60°）时标出 verify_min_y 爪尖阈值线和 V 形爪口检测区。
+          const bool show_verify = (stage == "grab" && phase == "verify") ||
+            stage == "grab_closed" || (angle && *angle >= 60);
+          if (show_verify && verify_min_y > 0 && verify_min_y < frame.rows) {
+            const int vy = cvRound(verify_min_y * scale);
+            const int cx = cvRound(point_x * scale);
+            const double w_small = frame.cols * scale;
+            const int half_top = cvRound(0.11 * w_small);
+            const int half_bot = cvRound(0.24 * w_small);
+            const int y_knee = std::min(small.rows - 1, vy + cvRound((0.13 * w_small) / 0.42));
+            cv::line(small, {0, vy}, {small.cols - 1, vy}, {255, 80, 255}, 1, cv::LINE_AA);
+            cv::line(small, {cx - half_top, vy}, {cx - half_bot, y_knee}, {255, 220, 40}, 1, cv::LINE_AA);
+            cv::line(small, {cx + half_top, vy}, {cx + half_bot, y_knee}, {255, 220, 40}, 1, cv::LINE_AA);
+            if (y_knee < small.rows - 1) {
+              cv::line(small, {cx - half_bot, y_knee}, {cx - half_bot, small.rows - 1}, {255, 220, 40}, 1, cv::LINE_AA);
+              cv::line(small, {cx + half_bot, y_knee}, {cx + half_bot, small.rows - 1}, {255, 220, 40}, 1, cv::LINE_AA);
+            }
+            cv::putText(small, "verify_min_y: " + std::to_string(verify_min_y),
+              {10, std::max(14, vy - 5)}, cv::FONT_HERSHEY_SIMPLEX, .46, {255, 80, 255}, 1, cv::LINE_AA);
           }
           std::string display_stage = stage == "search" ? "goto / S1 search" : stage;
           if (stage == "track") display_stage = "goto / S2 track";
@@ -374,6 +396,7 @@ private:
         last_quality = quality;
         last_target = has_target;
         last_stage = stage;
+        last_phase = phase;
         last_angle = angle;
       }
       std::this_thread::sleep_until(next);
