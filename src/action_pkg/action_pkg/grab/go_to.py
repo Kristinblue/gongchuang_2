@@ -500,7 +500,9 @@ class GoTo:
         dx_thres = self.config.get('dx_thres', tolerance)
         dy_thres = self.config.get('dy_thres', tolerance)
         x_aligned, y_aligned = track_dead_zone(dx, dy, dx_thres, dy_thres)
-        if self.camera_value == cam1 and y_aligned:
+        # 已经进死区发过停车后，允许短暂滑行到 ±110px 内继续停车计数，避免急停过冲又倒车震荡。
+        coasting_stop = self.align_hits > 0 and abs(dy) <= max(dy_thres, 110)
+        if self.camera_value == cam1 and (y_aligned or coasting_stop):
             if not self._recentered and abs(dx) > max(dx_thres, 95):
                 if self._send_track_turn(target, now, '横向偏移过大，补充转向对准'):
                     self._recentered = True

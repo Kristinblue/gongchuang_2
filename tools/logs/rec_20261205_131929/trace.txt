@@ -1,0 +1,1707 @@
+[  0.000s] # START 2026-12-05T13:19:29 x0=640.0 y0=630.0
+[  0.107s] TX  STOP(08)          value=0
+[  0.112s] ST  track/- tgt=- | 追踪目标：前正后负、右正左负
+[  0.120s] VID connected http://127.0.0.1:18080/video
+[  0.194s] TX  STOP(08)          value=0
+[  0.195s] TGT green:2 x=640.0 y=622.2 dx=-0.0 dy=-7.8
+[  0.283s] TX  TURN(02)          value=0
+[  0.284s] TX  STRAIGHT(01)      value=45
+[  0.285s] TGT green:2 x=640.7 y=584.9 dx=+0.7 dy=-45.1
+[  0.386s] TX  TURN(02)          value=0
+[  0.388s] TX  STRAIGHT(01)      value=75
+[  0.389s] TGT green:2 x=642.2 y=554.8 dx=+2.2 dy=-75.2
+[  0.471s] TX  TURN(02)          value=0
+[  0.472s] TX  STRAIGHT(01)      value=87
+[  0.473s] TGT green:2 x=646.2 y=543.0 dx=+6.2 dy=-87.0
+[  0.570s] TX  TURN(02)          value=0
+[  0.571s] TX  STRAIGHT(01)      value=77
+[  0.571s] TGT green:2 x=628.9 y=552.0 dx=-11.1 dy=-78.0
+[  0.666s] TX  TURN(02)          value=0
+[  0.667s] TX  STRAIGHT(01)      value=47
+[  0.667s] TGT green:2 x=626.8 y=582.2 dx=-13.2 dy=-47.8
+[  0.770s] TX  STOP(08)          value=0
+[  0.771s] TGT green:2 x=625.9 y=617.9 dx=-14.1 dy=-12.1
+[  0.883s] TX  STOP(08)          value=0
+[  0.884s] TGT green:2 x=624.4 y=662.9 dx=-15.6 dy=+32.9
+[  0.965s] TX  TURN(02)          value=0
+[  0.966s] TX  STRAIGHT(01)      value=-86
+[  0.966s] TGT green:2 x=622.3 y=716.8 dx=-17.7 dy=+86.8
+[  0.996s] RX  ANGLE             deg=337
+[  1.068s] TX  TURN(02)          value=0
+[  1.069s] TX  STRAIGHT(01)      value=-88
+[  1.069s] TGT green:2 x=621.1 y=718.8 dx=-18.9 dy=+88.8
+[  1.096s] RX  ANGLE             deg=336
+[  1.169s] TX  TURN(02)          value=0
+[  1.169s] TX  STRAIGHT(01)      value=-88
+[  1.170s] TGT green:2 x=615.8 y=718.8 dx=-24.2 dy=+88.8
+[  1.283s] TX  TURN(02)          value=0
+[  1.284s] TX  STRAIGHT(01)      value=-87
+[  1.285s] TGT green:2 x=603.4 y=717.4 dx=-36.6 dy=+87.4
+[  1.368s] TX  TURN(02)          value=0
+[  1.369s] TX  STRAIGHT(01)      value=-85
+[  1.369s] TGT green:2 x=601.2 y=715.4 dx=-38.8 dy=+85.4
+[  1.472s] TX  STOP(08)          value=0
+[  1.473s] TGT green:2 x=603.1 y=662.6 dx=-36.9 dy=+32.6
+[  1.556s] TX  STOP(08)          value=0
+[  1.557s] TGT green:2 x=603.3 y=617.9 dx=-36.7 dy=-12.1
+[  1.657s] TX  TURN(02)          value=0
+[  1.658s] TX  STRAIGHT(01)      value=52
+[  1.659s] TGT green:2 x=606.8 y=577.1 dx=-33.2 dy=-52.9
+[  1.771s] TX  TURN(02)          value=0
+[  1.772s] TX  STRAIGHT(01)      value=86
+[  1.772s] TGT green:2 x=610.1 y=543.6 dx=-29.9 dy=-86.4
+[  1.857s] TX  TURN(02)          value=0
+[  1.858s] TX  STRAIGHT(01)      value=101
+[  1.858s] TGT green:2 x=616.0 y=528.4 dx=-24.0 dy=-101.6
+[  1.956s] TX  TURN(02)          value=0
+[  1.959s] TGT green:2 x=614.6 y=540.2 dx=-25.4 dy=-89.8
+[  1.961s] TX  STRAIGHT(01)      value=89
+[  2.061s] TX  TURN(02)          value=0
+[  2.063s] TX  STRAIGHT(01)      value=61
+[  2.065s] TGT green:2 x=608.1 y=568.4 dx=-31.9 dy=-61.6
+[  2.175s] TX  STOP(08)          value=0
+[  2.179s] TGT green:2 x=607.2 y=609.0 dx=-32.8 dy=-21.0
+[  2.258s] TX  STOP(08)          value=0
+[  2.262s] TGT green:2 x=603.5 y=655.0 dx=-36.5 dy=+25.0
+[  2.364s] TX  TURN(02)          value=0
+[  2.366s] TX  STRAIGHT(01)      value=-84
+[  2.368s] TGT green:2 x=596.4 y=714.4 dx=-43.6 dy=+84.4
+[  2.462s] TX  TURN(02)          value=0
+[  2.464s] TX  STRAIGHT(01)      value=-86
+[  2.466s] TGT green:2 x=592.3 y=716.9 dx=-47.7 dy=+86.9
+[  2.538s] RX  ANGLE             deg=335
+[  2.565s] TX  TURN(02)          value=0
+[  2.567s] TX  STRAIGHT(01)      value=-88
+[  2.568s] TGT green:2 x=590.5 y=718.1 dx=-49.5 dy=+88.1
+[  2.663s] TX  TURN(02)          value=0
+[  2.665s] TX  STRAIGHT(01)      value=-89
+[  2.667s] TGT green:2 x=578.3 y=719.0 dx=-61.7 dy=+89.0
+[  2.765s] TX  TURN(02)          value=0
+[  2.767s] TX  STRAIGHT(01)      value=-85
+[  2.769s] TGT green:2 x=580.7 y=715.8 dx=-59.3 dy=+85.8
+[  2.875s] TX  STOP(08)          value=0
+[  2.879s] TGT green:2 x=582.6 y=664.8 dx=-57.4 dy=+34.8
+[  2.963s] TX  STOP(08)          value=0
+[  2.966s] TGT green:2 x=585.2 y=617.8 dx=-54.8 dy=-12.2
+[  3.087s] TX  TURN(02)          value=0
+[  3.088s] TGT green:2 x=590.8 y=577.0 dx=-49.2 dy=-53.0
+[  3.090s] TX  STRAIGHT(01)      value=52
+[  3.174s] TX  TURN(02)          value=0
+[  3.177s] TX  STRAIGHT(01)      value=88
+[  3.179s] TGT green:2 x=594.7 y=541.2 dx=-45.3 dy=-88.8
+[  3.256s] RX  ANGLE             deg=336
+[  3.276s] TX  TURN(02)          value=0
+[  3.279s] TX  STRAIGHT(01)      value=106
+[  3.280s] TGT green:2 x=598.8 y=523.6 dx=-41.2 dy=-106.4
+[  3.386s] TX  TURN(02)          value=0
+[  3.386s] TX  STRAIGHT(01)      value=100
+[  3.387s] TGT green:2 x=598.2 y=529.7 dx=-41.8 dy=-100.3
+[  3.464s] TX  TURN(02)          value=0
+[  3.465s] TX  STRAIGHT(01)      value=70
+[  3.570s] TX  STOP(08)          value=0
+[  3.572s] TGT green:2 x=607.6 y=598.7 dx=-32.4 dy=-31.3
+[  3.683s] TX  STOP(08)          value=0
+[  3.684s] TGT green:2 x=603.5 y=645.3 dx=-36.5 dy=+15.3
+[  3.756s] TX  TURN(02)          value=0
+[  3.757s] TX  STRAIGHT(01)      value=-79
+[  3.859s] TX  TURN(02)          value=0
+[  3.860s] TX  STRAIGHT(01)      value=-87
+[  3.861s] TGT green:2 x=597.8 y=717.4 dx=-42.2 dy=+87.4
+[  3.946s] RX  ANGLE             deg=335
+[  3.962s] TX  TURN(02)          value=0
+[  3.962s] TX  STRAIGHT(01)      value=-88
+[  3.963s] TGT green:2 x=593.5 y=718.7 dx=-46.5 dy=+88.7
+[  4.061s] TX  TURN(02)          value=0
+[  4.062s] TX  STRAIGHT(01)      value=-88
+[  4.063s] TGT green:2 x=583.0 y=718.7 dx=-57.0 dy=+88.7
+[  4.161s] TX  TURN(02)          value=0
+[  4.162s] TX  STRAIGHT(01)      value=-81
+[  4.163s] TGT green:2 x=586.8 y=711.2 dx=-53.2 dy=+81.2
+[  4.262s] TX  STOP(08)          value=0
+[  4.263s] TGT green:2 x=587.8 y=648.9 dx=-52.2 dy=+18.9
+[  4.362s] TX  STOP(08)          value=0
+[  4.364s] TGT green:2 x=594.0 y=603.5 dx=-46.0 dy=-26.5
+[  4.463s] TX  TURN(02)          value=0
+[  4.464s] TX  STRAIGHT(01)      value=67
+[  4.465s] TGT green:2 x=599.3 y=562.9 dx=-40.7 dy=-67.1
+[  4.569s] TX  TURN(02)          value=0
+[  4.570s] TX  STRAIGHT(01)      value=98
+[  4.571s] TGT green:2 x=601.1 y=531.3 dx=-38.9 dy=-98.7
+[  4.664s] TX  TURN(02)          value=0
+[  4.664s] TX  STRAIGHT(01)      value=110
+[  4.665s] TGT green:2 x=607.8 y=519.1 dx=-32.2 dy=-110.9
+[  4.768s] TX  TURN(02)          value=0
+[  4.769s] TX  STRAIGHT(01)      value=96
+[  4.770s] TGT green:2 x=602.1 y=533.4 dx=-37.9 dy=-96.6
+[  4.865s] TX  TURN(02)          value=0
+[  4.866s] TX  STRAIGHT(01)      value=70
+[  4.866s] TGT green:2 x=598.8 y=559.7 dx=-41.2 dy=-70.3
+[  4.967s] TX  STOP(08)          value=0
+[  4.968s] TGT green:2 x=598.0 y=602.6 dx=-42.0 dy=-27.4
+[  4.996s] RX  ANGLE             deg=336
+[  5.067s] TX  STOP(08)          value=0
+[  5.068s] TGT green:2 x=595.5 y=649.9 dx=-44.5 dy=+19.9
+[  5.116s] RX  ANGLE             deg=335
+[  5.167s] TX  TURN(02)          value=0
+[  5.167s] TX  STRAIGHT(01)      value=-83
+[  5.168s] TGT green:2 x=593.6 y=713.5 dx=-46.4 dy=+83.5
+[  5.257s] RX  ANGLE             deg=336
+[  5.264s] TX  TURN(02)          value=0
+[  5.265s] TX  STRAIGHT(01)      value=-87
+[  5.267s] TGT green:2 x=588.4 y=717.4 dx=-51.6 dy=+87.4
+[  5.276s] RX  ANGLE             deg=335
+[  5.365s] TX  TURN(02)          value=0
+[  5.368s] TX  STRAIGHT(01)      value=-88
+[  5.369s] TGT green:2 x=582.3 y=718.0 dx=-57.7 dy=+88.0
+[  5.461s] TX  TURN(02)          value=0
+[  5.461s] TX  STRAIGHT(01)      value=-87
+[  5.462s] TGT green:2 x=583.3 y=718.0 dx=-56.7 dy=+88.0
+[  5.563s] TX  TURN(02)          value=0
+[  5.566s] TX  STRAIGHT(01)      value=-78
+[  5.567s] TGT green:2 x=583.8 y=708.6 dx=-56.2 dy=+78.6
+[  5.679s] TX  STOP(08)          value=0
+[  5.682s] TGT green:2 x=586.7 y=648.9 dx=-53.3 dy=+18.9
+[  5.767s] TX  STOP(08)          value=0
+[  5.770s] TGT green:2 x=593.7 y=604.0 dx=-46.3 dy=-26.0
+[  5.872s] TX  TURN(02)          value=0
+[  5.874s] TX  STRAIGHT(01)      value=66
+[  5.875s] TGT green:2 x=599.7 y=563.9 dx=-40.3 dy=-66.1
+[  5.969s] TX  TURN(02)          value=0
+[  5.971s] TX  STRAIGHT(01)      value=98
+[  5.972s] TGT green:2 x=601.1 y=531.8 dx=-38.9 dy=-98.2
+[  6.086s] TX  TURN(02)          value=0
+[  6.088s] TX  STRAIGHT(01)      value=110
+[  6.089s] TGT green:2 x=608.0 y=519.1 dx=-32.0 dy=-110.9
+[  6.168s] TX  TURN(02)          value=0
+[  6.170s] TX  STRAIGHT(01)      value=98
+[  6.171s] TGT green:2 x=601.5 y=531.4 dx=-38.5 dy=-98.6
+[  6.272s] TX  TURN(02)          value=0
+[  6.274s] TX  STRAIGHT(01)      value=66
+[  6.275s] TGT green:2 x=603.3 y=563.8 dx=-36.7 dy=-66.2
+[  6.337s] RX  ANGLE             deg=336
+[  6.412s] TX  STOP(08)          value=0
+[  6.414s] TGT green:2 x=601.5 y=603.5 dx=-38.5 dy=-26.5
+[  6.471s] TX  STOP(08)          value=0
+[  6.566s] TX  TURN(02)          value=0
+[  6.568s] TX  STRAIGHT(01)      value=-83
+[  6.569s] TGT green:2 x=595.5 y=714.0 dx=-44.5 dy=+84.0
+[  6.689s] TX  TURN(02)          value=0
+[  6.691s] TX  STRAIGHT(01)      value=-87
+[  6.693s] TGT green:2 x=591.7 y=717.3 dx=-48.3 dy=+87.3
+[  6.737s] RX  ANGLE             deg=335
+[  6.769s] TX  TURN(02)          value=0
+[  6.771s] TX  STRAIGHT(01)      value=-87
+[  6.879s] TX  TURN(02)          value=0
+[  6.881s] TX  STRAIGHT(01)      value=-87
+[  6.882s] TGT green:2 x=583.9 y=717.4 dx=-56.1 dy=+87.4
+[  6.970s] TX  TURN(02)          value=0
+[  6.972s] TX  STRAIGHT(01)      value=-87
+[  6.974s] TGT green:2 x=588.2 y=718.0 dx=-51.8 dy=+88.0
+[  7.082s] TX  STOP(08)          value=0
+[  7.083s] TGT green:2 x=585.5 y=671.1 dx=-54.5 dy=+41.1
+[  7.167s] TX  STOP(08)          value=0
+[  7.169s] TGT green:2 x=590.8 y=627.9 dx=-49.2 dy=-2.1
+[  7.272s] TX  TURN(02)          value=0
+[  7.275s] TX  STRAIGHT(01)      value=45
+[  7.276s] TGT green:2 x=596.4 y=584.0 dx=-43.6 dy=-46.0
+[  7.372s] TX  TURN(02)          value=0
+[  7.375s] TX  STRAIGHT(01)      value=78
+[  7.376s] TGT green:2 x=600.9 y=551.1 dx=-39.1 dy=-78.9
+[  7.468s] TX  TURN(02)          value=0
+[  7.470s] TX  STRAIGHT(01)      value=95
+[  7.472s] TGT green:2 x=605.9 y=534.7 dx=-34.1 dy=-95.3
+[  7.571s] TX  TURN(02)          value=0
+[  7.573s] TX  STRAIGHT(01)      value=78
+[  7.574s] TGT green:2 x=606.7 y=551.1 dx=-33.3 dy=-78.9
+[  7.667s] TX  TURN(02)          value=0
+[  7.670s] TX  STRAIGHT(01)      value=49
+[  7.672s] TGT green:2 x=604.5 y=580.4 dx=-35.5 dy=-49.6
+[  7.676s] RX  ANGLE             deg=336
+[  7.771s] TX  STOP(08)          value=0
+[  7.774s] TGT green:2 x=605.3 y=620.5 dx=-34.7 dy=-9.5
+[  7.874s] TX  STOP(08)          value=0
+[  7.877s] TGT green:2 x=603.4 y=665.7 dx=-36.6 dy=+35.7
+[  7.984s] TX  TURN(02)          value=0
+[  7.986s] TX  STRAIGHT(01)      value=-86
+[  7.988s] TGT green:2 x=598.7 y=716.3 dx=-41.3 dy=+86.3
+[  8.038s] RX  ANGLE             deg=335
+[  8.083s] TX  TURN(02)          value=0
+[  8.087s] TGT green:2 x=595.9 y=718.1 dx=-44.1 dy=+88.1
+[  8.088s] TX  STRAIGHT(01)      value=-88
+[  8.180s] TX  TURN(02)          value=0
+[  8.182s] TX  STRAIGHT(01)      value=-87
+[  8.184s] TGT green:2 x=591.8 y=717.5 dx=-48.2 dy=+87.5
+[  8.280s] TX  TURN(02)          value=0
+[  8.282s] TX  STRAIGHT(01)      value=-88
+[  8.283s] TGT green:2 x=580.6 y=718.1 dx=-59.4 dy=+88.1
+[  8.380s] TX  TURN(02)          value=-65
+[  8.382s] TX  STRAIGHT(01)      value=-86
+[  8.384s] TGT green:2 x=574.8 y=716.3 dx=-65.2 dy=+86.3
+[  8.480s] TX  STOP(08)          value=0
+[  8.482s] TGT green:2 x=580.1 y=665.9 dx=-59.9 dy=+35.9
+[  8.582s] TX  STOP(08)          value=0
+[  8.583s] TGT green:2 x=582.8 y=621.4 dx=-57.2 dy=-8.6
+[  8.681s] TX  TURN(02)          value=0
+[  8.682s] TX  STRAIGHT(01)      value=51
+[  8.682s] TGT green:2 x=589.2 y=578.6 dx=-50.8 dy=-51.4
+[  8.802s] TX  TURN(02)          value=0
+[  8.803s] TX  STRAIGHT(01)      value=84
+[  8.804s] TGT green:2 x=599.6 y=545.9 dx=-40.4 dy=-84.1
+[  8.881s] TX  TURN(02)          value=0
+[  8.882s] TX  STRAIGHT(01)      value=100
+[  8.991s] TX  TURN(02)          value=0
+[  8.992s] TX  STRAIGHT(01)      value=90
+[  8.992s] TGT green:2 x=602.0 y=539.0 dx=-38.0 dy=-91.0
+[  9.094s] TX  TURN(02)          value=0
+[  9.095s] TX  STRAIGHT(01)      value=57
+[  9.096s] TGT green:2 x=603.9 y=572.7 dx=-36.1 dy=-57.3
+[  9.171s] TX  STOP(08)          value=0
+[  9.269s] TX  STOP(08)          value=0
+[  9.273s] TGT green:2 x=599.9 y=663.0 dx=-40.1 dy=+33.0
+[  9.382s] TX  TURN(02)          value=0
+[  9.386s] TGT green:2 x=594.1 y=716.8 dx=-45.9 dy=+86.8
+[  9.388s] TX  STRAIGHT(01)      value=-86
+[  9.484s] TX  TURN(02)          value=0
+[  9.488s] TX  STRAIGHT(01)      value=-87
+[  9.491s] TGT green:2 x=591.6 y=717.5 dx=-48.4 dy=+87.5
+[  9.581s] TX  TURN(02)          value=0
+[  9.587s] TX  STRAIGHT(01)      value=-87
+[  9.589s] TGT green:2 x=588.0 y=717.5 dx=-52.0 dy=+87.5
+[  9.682s] TX  TURN(02)          value=0
+[  9.686s] TX  STRAIGHT(01)      value=-87
+[  9.687s] TGT green:2 x=585.4 y=717.3 dx=-54.6 dy=+87.3
+[  9.782s] TX  TURN(02)          value=0
+[  9.786s] TX  STRAIGHT(01)      value=-87
+[  9.787s] TGT green:2 x=583.5 y=718.0 dx=-56.5 dy=+88.0
+[  9.904s] TX  STOP(08)          value=0
+[  9.909s] TGT green:2 x=583.7 y=674.4 dx=-56.3 dy=+44.4
+[  9.981s] TX  STOP(08)          value=0
+[ 10.085s] TX  TURN(02)          value=0
+[ 10.087s] TX  STRAIGHT(01)      value=47
+[ 10.089s] TGT green:2 x=592.3 y=582.2 dx=-47.7 dy=-47.8
+[ 10.184s] TX  TURN(02)          value=0
+[ 10.186s] TX  STRAIGHT(01)      value=83
+[ 10.187s] TGT green:2 x=599.3 y=546.7 dx=-40.7 dy=-83.3
+[ 10.285s] TX  TURN(02)          value=0
+[ 10.287s] TX  STRAIGHT(01)      value=103
+[ 10.288s] TGT green:2 x=605.0 y=526.1 dx=-35.0 dy=-103.9
+[ 10.388s] TX  TURN(02)          value=0
+[ 10.389s] TX  STRAIGHT(01)      value=92
+[ 10.389s] TGT green:2 x=604.7 y=537.1 dx=-35.3 dy=-92.9
+[ 10.516s] TX  TURN(02)          value=0
+[ 10.517s] TX  STRAIGHT(01)      value=65
+[ 10.518s] TGT green:2 x=605.2 y=564.7 dx=-34.8 dy=-65.3
+[ 10.581s] TX  STOP(08)          value=0
+[ 10.617s] RX  ANGLE             deg=336
+[ 10.677s] RX  ANGLE             deg=335
+[ 10.679s] TX  STOP(08)          value=0
+[ 10.680s] TGT green:2 x=607.5 y=650.8 dx=-32.5 dy=+20.8
+[ 10.696s] RX  ANGLE             deg=336
+[ 10.804s] TX  TURN(02)          value=0
+[ 10.806s] TX  STRAIGHT(01)      value=-85
+[ 10.808s] TGT green:2 x=602.5 y=715.3 dx=-37.5 dy=+85.3
+[ 10.877s] TX  TURN(02)          value=0
+[ 10.880s] TX  STRAIGHT(01)      value=-87
+[ 10.917s] RX  ANGLE             deg=335
+[ 10.989s] TX  TURN(02)          value=0
+[ 10.991s] TX  STRAIGHT(01)      value=-87
+[ 10.992s] TGT green:2 x=599.7 y=717.5 dx=-40.3 dy=+87.5
+[ 11.099s] TX  TURN(02)          value=0
+[ 11.101s] TGT green:2 x=596.7 y=718.1 dx=-43.3 dy=+88.1
+[ 11.102s] TX  STRAIGHT(01)      value=-88
+[ 11.197s] TX  TURN(02)          value=0
+[ 11.198s] TGT green:2 x=589.8 y=718.0 dx=-50.2 dy=+88.0
+[ 11.200s] TX  STRAIGHT(01)      value=-87
+[ 11.275s] TX  TURN(02)          value=0
+[ 11.277s] TX  STRAIGHT(01)      value=-49
+[ 11.278s] TGT green:2 x=584.2 y=680.0 dx=-55.8 dy=+50.0
+[ 11.390s] TX  STOP(08)          value=0
+[ 11.393s] TGT green:2 x=588.3 y=629.8 dx=-51.7 dy=-0.2
+[ 11.472s] TX  STOP(08)          value=0
+[ 11.475s] TGT green:2 x=592.7 y=586.8 dx=-47.3 dy=-43.2
+[ 11.581s] TX  TURN(02)          value=0
+[ 11.583s] TX  STRAIGHT(01)      value=82
+[ 11.585s] TGT green:2 x=598.5 y=547.5 dx=-41.5 dy=-82.5
+[ 11.681s] TX  TURN(02)          value=0
+[ 11.684s] TX  STRAIGHT(01)      value=113
+[ 11.685s] TGT green:2 x=604.6 y=516.4 dx=-35.4 dy=-113.6
+[ 11.782s] TX  TURN(02)          value=0
+[ 11.783s] TX  STRAIGHT(01)      value=192
+[ 11.785s] TGT green:2 x=607.5 y=501.9 dx=-32.5 dy=-128.1
+[ 11.880s] TX  TURN(02)          value=0
+[ 11.881s] TGT green:2 x=614.3 y=511.6 dx=-25.7 dy=-118.4
+[ 11.883s] TX  STRAIGHT(01)      value=118
+[ 11.917s] RX  ANGLE             deg=336
+[ 11.980s] TX  TURN(02)          value=0
+[ 11.982s] TX  STRAIGHT(01)      value=89
+[ 11.983s] TGT green:2 x=620.7 y=540.2 dx=-19.3 dy=-89.8
+[ 12.084s] TX  TURN(02)          value=0
+[ 12.086s] TX  STRAIGHT(01)      value=48
+[ 12.088s] TGT green:2 x=618.9 y=581.3 dx=-21.1 dy=-48.7
+[ 12.181s] TX  STOP(08)          value=0
+[ 12.184s] TGT green:2 x=614.5 y=631.4 dx=-25.5 dy=+1.4
+[ 12.279s] TX  TURN(02)          value=0
+[ 12.281s] TX  STRAIGHT(01)      value=-59
+[ 12.283s] TGT green:2 x=615.5 y=689.6 dx=-24.5 dy=+59.6
+[ 12.381s] TX  TURN(02)          value=0
+[ 12.384s] TX  STRAIGHT(01)      value=-88
+[ 12.386s] TGT green:2 x=614.6 y=718.1 dx=-25.4 dy=+88.1
+[ 12.482s] TX  TURN(02)          value=0
+[ 12.485s] TX  STRAIGHT(01)      value=-88
+[ 12.486s] TGT green:2 x=615.8 y=718.1 dx=-24.2 dy=+88.1
+[ 12.556s] RX  ANGLE             deg=335
+[ 12.584s] TX  TURN(02)          value=0
+[ 12.586s] TX  STRAIGHT(01)      value=-87
+[ 12.588s] TGT green:2 x=610.3 y=717.5 dx=-29.7 dy=+87.5
+[ 12.684s] TX  TURN(02)          value=0
+[ 12.686s] TX  STRAIGHT(01)      value=-88
+[ 12.688s] TGT green:2 x=609.4 y=718.0 dx=-30.6 dy=+88.0
+[ 12.796s] TX  TURN(02)          value=0
+[ 12.798s] TX  STRAIGHT(01)      value=-50
+[ 12.799s] TGT green:2 x=603.5 y=680.0 dx=-36.5 dy=+50.0
+[ 12.881s] TX  STOP(08)          value=0
+[ 12.884s] TGT green:2 x=603.5 y=631.6 dx=-36.5 dy=+1.6
+[ 13.012s] TX  STOP(08)          value=0
+[ 13.016s] TGT green:2 x=607.6 y=589.3 dx=-32.4 dy=-40.7
+[ 13.085s] TX  TURN(02)          value=0
+[ 13.087s] TX  STRAIGHT(01)      value=82
+[ 13.178s] RX  ANGLE             deg=336
+[ 13.200s] TX  TURN(02)          value=0
+[ 13.202s] TX  STRAIGHT(01)      value=109
+[ 13.203s] TGT green:2 x=621.3 y=520.0 dx=-18.7 dy=-110.0
+[ 13.284s] TX  TURN(02)          value=0
+[ 13.287s] TX  STRAIGHT(01)      value=184
+[ 13.288s] TGT green:2 x=626.5 y=507.0 dx=-13.5 dy=-123.0
+[ 13.384s] TX  TURN(02)          value=0
+[ 13.387s] TX  STRAIGHT(01)      value=107
+[ 13.388s] TGT green:2 x=643.4 y=522.7 dx=+3.4 dy=-107.3
+[ 13.396s] RX  ANGLE             deg=337
+[ 13.484s] TX  TURN(02)          value=0
+[ 13.485s] TX  STRAIGHT(01)      value=77
+[ 13.487s] TGT green:2 x=650.2 y=552.0 dx=+10.2 dy=-78.0
+[ 13.585s] TX  STOP(08)          value=0
+[ 13.587s] TGT green:2 x=651.6 y=599.7 dx=+11.6 dy=-30.3
+[ 13.683s] TX  STOP(08)          value=0
+[ 13.687s] TGT green:2 x=651.9 y=648.0 dx=+11.9 dy=+18.0
+[ 13.794s] TX  TURN(02)          value=0
+[ 13.803s] TGT green:2 x=655.6 y=713.6 dx=+15.6 dy=+83.6
+[ 13.804s] TX  STRAIGHT(01)      value=-83
+[ 13.897s] TX  TURN(02)          value=0
+[ 13.898s] TX  STRAIGHT(01)      value=-86
+[ 13.899s] TGT green:2 x=660.3 y=716.8 dx=+20.3 dy=+86.8
+[ 13.987s] TX  TURN(02)          value=0
+[ 13.987s] TX  STRAIGHT(01)      value=-88
+[ 13.988s] TGT green:2 x=663.1 y=718.1 dx=+23.1 dy=+88.1
+[ 14.078s] RX  ANGLE             deg=336
+[ 14.090s] TX  TURN(02)          value=0
+[ 14.091s] TX  STRAIGHT(01)      value=-87
+[ 14.094s] TGT green:2 x=651.7 y=717.4 dx=+11.7 dy=+87.4
+[ 14.189s] TX  TURN(02)          value=0
+[ 14.191s] TX  STRAIGHT(01)      value=-83
+[ 14.193s] TGT green:2 x=649.6 y=713.3 dx=+9.6 dy=+83.3
+[ 14.287s] TX  STOP(08)          value=0
+[ 14.290s] TGT green:2 x=643.6 y=649.9 dx=+3.6 dy=+19.9
+[ 14.385s] TX  STOP(08)          value=0
+[ 14.386s] TGT green:2 x=642.0 y=607.6 dx=+2.0 dy=-22.4
+[ 14.485s] TX  TURN(02)          value=0
+[ 14.486s] TX  STRAIGHT(01)      value=69
+[ 14.487s] TGT green:2 x=643.9 y=560.4 dx=+3.9 dy=-69.6
+[ 14.516s] RX  ANGLE             deg=337
+[ 14.570s] RX  ANGLE             deg=336
+[ 14.585s] TX  TURN(02)          value=0
+[ 14.587s] TX  STRAIGHT(01)      value=97
+[ 14.589s] TGT green:2 x=647.3 y=532.2 dx=+7.3 dy=-97.8
+[ 14.616s] RX  ANGLE             deg=337
+[ 14.688s] TX  TURN(02)          value=0
+[ 14.690s] TX  STRAIGHT(01)      value=109
+[ 14.691s] TGT green:2 x=657.8 y=520.0 dx=+17.8 dy=-110.0
+[ 14.791s] TX  TURN(02)          value=0
+[ 14.793s] TX  STRAIGHT(01)      value=96
+[ 14.793s] TGT green:2 x=657.4 y=533.1 dx=+17.4 dy=-96.9
+[ 14.889s] TX  TURN(02)          value=0
+[ 14.891s] TX  STRAIGHT(01)      value=66
+[ 14.891s] TGT green:2 x=662.4 y=563.5 dx=+22.4 dy=-66.5
+[ 14.994s] TX  STOP(08)          value=0
+[ 14.996s] TGT green:2 x=664.3 y=606.9 dx=+24.3 dy=-23.1
+[ 15.056s] RX  ANGLE             deg=338
+[ 15.090s] TX  STOP(08)          value=0
+[ 15.092s] TGT green:2 x=670.1 y=655.0 dx=+30.1 dy=+25.0
+[ 15.194s] TX  TURN(02)          value=0
+[ 15.195s] TX  STRAIGHT(01)      value=-85
+[ 15.195s] TGT green:2 x=676.2 y=715.8 dx=+36.2 dy=+85.8
+[ 15.297s] TX  TURN(02)          value=0
+[ 15.297s] TGT green:2 x=681.3 y=718.1 dx=+41.3 dy=+88.1
+[ 15.298s] TX  STRAIGHT(01)      value=-88
+[ 15.356s] RX  ANGLE             deg=337
+[ 15.390s] TX  TURN(02)          value=0
+[ 15.391s] TX  STRAIGHT(01)      value=-89
+[ 15.391s] TGT green:2 x=689.3 y=719.0 dx=+49.3 dy=+89.0
+[ 15.496s] TX  TURN(02)          value=0
+[ 15.498s] TX  STRAIGHT(01)      value=-88
+[ 15.500s] TGT green:2 x=674.1 y=718.8 dx=+34.1 dy=+88.8
+[ 15.597s] TX  TURN(02)          value=0
+[ 15.599s] TX  STRAIGHT(01)      value=-86
+[ 15.600s] TGT green:2 x=664.3 y=716.9 dx=+24.3 dy=+86.9
+[ 15.667s] RX  ANGLE             deg=336
+[ 15.682s] TX  TURN(02)          value=0
+[ 15.684s] TX  STRAIGHT(01)      value=-49
+[ 15.688s] TGT green:2 x=658.8 y=679.1 dx=+18.8 dy=+49.1
+[ 15.780s] TX  STOP(08)          value=0
+[ 15.783s] TGT green:2 x=653.4 y=626.3 dx=+13.4 dy=-3.7
+[ 15.891s] TX  TURN(02)          value=0
+[ 15.892s] TX  STRAIGHT(01)      value=46
+[ 15.895s] TGT green:2 x=651.3 y=583.1 dx=+11.3 dy=-46.9
+[ 15.977s] TX  TURN(02)          value=0
+[ 15.979s] TX  STRAIGHT(01)      value=87
+[ 15.981s] TGT green:2 x=650.6 y=542.4 dx=+10.6 dy=-87.6
+[ 16.079s] TX  TURN(02)          value=0
+[ 16.082s] TX  STRAIGHT(01)      value=113
+[ 16.083s] TGT green:2 x=652.0 y=516.4 dx=+12.0 dy=-113.6
+[ 16.179s] TX  TURN(02)          value=0
+[ 16.182s] TX  STRAIGHT(01)      value=110
+[ 16.183s] TGT green:2 x=648.9 y=519.1 dx=+8.9 dy=-110.9
+[ 16.280s] TX  TURN(02)          value=0
+[ 16.282s] TX  STRAIGHT(01)      value=79
+[ 16.283s] TGT green:2 x=649.8 y=550.2 dx=+9.8 dy=-79.8
+[ 16.328s] RX  ANGLE             deg=337
+[ 16.390s] TX  STOP(08)          value=0
+[ 16.391s] TGT green:2 x=649.8 y=589.4 dx=+9.8 dy=-40.6
+[ 16.480s] TX  STOP(08)          value=0
+[ 16.483s] TGT green:2 x=653.9 y=633.7 dx=+13.9 dy=+3.7
+[ 16.595s] TX  TURN(02)          value=0
+[ 16.597s] TX  STRAIGHT(01)      value=-63
+[ 16.598s] TGT green:2 x=661.4 y=693.7 dx=+21.4 dy=+63.7
+[ 16.675s] TX  TURN(02)          value=0
+[ 16.677s] TX  STRAIGHT(01)      value=-86
+[ 16.679s] TGT green:2 x=664.9 y=716.9 dx=+24.9 dy=+86.9
+[ 16.782s] TX  TURN(02)          value=0
+[ 16.783s] TX  STRAIGHT(01)      value=-87
+[ 16.785s] TGT green:2 x=668.7 y=717.5 dx=+28.7 dy=+87.5
+[ 16.869s] RX  ANGLE             deg=336
+[ 16.881s] TX  TURN(02)          value=0
+[ 16.883s] TX  STRAIGHT(01)      value=-87
+[ 16.884s] TGT green:2 x=660.7 y=717.4 dx=+20.7 dy=+87.4
+[ 16.994s] TX  TURN(02)          value=0
+[ 16.996s] TX  STRAIGHT(01)      value=-83
+[ 16.997s] TGT green:2 x=652.0 y=713.5 dx=+12.0 dy=+83.5
+[ 17.093s] TX  STOP(08)          value=0
+[ 17.094s] TGT green:2 x=646.9 y=657.8 dx=+6.9 dy=+27.8
+[ 17.172s] RX  ANGLE             deg=335
+[ 17.193s] TX  STOP(08)          value=0
+[ 17.196s] TGT green:2 x=641.2 y=611.5 dx=+1.2 dy=-18.5
+[ 17.296s] TX  TURN(02)          value=0
+[ 17.297s] TGT green:2 x=636.0 y=568.1 dx=-4.0 dy=-61.9
+[ 17.308s] TX  STRAIGHT(01)      value=61
+[ 17.394s] TX  TURN(02)          value=0
+[ 17.396s] TX  STRAIGHT(01)      value=95
+[ 17.397s] TGT green:2 x=624.9 y=534.2 dx=-15.1 dy=-95.8
+[ 17.494s] TX  TURN(02)          value=0
+[ 17.496s] TX  STRAIGHT(01)      value=110
+[ 17.498s] TGT green:2 x=624.9 y=519.1 dx=-15.1 dy=-110.9
+[ 17.595s] TX  TURN(02)          value=0
+[ 17.597s] TX  STRAIGHT(01)      value=102
+[ 17.598s] TGT green:2 x=608.0 y=527.7 dx=-32.0 dy=-102.3
+[ 17.695s] TX  TURN(02)          value=0
+[ 17.698s] TX  STRAIGHT(01)      value=68
+[ 17.700s] TGT green:2 x=605.1 y=561.7 dx=-34.9 dy=-68.3
+[ 17.792s] TX  STOP(08)          value=0
+[ 17.795s] TGT green:2 x=605.1 y=603.2 dx=-34.9 dy=-26.8
+[ 17.894s] TX  STOP(08)          value=0
+[ 17.898s] TGT green:2 x=606.6 y=650.8 dx=-33.4 dy=+20.8
+[ 17.994s] TX  TURN(02)          value=0
+[ 17.997s] TX  STRAIGHT(01)      value=-85
+[ 17.998s] TGT green:2 x=608.0 y=715.2 dx=-32.0 dy=+85.2
+[ 18.094s] TX  TURN(02)          value=0
+[ 18.097s] TX  STRAIGHT(01)      value=-86
+[ 18.099s] TGT green:2 x=609.9 y=716.9 dx=-30.1 dy=+86.9
+[ 18.191s] TX  TURN(02)          value=0
+[ 18.194s] TX  STRAIGHT(01)      value=-88
+[ 18.196s] TGT green:2 x=612.1 y=718.1 dx=-27.9 dy=+88.1
+[ 18.299s] TX  TURN(02)          value=0
+[ 18.303s] TX  STRAIGHT(01)      value=-87
+[ 18.304s] TGT green:2 x=612.4 y=718.0 dx=-27.6 dy=+88.0
+[ 18.396s] TX  TURN(02)          value=0
+[ 18.398s] TX  STRAIGHT(01)      value=-86
+[ 18.399s] TGT green:2 x=605.0 y=716.4 dx=-35.0 dy=+86.4
+[ 18.447s] RX  ANGLE             deg=334
+[ 18.492s] TX  STOP(08)          value=0
+[ 18.496s] TGT green:2 x=604.1 y=671.5 dx=-35.9 dy=+41.5
+[ 18.591s] TX  STOP(08)          value=0
+[ 18.594s] TGT green:2 x=600.1 y=621.4 dx=-39.9 dy=-8.6
+[ 18.705s] TX  TURN(02)          value=0
+[ 18.708s] TX  STRAIGHT(01)      value=51
+[ 18.710s] TGT green:2 x=595.7 y=578.7 dx=-44.3 dy=-51.3
+[ 18.726s] RX  ANGLE             deg=333
+[ 18.793s] TX  TURN(02)          value=0
+[ 18.796s] TX  STRAIGHT(01)      value=85
+[ 18.797s] TGT green:2 x=587.4 y=544.4 dx=-52.6 dy=-85.6
+[ 18.902s] TX  TURN(02)          value=0
+[ 18.904s] TX  STRAIGHT(01)      value=101
+[ 18.905s] TGT green:2 x=580.5 y=528.4 dx=-59.5 dy=-101.6
+[ 18.986s] TX  TURN(02)          value=-71
+[ 18.987s] TX  STRAIGHT(01)      value=96
+[ 18.989s] TGT green:2 x=568.1 y=533.3 dx=-71.9 dy=-96.7
+[ 19.066s] RX  ANGLE             deg=334
+[ 19.093s] TX  TURN(02)          value=-72
+[ 19.094s] TX  STRAIGHT(01)      value=63
+[ 19.096s] TGT green:2 x=568.0 y=566.8 dx=-72.0 dy=-63.2
+[ 19.191s] TX  STOP(08)          value=0
+[ 19.192s] TGT green:2 x=571.1 y=605.2 dx=-68.9 dy=-24.8
+[ 19.293s] TX  STOP(08)          value=0
+[ 19.296s] TGT green:2 x=576.4 y=649.9 dx=-63.6 dy=+19.9
+[ 19.306s] RX  ANGLE             deg=335
+[ 19.395s] TX  TURN(02)          value=0
+[ 19.396s] TX  STRAIGHT(01)      value=-84
+[ 19.398s] TGT green:2 x=583.8 y=714.4 dx=-56.2 dy=+84.4
+[ 19.510s] TX  TURN(02)          value=0
+[ 19.512s] TX  STRAIGHT(01)      value=-87
+[ 19.513s] TGT green:2 x=586.1 y=717.5 dx=-53.9 dy=+87.5
+[ 19.586s] RX  ANGLE             deg=334
+[ 19.590s] TX  TURN(02)          value=0
+[ 19.592s] TX  STRAIGHT(01)      value=-88
+[ 19.594s] TGT green:2 x=585.4 y=718.1 dx=-54.6 dy=+88.1
+[ 19.695s] TX  TURN(02)          value=0
+[ 19.697s] TX  STRAIGHT(01)      value=-87
+[ 19.698s] TGT green:2 x=579.4 y=717.3 dx=-60.6 dy=+87.3
+[ 19.795s] TX  TURN(02)          value=0
+[ 19.797s] TX  STRAIGHT(01)      value=-88
+[ 19.798s] TGT green:2 x=579.0 y=718.0 dx=-61.0 dy=+88.0
+[ 19.896s] TX  STOP(08)          value=0
+[ 19.898s] TGT green:2 x=581.6 y=664.7 dx=-58.4 dy=+34.7
+[ 19.968s] RX  ANGLE             deg=333
+[ 19.991s] TX  STOP(08)          value=0
+[ 19.994s] TGT green:2 x=579.1 y=619.7 dx=-60.9 dy=-10.3
+[ 20.091s] TX  TURN(02)          value=0
+[ 20.093s] TX  STRAIGHT(01)      value=53
+[ 20.094s] TGT green:2 x=576.7 y=576.3 dx=-63.3 dy=-53.7
+[ 20.168s] RX  ANGLE             deg=332
+[ 20.193s] TX  TURN(02)          value=-70
+[ 20.195s] TX  STRAIGHT(01)      value=84
+[ 20.196s] TGT green:2 x=570.0 y=545.1 dx=-70.0 dy=-84.9
+[ 20.293s] TX  TURN(02)          value=-77
+[ 20.295s] TX  STRAIGHT(01)      value=103
+[ 20.296s] TGT green:2 x=562.3 y=526.1 dx=-77.7 dy=-103.9
+[ 20.348s] RX  ANGLE             deg=333
+[ 20.396s] TX  TURN(02)          value=-95
+[ 20.398s] TX  STRAIGHT(01)      value=90
+[ 20.399s] TGT green:2 x=544.5 y=539.2 dx=-95.5 dy=-90.8
+[ 20.507s] TX  TURN(02)          value=-90
+[ 20.508s] TGT green:2 x=549.2 y=569.0 dx=-90.8 dy=-61.0
+[ 20.509s] TX  STRAIGHT(01)      value=60
+[ 20.526s] RX  ANGLE             deg=334
+[ 20.581s] TX  STOP(08)          value=0
+[ 20.647s] RX  ANGLE             deg=335
+[ 20.682s] TX  STOP(08)          value=0
+[ 20.686s] TGT green:2 x=568.4 y=655.0 dx=-71.6 dy=+25.0
+[ 20.727s] RX  ANGLE             deg=336
+[ 20.781s] TX  TURN(02)          value=0
+[ 20.782s] TX  STRAIGHT(01)      value=-84
+[ 20.783s] TGT green:2 x=585.1 y=714.7 dx=-54.9 dy=+84.7
+[ 20.898s] TX  TURN(02)          value=0
+[ 20.899s] TX  STRAIGHT(01)      value=-88
+[ 20.900s] TGT green:2 x=612.8 y=718.1 dx=-27.2 dy=+88.1
+[ 20.973s] TX  TURN(02)          value=0
+[ 20.974s] TX  STRAIGHT(01)      value=-88
+[ 21.026s] RX  ANGLE             deg=335
+[ 21.094s] TX  TURN(02)          value=0
+[ 21.095s] TX  STRAIGHT(01)      value=-88
+[ 21.096s] TGT green:2 x=611.4 y=718.1 dx=-28.6 dy=+88.1
+[ 21.178s] TX  TURN(02)          value=0
+[ 21.178s] TX  STRAIGHT(01)      value=-60
+[ 21.179s] TGT green:2 x=611.3 y=690.4 dx=-28.7 dy=+60.4
+[ 21.301s] TX  STOP(08)          value=0
+[ 21.302s] TGT green:2 x=608.4 y=635.1 dx=-31.6 dy=+5.1
+[ 21.379s] TX  STOP(08)          value=0
+[ 21.382s] TGT green:2 x=608.4 y=590.9 dx=-31.6 dy=-39.1
+[ 21.484s] TX  TURN(02)          value=0
+[ 21.486s] TX  STRAIGHT(01)      value=80
+[ 21.488s] TGT green:2 x=606.4 y=549.3 dx=-33.6 dy=-80.7
+[ 21.587s] TX  TURN(02)          value=0
+[ 21.590s] TX  STRAIGHT(01)      value=107
+[ 21.592s] TGT green:2 x=610.3 y=522.7 dx=-29.7 dy=-107.3
+[ 21.687s] RX  ANGLE             deg=334
+[ 21.694s] TX  TURN(02)          value=0
+[ 21.696s] TX  STRAIGHT(01)      value=118
+[ 21.697s] TGT green:2 x=614.7 y=511.7 dx=-25.3 dy=-118.3
+[ 21.707s] RX  ANGLE             deg=335
+[ 21.793s] TX  TURN(02)          value=0
+[ 21.795s] TX  STRAIGHT(01)      value=108
+[ 21.797s] TGT green:2 x=604.1 y=521.8 dx=-35.9 dy=-108.2
+[ 21.892s] TX  TURN(02)          value=0
+[ 21.896s] TX  STRAIGHT(01)      value=77
+[ 21.897s] TGT green:2 x=599.1 y=552.0 dx=-40.9 dy=-78.0
+[ 21.992s] TX  STOP(08)          value=0
+[ 21.997s] TGT green:2 x=596.7 y=593.1 dx=-43.3 dy=-36.9
+[ 22.092s] TX  STOP(08)          value=0
+[ 22.097s] TGT green:2 x=597.0 y=643.5 dx=-43.0 dy=+13.5
+[ 22.192s] TX  TURN(02)          value=0
+[ 22.196s] TX  STRAIGHT(01)      value=-75
+[ 22.198s] TGT green:2 x=599.5 y=705.0 dx=-40.5 dy=+75.0
+[ 22.294s] TX  TURN(02)          value=0
+[ 22.296s] TX  STRAIGHT(01)      value=-87
+[ 22.297s] TGT green:2 x=602.1 y=717.4 dx=-37.9 dy=+87.4
+[ 22.394s] TX  TURN(02)          value=0
+[ 22.396s] TX  STRAIGHT(01)      value=-88
+[ 22.397s] TGT green:2 x=603.4 y=718.1 dx=-36.6 dy=+88.1
+[ 22.494s] TX  TURN(02)          value=0
+[ 22.496s] TX  STRAIGHT(01)      value=-87
+[ 22.497s] TGT green:2 x=591.7 y=717.4 dx=-48.3 dy=+87.4
+[ 22.609s] RX  ANGLE             deg=334
+[ 22.611s] TX  TURN(02)          value=0
+[ 22.612s] TGT green:2 x=593.2 y=713.9 dx=-46.8 dy=+83.9
+[ 22.614s] TX  STRAIGHT(01)      value=-83
+[ 22.691s] TX  STOP(08)          value=0
+[ 22.694s] TGT green:2 x=590.5 y=653.6 dx=-49.5 dy=+23.6
+[ 22.784s] TX  STOP(08)          value=0
+[ 22.787s] TGT green:2 x=590.9 y=608.3 dx=-49.1 dy=-21.7
+[ 22.904s] TX  TURN(02)          value=0
+[ 22.908s] TX  STRAIGHT(01)      value=64
+[ 22.909s] TGT green:2 x=589.3 y=565.8 dx=-50.7 dy=-64.2
+[ 22.996s] TX  TURN(02)          value=0
+[ 22.996s] TGT green:2 x=588.3 y=533.3 dx=-51.7 dy=-96.7
+[ 22.997s] TX  STRAIGHT(01)      value=96
+[ 23.096s] TX  TURN(02)          value=0
+[ 23.097s] TX  STRAIGHT(01)      value=110
+[ 23.099s] TGT green:2 x=589.3 y=519.1 dx=-50.7 dy=-110.9
+[ 23.210s] TX  TURN(02)          value=0
+[ 23.212s] TX  STRAIGHT(01)      value=98
+[ 23.213s] TGT green:2 x=580.5 y=531.3 dx=-59.5 dy=-98.7
+[ 23.296s] TX  TURN(02)          value=0
+[ 23.297s] TX  STRAIGHT(01)      value=64
+[ 23.299s] TGT green:2 x=580.6 y=565.3 dx=-59.4 dy=-64.7
+[ 23.395s] TX  STOP(08)          value=0
+[ 23.397s] TGT green:2 x=578.9 y=607.6 dx=-61.1 dy=-22.4
+[ 23.446s] RX  ANGLE             deg=335
+[ 23.494s] TX  STOP(08)          value=0
+[ 23.499s] TGT green:2 x=580.5 y=653.4 dx=-59.5 dy=+23.4
+[ 23.595s] TX  TURN(02)          value=0
+[ 23.597s] TX  STRAIGHT(01)      value=-85
+[ 23.599s] TGT green:2 x=581.9 y=715.7 dx=-58.1 dy=+85.7
+[ 23.698s] TX  TURN(02)          value=0
+[ 23.700s] TX  STRAIGHT(01)      value=-86
+[ 23.701s] TGT green:2 x=583.3 y=717.0 dx=-56.7 dy=+87.0
+[ 23.794s] TX  TURN(02)          value=0
+[ 23.796s] TX  STRAIGHT(01)      value=-87
+[ 23.799s] TGT green:2 x=583.9 y=717.5 dx=-56.1 dy=+87.5
+[ 23.847s] RX  ANGLE             deg=334
+[ 23.901s] TX  TURN(02)          value=0
+[ 23.903s] TX  STRAIGHT(01)      value=-88
+[ 23.909s] TGT green:2 x=577.5 y=718.7 dx=-62.5 dy=+88.7
+[ 23.985s] TX  TURN(02)          value=0
+[ 23.985s] TX  STRAIGHT(01)      value=-87
+[ 24.113s] TX  STOP(08)          value=0
+[ 24.116s] TGT green:2 x=578.5 y=665.0 dx=-61.5 dy=+35.0
+[ 24.195s] TX  STOP(08)          value=0
+[ 24.197s] TX  STOP(08)          value=0
+[ 24.198s] ST  search/- tgt=- | 追踪超时，重新搜寻
+[ 24.199s] TX  CAMERA(04)        value=30
+[ 24.226s] RX  ANGLE             deg=333
+[ 24.608s] TX  STOP(08)          value=0
+[ 24.608s] ST  search/- tgt=- | 发现目标，停车分析画面
+[ 25.291s] TX  TURN_ANGLE(05)    value=360
+[ 25.366s] RX  ANGLE             deg=332
+[ 25.390s] RX  ANGLE             deg=331
+[ 25.406s] RX  ANGLE             deg=330
+[ 25.426s] RX  ANGLE             deg=328
+[ 25.446s] RX  ANGLE             deg=327
+[ 25.466s] RX  ANGLE             deg=325
+[ 25.485s] RX  ANGLE             deg=323
+[ 25.495s] TX  STOP(08)          value=0
+[ 25.506s] RX  ANGLE             deg=321
+[ 25.526s] RX  ANGLE             deg=319
+[ 25.546s] RX  ANGLE             deg=317
+[ 25.567s] RX  ANGLE             deg=316
+[ 25.586s] RX  ANGLE             deg=314
+[ 25.605s] RX  ANGLE             deg=313
+[ 25.626s] RX  ANGLE             deg=312
+[ 25.648s] RX  ANGLE             deg=311
+[ 25.667s] RX  ANGLE             deg=310
+[ 25.688s] RX  ANGLE             deg=309
+[ 25.725s] RX  ANGLE             deg=308
+[ 26.194s] TX  STOP(08)          value=0
+[ 26.197s] ST  track/- tgt=green:98 | 发现可用画面，停车进入追踪
+[ 26.198s] TGT green:98 x=301.9 y=537.0 dx=-338.1 dy=-93.0
+[ 26.296s] TX  STOP(08)          value=0
+[ 26.299s] TX  TURN_ANGLE(05)    value=-15
+[ 26.300s] ST  track/- tgt=green:98 | 先转向对准目标 (-15°)
+[ 26.301s] TGT green:98 x=301.4 y=537.3 dx=-338.6 dy=-92.7
+[ 26.396s] TGT green:98 x=301.1 y=537.9 dx=-338.9 dy=-92.1
+[ 26.405s] RX  ANGLE             deg=310
+[ 26.426s] RX  ANGLE             deg=311
+[ 26.446s] RX  ANGLE             deg=312
+[ 26.466s] RX  ANGLE             deg=314
+[ 26.486s] RX  ANGLE             deg=315
+[ 26.496s] TGT green:98 x=301.1 y=536.4 dx=-338.9 dy=-93.6
+[ 26.505s] RX  ANGLE             deg=317
+[ 26.526s] RX  ANGLE             deg=318
+[ 26.546s] RX  ANGLE             deg=319
+[ 26.567s] RX  ANGLE             deg=320
+[ 26.586s] RX  ANGLE             deg=321
+[ 26.594s] TX  STOP(08)          value=0
+[ 26.597s] ST  track/- tgt=green:98 | 转向完成，准备直行靠近
+[ 26.599s] TGT green:98 x=301.1 y=536.4 dx=-338.9 dy=-93.6
+[ 26.605s] RX  ANGLE             deg=322
+[ 26.667s] RX  ANGLE             deg=323
+[ 26.708s] TX  STOP(08)          value=0
+[ 26.711s] TGT green:98 x=164.5 y=559.3 dx=-475.5 dy=-70.7
+[ 26.793s] TX  STOP(08)          value=0
+[ 26.797s] TGT green:98 x=284.5 y=543.3 dx=-355.5 dy=-86.7
+[ 26.897s] TX  STOP(08)          value=0
+[ 26.900s] ST  track/- tgt=green:103 | 目标未确认，停车等新帧
+[ 26.901s] TGT green:103 x=697.1 y=517.3 dx=+57.1 dy=-112.7
+[ 26.997s] TX  STOP(08)          value=0
+[ 27.000s] TGT green:103 x=695.5 y=516.4 dx=+55.5 dy=-113.6
+[ 27.099s] TX  TURN(02)          value=0
+[ 27.102s] TX  STRAIGHT(01)      value=112
+[ 27.103s] ST  track/- tgt=green:103 | 追踪目标：前正后负、右正左负
+[ 27.105s] TGT green:103 x=696.0 y=517.3 dx=+56.0 dy=-112.7
+[ 27.196s] TX  TURN(02)          value=0
+[ 27.198s] TGT green:103 x=695.6 y=517.3 dx=+55.6 dy=-112.7
+[ 27.201s] TX  STRAIGHT(01)      value=112
+[ 27.311s] TX  TURN(02)          value=0
+[ 27.312s] TX  STRAIGHT(01)      value=113
+[ 27.312s] TGT green:103 x=696.0 y=516.4 dx=+56.0 dy=-113.6
+[ 27.396s] TX  TURN(02)          value=0
+[ 27.399s] TX  STRAIGHT(01)      value=104
+[ 27.401s] TGT green:103 x=700.8 y=525.4 dx=+60.8 dy=-104.6
+[ 27.425s] RX  ANGLE             deg=324
+[ 27.500s] TX  TURN(02)          value=73
+[ 27.503s] TX  STRAIGHT(01)      value=63
+[ 27.505s] TGT green:103 x=713.7 y=566.7 dx=+73.7 dy=-63.3
+[ 27.601s] TX  STOP(08)          value=0
+[ 27.606s] TGT green:103 x=720.9 y=604.6 dx=+80.9 dy=-25.4
+[ 27.647s] RX  ANGLE             deg=323
+[ 27.700s] TX  STOP(08)          value=0
+[ 27.703s] TGT green:103 x=730.5 y=648.0 dx=+90.5 dy=+18.0
+[ 27.792s] RX  ANGLE             deg=322
+[ 27.814s] TX  TURN(02)          value=82
+[ 27.815s] TX  STRAIGHT(01)      value=-67
+[ 27.815s] TGT green:103 x=722.6 y=697.7 dx=+82.6 dy=+67.7
+[ 27.898s] TX  TURN(02)          value=0
+[ 27.901s] TX  STRAIGHT(01)      value=-86
+[ 27.905s] TGT green:103 x=703.9 y=716.9 dx=+63.9 dy=+86.9
+[ 27.986s] RX  ANGLE             deg=321
+[ 28.001s] TX  TURN(02)          value=0
+[ 28.003s] TX  STRAIGHT(01)      value=-87
+[ 28.007s] TGT green:103 x=689.6 y=717.5 dx=+49.6 dy=+87.5
+[ 28.101s] TX  TURN(02)          value=0
+[ 28.102s] TX  STRAIGHT(01)      value=-87
+[ 28.103s] TGT green:103 x=684.8 y=717.5 dx=+44.8 dy=+87.5
+[ 28.197s] TX  TURN(02)          value=0
+[ 28.198s] TX  STRAIGHT(01)      value=-83
+[ 28.199s] TGT green:103 x=660.6 y=713.9 dx=+20.6 dy=+83.9
+[ 28.312s] TX  TURN(02)          value=0
+[ 28.313s] TX  STRAIGHT(01)      value=-51
+[ 28.314s] TGT green:103 x=653.3 y=681.9 dx=+13.3 dy=+51.9
+[ 28.396s] TX  STOP(08)          value=0
+[ 28.397s] TGT green:103 x=652.9 y=637.2 dx=+12.9 dy=+7.2
+[ 28.497s] TX  STOP(08)          value=0
+[ 28.498s] TGT green:103 x=652.5 y=592.4 dx=+12.5 dy=-37.6
+[ 28.505s] RX  ANGLE             deg=320
+[ 28.606s] TX  TURN(02)          value=0
+[ 28.607s] TX  STRAIGHT(01)      value=81
+[ 28.608s] TGT green:103 x=651.5 y=548.4 dx=+11.5 dy=-81.6
+[ 28.706s] TX  TURN(02)          value=0
+[ 28.707s] TX  STRAIGHT(01)      value=109
+[ 28.708s] TGT green:103 x=644.3 y=520.9 dx=+4.3 dy=-109.1
+[ 28.802s] TX  TURN(02)          value=0
+[ 28.803s] TX  STRAIGHT(01)      value=184
+[ 28.803s] TGT green:103 x=634.8 y=506.7 dx=-5.2 dy=-123.3
+[ 28.903s] TX  TURN(02)          value=0
+[ 28.924s] TX  STRAIGHT(01)      value=117
+[ 28.926s] TGT green:103 x=631.8 y=512.3 dx=-8.2 dy=-117.7
+[ 28.946s] RX  ANGLE             deg=321
+[ 28.995s] TX  TURN(02)          value=0
+[ 28.998s] TX  STRAIGHT(01)      value=77
+[ 29.097s] TX  STOP(08)          value=0
+[ 29.101s] TGT green:103 x=648.1 y=592.4 dx=+8.1 dy=-37.6
+[ 29.197s] TX  STOP(08)          value=0
+[ 29.201s] TGT green:103 x=655.0 y=641.0 dx=+15.0 dy=+11.0
+[ 29.305s] RX  ANGLE             deg=320
+[ 29.310s] TX  TURN(02)          value=0
+[ 29.312s] TX  STRAIGHT(01)      value=-67
+[ 29.313s] TGT green:103 x=657.1 y=697.6 dx=+17.1 dy=+67.6
+[ 29.405s] TX  TURN(02)          value=0
+[ 29.407s] TX  STRAIGHT(01)      value=-87
+[ 29.408s] TGT green:103 x=650.1 y=717.5 dx=+10.1 dy=+87.5
+[ 29.499s] TX  TURN(02)          value=0
+[ 29.501s] TX  STRAIGHT(01)      value=-89
+[ 29.503s] TGT green:103 x=638.9 y=719.0 dx=-1.1 dy=+89.0
+[ 29.600s] TX  TURN(02)          value=0
+[ 29.602s] TX  STRAIGHT(01)      value=-88
+[ 29.603s] TGT green:103 x=637.0 y=718.1 dx=-3.0 dy=+88.1
+[ 29.700s] TX  TURN(02)          value=0
+[ 29.702s] TX  STRAIGHT(01)      value=-82
+[ 29.703s] TGT green:103 x=641.0 y=712.8 dx=+1.0 dy=+82.8
+[ 29.817s] TX  STOP(08)          value=0
+[ 29.819s] TGT green:103 x=644.5 y=670.4 dx=+4.5 dy=+40.4
+[ 29.901s] TX  STOP(08)          value=0
+[ 29.904s] TGT green:103 x=647.3 y=624.5 dx=+7.3 dy=-5.5
+[ 30.003s] TX  TURN(02)          value=0
+[ 30.006s] TX  STRAIGHT(01)      value=52
+[ 30.007s] TGT green:103 x=647.5 y=577.8 dx=+7.5 dy=-52.2
+[ 30.066s] RX  ANGLE             deg=319
+[ 30.103s] TX  TURN(02)          value=0
+[ 30.105s] TX  STRAIGHT(01)      value=84
+[ 30.107s] TGT green:103 x=639.3 y=545.9 dx=-0.7 dy=-84.1
+[ 30.166s] RX  ANGLE             deg=320
+[ 30.203s] TX  TURN(02)          value=0
+[ 30.205s] TX  STRAIGHT(01)      value=104
+[ 30.207s] TGT green:103 x=628.0 y=525.4 dx=-12.0 dy=-104.6
+[ 30.303s] TX  TURN(02)          value=0
+[ 30.306s] TX  STRAIGHT(01)      value=101
+[ 30.307s] TGT green:103 x=623.5 y=528.4 dx=-16.5 dy=-101.6
+[ 30.413s] TX  TURN(02)          value=0
+[ 30.416s] TX  STRAIGHT(01)      value=56
+[ 30.417s] TGT green:103 x=635.0 y=573.7 dx=-5.0 dy=-56.3
+[ 30.465s] RX  ANGLE             deg=321
+[ 30.500s] TX  STOP(08)          value=0
+[ 30.504s] TGT green:103 x=642.2 y=611.5 dx=+2.2 dy=-18.5
+[ 30.547s] RX  ANGLE             deg=320
+[ 30.595s] TX  STOP(08)          value=0
+[ 30.597s] TGT green:103 x=647.6 y=663.6 dx=+7.6 dy=+33.6
+[ 30.696s] TX  TURN(02)          value=0
+[ 30.698s] TGT green:103 x=644.6 y=710.0 dx=+4.6 dy=+80.0
+[ 30.700s] TX  STRAIGHT(01)      value=-80
+[ 30.796s] TX  TURN(02)          value=0
+[ 30.798s] TGT green:103 x=635.4 y=719.0 dx=-4.6 dy=+89.0
+[ 30.799s] TX  STRAIGHT(01)      value=-89
+[ 30.825s] RX  ANGLE             deg=319
+[ 30.898s] TX  TURN(02)          value=0
+[ 30.899s] TGT green:103 x=621.7 y=717.5 dx=-18.3 dy=+87.5
+[ 30.901s] TX  STRAIGHT(01)      value=-87
+[ 30.996s] TX  TURN(02)          value=0
+[ 30.999s] TX  STRAIGHT(01)      value=-86
+[ 31.000s] TGT green:103 x=617.4 y=716.4 dx=-22.6 dy=+86.4
+[ 31.117s] TX  TURN(02)          value=0
+[ 31.117s] TX  STRAIGHT(01)      value=-84
+[ 31.118s] TGT green:103 x=614.9 y=714.8 dx=-25.1 dy=+84.8
+[ 31.201s] TX  TURN(02)          value=0
+[ 31.203s] TGT green:103 x=618.1 y=682.8 dx=-21.9 dy=+52.8
+[ 31.205s] TX  STRAIGHT(01)      value=-52
+[ 31.293s] TX  STOP(08)          value=0
+[ 31.296s] TGT green:103 x=621.1 y=635.3 dx=-18.9 dy=+5.3
+[ 31.392s] TX  STOP(08)          value=0
+[ 31.396s] TGT green:103 x=624.3 y=592.7 dx=-15.7 dy=-37.3
+[ 31.493s] TX  TURN(02)          value=0
+[ 31.496s] TX  STRAIGHT(01)      value=81
+[ 31.497s] RX  ANGLE             deg=318
+[ 31.498s] TGT green:103 x=620.8 y=548.4 dx=-19.2 dy=-81.6
+[ 31.592s] TX  TURN(02)          value=0
+[ 31.594s] TX  STRAIGHT(01)      value=108
+[ 31.596s] TGT green:103 x=609.1 y=521.9 dx=-30.9 dy=-108.1
+[ 31.656s] RX  ANGLE             deg=319
+[ 31.694s] TX  TURN(02)          value=0
+[ 31.696s] TX  STRAIGHT(01)      value=180
+[ 31.698s] TGT green:103 x=599.3 y=509.7 dx=-40.7 dy=-120.3
+[ 31.805s] TX  TURN(02)          value=0
+[ 31.809s] TX  STRAIGHT(01)      value=117
+[ 31.810s] TGT green:103 x=603.6 y=512.3 dx=-36.4 dy=-117.7
+[ 31.896s] TX  TURN(02)          value=0
+[ 31.898s] TGT green:103 x=613.7 y=552.0 dx=-26.3 dy=-78.0
+[ 31.899s] TX  STRAIGHT(01)      value=77
+[ 31.935s] RX  ANGLE             deg=320
+[ 32.009s] TX  STOP(08)          value=0
+[ 32.010s] TGT green:103 x=618.4 y=593.8 dx=-21.6 dy=-36.2
+[ 32.089s] TX  STOP(08)          value=0
+[ 32.091s] TGT green:103 x=623.6 y=645.3 dx=-16.4 dy=+15.3
+[ 32.193s] TX  TURN(02)          value=0
+[ 32.195s] TX  STRAIGHT(01)      value=-71
+[ 32.195s] TGT green:103 x=625.9 y=701.1 dx=-14.1 dy=+71.1
+[ 32.214s] RX  ANGLE             deg=319
+[ 32.313s] TX  TURN(02)          value=0
+[ 32.314s] TX  STRAIGHT(01)      value=-89
+[ 32.315s] TGT green:103 x=623.5 y=719.0 dx=-16.5 dy=+89.0
+[ 32.396s] TX  TURN(02)          value=0
+[ 32.396s] TX  STRAIGHT(01)      value=-87
+[ 32.397s] TGT green:103 x=614.3 y=717.5 dx=-25.7 dy=+87.5
+[ 32.494s] TX  TURN(02)          value=0
+[ 32.496s] TX  STRAIGHT(01)      value=-86
+[ 32.499s] TGT green:103 x=601.9 y=716.4 dx=-38.1 dy=+86.4
+[ 32.593s] TX  TURN(02)          value=0
+[ 32.595s] TX  STRAIGHT(01)      value=-79
+[ 32.596s] TGT green:103 x=605.7 y=709.0 dx=-34.3 dy=+79.0
+[ 32.700s] TX  STOP(08)          value=0
+[ 32.704s] TGT green:103 x=608.4 y=667.3 dx=-31.6 dy=+37.3
+[ 32.794s] TX  STOP(08)          value=0
+[ 32.797s] TGT green:103 x=611.1 y=623.0 dx=-28.9 dy=-7.0
+[ 32.815s] RX  ANGLE             deg=318
+[ 32.894s] TX  TURN(02)          value=0
+[ 32.896s] TX  STRAIGHT(01)      value=52
+[ 32.898s] TGT green:103 x=611.3 y=577.8 dx=-28.7 dy=-52.2
+[ 32.996s] TX  TURN(02)          value=0
+[ 32.998s] TX  STRAIGHT(01)      value=79
+[ 33.000s] TGT green:103 x=600.3 y=550.2 dx=-39.7 dy=-79.8
+[ 33.099s] TX  TURN(02)          value=0
+[ 33.101s] TGT green:103 x=592.0 y=536.1 dx=-48.0 dy=-93.9
+[ 33.102s] TX  STRAIGHT(01)      value=93
+[ 33.157s] RX  ANGLE             deg=319
+[ 33.205s] TX  TURN(02)          value=0
+[ 33.207s] TX  STRAIGHT(01)      value=84
+[ 33.208s] TGT green:103 x=599.9 y=545.9 dx=-40.1 dy=-84.1
+[ 33.298s] TX  TURN(02)          value=0
+[ 33.301s] TX  STRAIGHT(01)      value=48
+[ 33.303s] TGT green:103 x=603.2 y=581.2 dx=-36.8 dy=-48.8
+[ 33.411s] TX  STOP(08)          value=0
+[ 33.414s] TGT green:103 x=609.3 y=623.0 dx=-30.7 dy=-7.0
+[ 33.497s] TX  TURN(02)          value=0
+[ 33.499s] TX  STRAIGHT(01)      value=-47
+[ 33.500s] TGT green:103 x=611.9 y=677.3 dx=-28.1 dy=+47.3
+[ 33.600s] TX  TURN(02)          value=0
+[ 33.602s] TX  STRAIGHT(01)      value=-82
+[ 33.603s] TGT green:103 x=611.5 y=712.0 dx=-28.5 dy=+82.0
+[ 33.711s] TX  TURN(02)          value=0
+[ 33.713s] TX  STRAIGHT(01)      value=-88
+[ 33.714s] TGT green:103 x=608.4 y=718.1 dx=-31.6 dy=+88.1
+[ 33.794s] TX  TURN(02)          value=0
+[ 33.796s] TX  STRAIGHT(01)      value=-89
+[ 33.798s] TGT green:103 x=598.9 y=719.0 dx=-41.1 dy=+89.0
+[ 33.900s] TX  TURN(02)          value=0
+[ 33.901s] TX  STRAIGHT(01)      value=-83
+[ 33.903s] TGT green:103 x=603.2 y=713.8 dx=-36.8 dy=+83.8
+[ 34.000s] TX  TURN(02)          value=0
+[ 34.002s] TX  STRAIGHT(01)      value=-45
+[ 34.003s] TGT green:103 x=606.3 y=675.5 dx=-33.7 dy=+45.5
+[ 34.099s] TX  STOP(08)          value=0
+[ 34.103s] TGT green:103 x=609.3 y=628.2 dx=-30.7 dy=-1.8
+[ 34.156s] RX  ANGLE             deg=318
+[ 34.198s] TX  TURN(02)          value=0
+[ 34.200s] TX  STRAIGHT(01)      value=45
+[ 34.202s] TGT green:103 x=610.4 y=584.0 dx=-29.6 dy=-46.0
+[ 34.312s] TX  TURN(02)          value=0
+[ 34.314s] TX  STRAIGHT(01)      value=84
+[ 34.316s] TGT green:103 x=605.5 y=545.1 dx=-34.5 dy=-84.9
+[ 34.394s] TX  TURN(02)          value=0
+[ 34.396s] TX  STRAIGHT(01)      value=112
+[ 34.398s] TGT green:103 x=598.7 y=517.3 dx=-41.3 dy=-112.7
+[ 34.496s] TX  TURN(02)          value=0
+[ 34.499s] TX  STRAIGHT(01)      value=106
+[ 34.500s] TGT green:103 x=599.2 y=523.7 dx=-40.8 dy=-106.3
+[ 34.535s] RX  ANGLE             deg=319
+[ 34.598s] TX  TURN(02)          value=0
+[ 34.600s] TX  STRAIGHT(01)      value=76
+[ 34.602s] TGT green:103 x=599.2 y=553.9 dx=-40.8 dy=-76.1
+[ 34.697s] TX  STOP(08)          value=0
+[ 34.700s] TGT green:103 x=605.9 y=595.1 dx=-34.1 dy=-34.9
+[ 34.812s] TX  STOP(08)          value=0
+[ 34.818s] TGT green:103 x=609.8 y=639.0 dx=-30.2 dy=+9.0
+[ 34.887s] TX  TURN(02)          value=0
+[ 34.889s] TX  STRAIGHT(01)      value=-65
+[ 35.029s] TX  TURN(02)          value=0
+[ 35.031s] TX  STRAIGHT(01)      value=-85
+[ 35.033s] TGT green:103 x=611.9 y=715.7 dx=-28.1 dy=+85.7
+[ 35.105s] TX  TURN(02)          value=0
+[ 35.106s] TX  STRAIGHT(01)      value=-86
+[ 35.203s] TX  TURN(02)          value=0
+[ 35.205s] TX  STRAIGHT(01)      value=-86
+[ 35.207s] TGT green:103 x=596.7 y=716.3 dx=-43.3 dy=+86.3
+[ 35.300s] TX  TURN(02)          value=0
+[ 35.301s] TGT green:103 x=600.9 y=699.5 dx=-39.1 dy=+69.5
+[ 35.303s] TX  STRAIGHT(01)      value=-69
+[ 35.396s] TX  STOP(08)          value=0
+[ 35.398s] TGT green:103 x=603.5 y=649.8 dx=-36.5 dy=+19.8
+[ 35.414s] RX  ANGLE             deg=318
+[ 35.510s] TX  STOP(08)          value=0
+[ 35.511s] TGT green:103 x=606.7 y=606.3 dx=-33.3 dy=-23.7
+[ 35.606s] TX  TURN(02)          value=0
+[ 35.608s] TX  STRAIGHT(01)      value=63
+[ 35.609s] TGT green:103 x=604.9 y=566.6 dx=-35.1 dy=-63.4
+[ 35.674s] RX  ANGLE             deg=317
+[ 35.694s] RX  ANGLE             deg=318
+[ 35.724s] TX  TURN(02)          value=0
+[ 35.725s] TX  STRAIGHT(01)      value=92
+[ 35.726s] TGT green:103 x=597.3 y=537.7 dx=-42.7 dy=-92.3
+[ 35.799s] TX  TURN(02)          value=0
+[ 35.800s] TX  STRAIGHT(01)      value=102
+[ 35.911s] TX  TURN(02)          value=0
+[ 35.912s] TX  STRAIGHT(01)      value=89
+[ 35.913s] TGT green:103 x=594.7 y=540.1 dx=-45.3 dy=-89.9
+[ 35.934s] RX  ANGLE             deg=319
+[ 36.007s] TX  TURN(02)          value=0
+[ 36.008s] TX  STRAIGHT(01)      value=58
+[ 36.009s] TGT green:103 x=599.8 y=571.8 dx=-40.2 dy=-58.2
+[ 36.108s] TX  STOP(08)          value=0
+[ 36.110s] TGT green:103 x=604.6 y=615.1 dx=-35.4 dy=-14.9
+[ 36.208s] TX  STOP(08)          value=0
+[ 36.211s] TGT green:103 x=607.1 y=671.5 dx=-32.9 dy=+41.5
+[ 36.306s] TX  TURN(02)          value=0
+[ 36.308s] TX  STRAIGHT(01)      value=-85
+[ 36.310s] TGT green:103 x=610.1 y=715.2 dx=-29.9 dy=+85.2
+[ 36.407s] TX  TURN(02)          value=0
+[ 36.409s] TX  STRAIGHT(01)      value=-88
+[ 36.411s] TGT green:103 x=603.8 y=718.1 dx=-36.2 dy=+88.1
+[ 36.517s] TX  TURN(02)          value=0
+[ 36.519s] TX  STRAIGHT(01)      value=-88
+[ 36.520s] TGT green:103 x=596.8 y=718.7 dx=-43.2 dy=+88.7
+[ 36.610s] TX  TURN(02)          value=0
+[ 36.613s] TX  STRAIGHT(01)      value=-88
+[ 36.619s] TGT green:103 x=600.0 y=718.8 dx=-40.0 dy=+88.8
+[ 36.709s] TX  TURN(02)          value=0
+[ 36.711s] TX  STRAIGHT(01)      value=-88
+[ 36.713s] TGT green:103 x=605.0 y=718.2 dx=-35.0 dy=+88.2
+[ 36.809s] TX  TURN(02)          value=0
+[ 36.812s] TX  STRAIGHT(01)      value=-51
+[ 36.813s] TGT green:103 x=607.5 y=681.9 dx=-32.5 dy=+51.9
+[ 36.911s] TX  STOP(08)          value=0
+[ 36.914s] TGT green:103 x=611.9 y=632.5 dx=-28.1 dy=+2.5
+[ 36.980s] RX  ANGLE             deg=318
+[ 37.022s] TX  STOP(08)          value=0
+[ 37.026s] TGT green:103 x=611.6 y=591.0 dx=-28.4 dy=-39.0
+[ 37.106s] TX  TURN(02)          value=0
+[ 37.109s] TX  STRAIGHT(01)      value=81
+[ 37.110s] TGT green:103 x=609.5 y=548.4 dx=-30.5 dy=-81.6
+[ 37.226s] TX  TURN(02)          value=0
+[ 37.228s] TX  STRAIGHT(01)      value=111
+[ 37.230s] TGT green:103 x=601.3 y=518.2 dx=-38.7 dy=-111.8
+[ 37.311s] TX  TURN(02)          value=0
+[ 37.314s] TX  STRAIGHT(01)      value=189
+[ 37.315s] TGT green:103 x=594.8 y=503.4 dx=-45.2 dy=-126.6
+[ 37.411s] TX  TURN(02)          value=0
+[ 37.413s] TX  STRAIGHT(01)      value=119
+[ 37.414s] TGT green:103 x=589.3 y=510.4 dx=-50.7 dy=-119.6
+[ 37.518s] TX  TURN(02)          value=0
+[ 37.519s] TGT green:103 x=596.1 y=545.9 dx=-43.9 dy=-84.1
+[ 37.521s] TX  STRAIGHT(01)      value=84
+[ 37.535s] RX  ANGLE             deg=319
+[ 37.615s] TX  STOP(08)          value=0
+[ 37.619s] TGT green:103 x=597.7 y=586.8 dx=-42.3 dy=-43.2
+[ 37.714s] TX  STOP(08)          value=0
+[ 37.717s] TGT green:103 x=603.5 y=637.7 dx=-36.5 dy=+7.7
+[ 37.819s] TX  TURN(02)          value=0
+[ 37.819s] TX  STRAIGHT(01)      value=-66
+[ 37.820s] TGT green:103 x=602.8 y=696.4 dx=-37.2 dy=+66.4
+[ 37.854s] RX  ANGLE             deg=318
+[ 37.928s] TX  TURN(02)          value=0
+[ 37.929s] TX  STRAIGHT(01)      value=-88
+[ 37.929s] TGT green:103 x=596.9 y=718.2 dx=-43.1 dy=+88.2
+[ 38.015s] TX  TURN(02)          value=0
+[ 38.016s] TGT green:103 x=590.5 y=717.0 dx=-49.5 dy=+87.0
+[ 38.017s] TX  STRAIGHT(01)      value=-86
+[ 38.113s] TX  TURN(02)          value=0
+[ 38.115s] TX  STRAIGHT(01)      value=-86
+[ 38.115s] TGT green:103 x=575.2 y=716.4 dx=-64.8 dy=+86.4
+[ 38.214s] TX  TURN(02)          value=0
+[ 38.215s] TX  STRAIGHT(01)      value=-84
+[ 38.215s] TGT green:103 x=582.3 y=714.7 dx=-57.7 dy=+84.7
+[ 38.312s] TX  TURN(02)          value=0
+[ 38.313s] TX  STRAIGHT(01)      value=-46
+[ 38.314s] TGT green:103 x=587.2 y=676.4 dx=-52.8 dy=+46.4
+[ 38.411s] TX  STOP(08)          value=0
+[ 38.412s] TGT green:103 x=592.4 y=626.6 dx=-47.6 dy=-3.4
+[ 38.514s] TX  TURN(02)          value=0
+[ 38.515s] TX  STRAIGHT(01)      value=48
+[ 38.515s] TGT green:103 x=593.6 y=581.2 dx=-46.4 dy=-48.8
+[ 38.554s] RX  ANGLE             deg=317
+[ 38.605s] TX  TURN(02)          value=0
+[ 38.605s] TX  STRAIGHT(01)      value=85
+[ 38.606s] TGT green:103 x=592.5 y=544.2 dx=-47.5 dy=-85.8
+[ 38.654s] RX  ANGLE             deg=318
+[ 38.701s] TX  TURN(02)          value=0
+[ 38.702s] TX  STRAIGHT(01)      value=116
+[ 38.703s] TGT green:103 x=589.8 y=513.9 dx=-50.2 dy=-116.1
+[ 38.818s] TX  TURN(02)          value=0
+[ 38.818s] TX  STRAIGHT(01)      value=111
+[ 38.819s] TGT green:103 x=590.2 y=518.2 dx=-49.8 dy=-111.8
+[ 38.907s] TX  TURN(02)          value=0
+[ 38.908s] TX  STRAIGHT(01)      value=83
+[ 38.909s] TGT green:103 x=593.4 y=546.7 dx=-46.6 dy=-83.3
+[ 39.005s] TX  TURN(02)          value=0
+[ 39.005s] TX  STRAIGHT(01)      value=47
+[ 39.009s] TGT green:103 x=597.3 y=583.0 dx=-42.7 dy=-47.0
+[ 39.034s] RX  ANGLE             deg=319
+[ 39.102s] TX  STOP(08)          value=0
+[ 39.105s] TGT green:103 x=601.6 y=630.9 dx=-38.4 dy=+0.9
+[ 39.203s] TX  TURN(02)          value=0
+[ 39.205s] TX  STRAIGHT(01)      value=-57
+[ 39.206s] TGT green:103 x=604.8 y=687.9 dx=-35.2 dy=+57.9
+[ 39.285s] RX  ANGLE             deg=318
+[ 39.306s] TX  TURN(02)          value=0
+[ 39.308s] TX  STRAIGHT(01)      value=-85
+[ 39.309s] TGT green:103 x=604.0 y=715.4 dx=-36.0 dy=+85.4
+[ 39.415s] TX  TURN(02)          value=0
+[ 39.416s] TX  STRAIGHT(01)      value=-88
+[ 39.417s] TGT green:103 x=595.1 y=718.1 dx=-44.9 dy=+88.1
+[ 39.502s] TX  TURN(02)          value=0
+[ 39.502s] TX  STRAIGHT(01)      value=-88
+[ 39.503s] TGT green:103 x=590.7 y=718.1 dx=-49.3 dy=+88.1
+[ 39.606s] TX  TURN(02)          value=0
+[ 39.609s] TX  STRAIGHT(01)      value=-88
+[ 39.610s] TGT green:103 x=591.0 y=718.5 dx=-49.0 dy=+88.5
+[ 39.705s] TX  TURN(02)          value=0
+[ 39.707s] TX  STRAIGHT(01)      value=-65
+[ 39.709s] TGT green:103 x=594.7 y=695.6 dx=-45.3 dy=+65.6
+[ 39.804s] TX  STOP(08)          value=0
+[ 39.807s] TGT green:103 x=598.1 y=641.1 dx=-41.9 dy=+11.1
+[ 39.920s] TX  STOP(08)          value=0
+[ 39.922s] TGT green:103 x=600.9 y=595.3 dx=-39.1 dy=-34.7
+[ 39.985s] RX  ANGLE             deg=317
+[ 40.002s] TX  TURN(02)          value=0
+[ 40.005s] TX  STRAIGHT(01)      value=73
+[ 40.007s] TGT green:103 x=597.6 y=556.5 dx=-42.4 dy=-73.5
+[ 40.108s] TX  TURN(02)          value=0
+[ 40.111s] TX  STRAIGHT(01)      value=105
+[ 40.112s] TGT green:103 x=591.5 y=524.5 dx=-48.5 dy=-105.5
+[ 40.210s] TX  TURN(02)          value=0
+[ 40.212s] TX  STRAIGHT(01)      value=117
+[ 40.214s] TGT green:103 x=586.9 y=512.4 dx=-53.1 dy=-117.6
+[ 40.265s] RX  ANGLE             deg=318
+[ 40.317s] TX  TURN(02)          value=0
+[ 40.318s] TX  STRAIGHT(01)      value=109
+[ 40.320s] TGT green:103 x=581.0 y=520.0 dx=-59.0 dy=-110.0
+[ 40.401s] TX  TURN(02)          value=0
+[ 40.403s] TX  STRAIGHT(01)      value=75
+[ 40.405s] TGT green:103 x=586.2 y=554.8 dx=-53.8 dy=-75.2
+[ 40.503s] TX  STOP(08)          value=0
+[ 40.504s] TGT green:103 x=586.1 y=593.7 dx=-53.9 dy=-36.3
+[ 40.601s] TX  STOP(08)          value=0
+[ 40.602s] TGT green:103 x=589.3 y=641.8 dx=-50.7 dy=+11.8
+[ 40.703s] TX  TURN(02)          value=0
+[ 40.704s] TX  STRAIGHT(01)      value=-65
+[ 40.704s] TGT green:103 x=590.3 y=695.2 dx=-49.7 dy=+65.2
+[ 40.802s] TX  TURN(02)          value=0
+[ 40.803s] TX  STRAIGHT(01)      value=-88
+[ 40.804s] TGT green:103 x=589.2 y=718.4 dx=-50.8 dy=+88.4
+[ 40.916s] TX  TURN(02)          value=0
+[ 40.917s] TX  STRAIGHT(01)      value=-86
+[ 40.918s] TGT green:103 x=579.7 y=717.0 dx=-60.3 dy=+87.0
+[ 41.001s] TX  TURN(02)          value=-65
+[ 41.004s] TX  STRAIGHT(01)      value=-87
+[ 41.006s] TGT green:103 x=574.9 y=717.5 dx=-65.1 dy=+87.5
+[ 41.104s] TX  TURN(02)          value=0
+[ 41.107s] TX  STRAIGHT(01)      value=-75
+[ 41.109s] TGT green:103 x=577.9 y=705.5 dx=-62.1 dy=+75.5
+[ 41.211s] TX  STOP(08)          value=0
+[ 41.214s] TGT green:103 x=581.8 y=656.5 dx=-58.2 dy=+26.5
+[ 41.300s] TX  STOP(08)          value=0
+[ 41.304s] TGT green:103 x=590.0 y=608.2 dx=-50.0 dy=-21.8
+[ 41.324s] RX  ANGLE             deg=317
+[ 41.403s] TX  TURN(02)          value=0
+[ 41.405s] TX  STRAIGHT(01)      value=59
+[ 41.408s] TGT green:103 x=592.4 y=570.8 dx=-47.6 dy=-59.2
+[ 41.527s] TX  TURN(02)          value=0
+[ 41.529s] TGT green:103 x=586.2 y=543.6 dx=-53.8 dy=-86.4
+[ 41.532s] TX  STRAIGHT(01)      value=86
+[ 41.568s] RX  ANGLE             deg=318
+[ 41.611s] TX  TURN(02)          value=0
+[ 41.612s] TGT green:103 x=579.7 y=529.6 dx=-60.3 dy=-100.4
+[ 41.614s] TX  STRAIGHT(01)      value=100
+[ 41.707s] TX  TURN(02)          value=0
+[ 41.709s] TGT green:103 x=591.5 y=537.7 dx=-48.5 dy=-92.3
+[ 41.711s] TX  STRAIGHT(01)      value=92
+[ 41.812s] TX  TURN(02)          value=0
+[ 41.813s] TX  STRAIGHT(01)      value=58
+[ 41.814s] TGT green:103 x=597.9 y=571.9 dx=-42.1 dy=-58.1
+[ 41.887s] RX  ANGLE             deg=319
+[ 41.908s] TX  STOP(08)          value=0
+[ 41.909s] TGT green:103 x=602.1 y=609.1 dx=-37.9 dy=-20.9
+[ 42.002s] TX  STOP(08)          value=0
+[ 42.006s] TGT green:103 x=604.9 y=664.4 dx=-35.1 dy=+34.4
+[ 42.104s] TX  TURN(02)          value=0
+[ 42.105s] TGT green:103 x=607.0 y=711.9 dx=-33.0 dy=+81.9
+[ 42.106s] TX  STRAIGHT(01)      value=-81
+[ 42.185s] RX  ANGLE             deg=318
+[ 42.201s] TX  TURN(02)          value=0
+[ 42.202s] TX  STRAIGHT(01)      value=-86
+[ 42.202s] TGT green:103 x=604.6 y=717.0 dx=-35.4 dy=+87.0
+[ 42.303s] TX  TURN(02)          value=0
+[ 42.304s] TX  STRAIGHT(01)      value=-88
+[ 42.306s] TGT green:103 x=600.2 y=718.1 dx=-39.8 dy=+88.1
+[ 42.414s] TX  TURN(02)          value=0
+[ 42.415s] TX  STRAIGHT(01)      value=-89
+[ 42.416s] TGT green:103 x=596.5 y=719.0 dx=-43.5 dy=+89.0
+[ 42.506s] TX  TURN(02)          value=0
+[ 42.507s] TX  STRAIGHT(01)      value=-82
+[ 42.508s] TGT green:103 x=602.9 y=712.8 dx=-37.1 dy=+82.8
+[ 42.612s] TX  STOP(08)          value=0
+[ 42.613s] TGT green:103 x=605.4 y=673.0 dx=-34.6 dy=+43.0
+[ 42.707s] TX  STOP(08)          value=0
+[ 42.708s] TGT green:103 x=608.0 y=623.7 dx=-32.0 dy=-6.3
+[ 42.817s] TX  TURN(02)          value=0
+[ 42.817s] TX  STRAIGHT(01)      value=50
+[ 42.818s] TGT green:103 x=607.7 y=579.5 dx=-32.3 dy=-50.5
+[ 42.865s] RX  ANGLE             deg=317
+[ 42.906s] TX  TURN(02)          value=0
+[ 42.908s] TX  STRAIGHT(01)      value=81
+[ 42.909s] TGT green:103 x=596.5 y=548.4 dx=-43.5 dy=-81.6
+[ 43.012s] TX  TURN(02)          value=0
+[ 43.014s] TGT green:103 x=589.7 y=533.3 dx=-50.3 dy=-96.7
+[ 43.015s] TX  STRAIGHT(01)      value=96
+[ 43.065s] RX  ANGLE             deg=318
+[ 43.110s] TX  TURN(02)          value=0
+[ 43.112s] TGT green:103 x=583.6 y=540.6 dx=-56.4 dy=-89.4
+[ 43.113s] TX  STRAIGHT(01)      value=89
+[ 43.216s] TX  TURN(02)          value=0
+[ 43.218s] TX  STRAIGHT(01)      value=53
+[ 43.219s] TGT green:103 x=587.2 y=576.3 dx=-52.8 dy=-53.7
+[ 43.311s] TX  STOP(08)          value=0
+[ 43.313s] TGT green:103 x=589.1 y=616.0 dx=-50.9 dy=-14.0
+[ 43.425s] TX  STOP(08)          value=0
+[ 43.428s] TGT green:103 x=591.3 y=668.4 dx=-48.7 dy=+38.4
+[ 43.510s] TX  TURN(02)          value=0
+[ 43.512s] TX  STRAIGHT(01)      value=-82
+[ 43.514s] TGT green:103 x=597.3 y=713.0 dx=-42.7 dy=+83.0
+[ 43.613s] TX  TURN(02)          value=0
+[ 43.616s] TX  STRAIGHT(01)      value=-86
+[ 43.617s] TGT green:103 x=584.7 y=717.0 dx=-55.3 dy=+87.0
+[ 43.714s] TX  TURN(02)          value=0
+[ 43.715s] TX  STRAIGHT(01)      value=-88
+[ 43.716s] TGT green:103 x=576.9 y=718.1 dx=-63.1 dy=+88.1
+[ 43.829s] TX  TURN(02)          value=0
+[ 43.830s] TX  STRAIGHT(01)      value=-86
+[ 43.830s] TGT green:103 x=576.6 y=717.0 dx=-63.4 dy=+87.0
+[ 43.907s] TX  TURN(02)          value=0
+[ 43.908s] TX  STRAIGHT(01)      value=-83
+[ 44.018s] TX  TURN(02)          value=0
+[ 44.021s] TX  STRAIGHT(01)      value=-45
+[ 44.025s] TGT green:103 x=588.8 y=675.5 dx=-51.2 dy=+45.5
+[ 44.123s] TX  STOP(08)          value=0
+[ 44.124s] TGT green:103 x=594.2 y=625.7 dx=-45.8 dy=-4.3
+[ 44.226s] TX  TURN(02)          value=0
+[ 44.227s] TX  STRAIGHT(01)      value=49
+[ 44.227s] TGT green:103 x=595.2 y=580.3 dx=-44.8 dy=-49.7
+[ 44.233s] RX  ANGLE             deg=317
+[ 44.310s] TX  TURN(02)          value=0
+[ 44.313s] TX  STRAIGHT(01)      value=90
+[ 44.315s] TGT green:103 x=592.9 y=539.6 dx=-47.1 dy=-90.4
+[ 44.375s] RX  ANGLE             deg=318
+[ 44.432s] TX  TURN(02)          value=0
+[ 44.434s] TX  STRAIGHT(01)      value=117
+[ 44.435s] TGT green:103 x=591.1 y=512.4 dx=-48.9 dy=-117.6
+[ 44.522s] TX  TURN(02)          value=0
+[ 44.524s] TX  STRAIGHT(01)      value=118
+[ 44.525s] TGT green:103 x=590.7 y=511.6 dx=-49.3 dy=-118.4
+[ 44.613s] TX  TURN(02)          value=0
+[ 44.615s] TX  STRAIGHT(01)      value=86
+[ 44.616s] TGT green:103 x=600.4 y=543.6 dx=-39.6 dy=-86.4
+[ 44.704s] RX  ANGLE             deg=319
+[ 44.716s] TX  TURN(02)          value=0
+[ 44.719s] TX  STRAIGHT(01)      value=50
+[ 44.721s] TGT green:103 x=605.3 y=579.4 dx=-34.7 dy=-50.6
+[ 44.829s] TX  STOP(08)          value=0
+[ 44.837s] TGT green:103 x=608.0 y=628.2 dx=-32.0 dy=-1.8
+[ 44.909s] TX  TURN(02)          value=0
+[ 44.911s] TX  STRAIGHT(01)      value=-51
+[ 45.008s] TX  TURN(02)          value=0
+[ 45.010s] TX  STRAIGHT(01)      value=-85
+[ 45.012s] TGT green:103 x=610.2 y=715.7 dx=-29.8 dy=+85.7
+[ 45.014s] RX  ANGLE             deg=318
+[ 45.114s] TX  TURN(02)          value=0
+[ 45.116s] TX  STRAIGHT(01)      value=-89
+[ 45.118s] TGT green:103 x=610.6 y=719.0 dx=-29.4 dy=+89.0
+[ 45.213s] TX  TURN(02)          value=0
+[ 45.215s] TX  STRAIGHT(01)      value=-86
+[ 45.217s] TGT green:103 x=597.4 y=717.0 dx=-42.6 dy=+87.0
+[ 45.312s] TX  TURN(02)          value=0
+[ 45.316s] TX  STRAIGHT(01)      value=-82
+[ 45.318s] TGT green:103 x=602.2 y=712.8 dx=-37.8 dy=+82.8
+[ 45.415s] TX  TURN(02)          value=0
+[ 45.417s] TX  STRAIGHT(01)      value=-47
+[ 45.419s] TGT green:103 x=603.4 y=677.3 dx=-36.6 dy=+47.3
+[ 45.508s] TX  STOP(08)          value=0
+[ 45.510s] TGT green:103 x=604.9 y=629.6 dx=-35.1 dy=-0.4
+[ 45.622s] TX  TURN(02)          value=0
+[ 45.625s] TX  STRAIGHT(01)      value=46
+[ 45.625s] RX  ANGLE             deg=317
+[ 45.627s] TGT green:103 x=603.3 y=583.1 dx=-36.7 dy=-46.9
+[ 45.708s] TX  TURN(02)          value=0
+[ 45.710s] TGT green:103 x=600.7 y=542.8 dx=-39.3 dy=-87.2
+[ 45.712s] TX  STRAIGHT(01)      value=87
+[ 45.813s] TX  TURN(02)          value=0
+[ 45.816s] TX  STRAIGHT(01)      value=110
+[ 45.819s] TGT green:103 x=592.9 y=519.1 dx=-47.1 dy=-110.9
+[ 45.909s] TX  TURN(02)          value=0
+[ 45.912s] TGT green:103 x=586.2 y=520.0 dx=-53.8 dy=-110.0
+[ 45.915s] TX  STRAIGHT(01)      value=109
+[ 45.965s] RX  ANGLE             deg=318
+[ 46.037s] TX  TURN(02)          value=0
+[ 46.038s] TX  STRAIGHT(01)      value=77
+[ 46.038s] TGT green:103 x=586.7 y=552.9 dx=-53.3 dy=-77.1
+[ 46.111s] TX  STOP(08)          value=0
+[ 46.208s] TX  STOP(08)          value=0
+[ 46.212s] TGT green:103 x=588.1 y=635.7 dx=-51.9 dy=+5.7
+[ 46.323s] TX  TURN(02)          value=0
+[ 46.325s] TX  STRAIGHT(01)      value=-64
+[ 46.328s] TGT green:103 x=588.9 y=695.0 dx=-51.1 dy=+65.0
+[ 46.402s] TX  TURN(02)          value=0
+[ 46.405s] TX  STRAIGHT(01)      value=-83
+[ 46.509s] TX  TURN(02)          value=0
+[ 46.512s] TX  STRAIGHT(01)      value=-89
+[ 46.513s] TGT green:103 x=586.3 y=719.0 dx=-53.7 dy=+89.0
+[ 46.622s] TX  TURN(02)          value=0
+[ 46.624s] TX  STRAIGHT(01)      value=-86
+[ 46.625s] TGT green:103 x=581.3 y=716.6 dx=-58.7 dy=+86.6
+[ 46.708s] TX  TURN(02)          value=0
+[ 46.710s] TX  STRAIGHT(01)      value=-72
+[ 46.711s] TGT green:103 x=579.8 y=702.8 dx=-60.2 dy=+72.8
+[ 46.786s] RX  ANGLE             deg=317
+[ 46.823s] TX  STOP(08)          value=0
+[ 46.826s] TGT green:103 x=582.2 y=648.9 dx=-57.8 dy=+18.9
+[ 46.908s] TX  STOP(08)          value=0
+[ 46.909s] TGT green:103 x=585.7 y=608.4 dx=-54.3 dy=-21.6
+[ 47.020s] TX  TURN(02)          value=0
+[ 47.022s] TX  STRAIGHT(01)      value=64
+[ 47.024s] TGT green:103 x=584.5 y=565.4 dx=-55.5 dy=-64.6
+[ 47.105s] RX  ANGLE             deg=316
+[ 47.116s] TX  TURN(02)          value=0
+[ 47.118s] TX  STRAIGHT(01)      value=93
+[ 47.120s] TGT green:103 x=578.9 y=536.9 dx=-61.1 dy=-93.1
+[ 47.229s] TX  TURN(02)          value=-68
+[ 47.231s] TGT green:103 x=571.9 y=521.9 dx=-68.1 dy=-108.1
+[ 47.232s] TX  STRAIGHT(01)      value=108
+[ 47.311s] TX  TURN(02)          value=-80
+[ 47.315s] TX  STRAIGHT(01)      value=99
+[ 47.316s] TGT green:103 x=559.5 y=530.3 dx=-80.5 dy=-99.7
+[ 47.366s] RX  ANGLE             deg=317
+[ 47.414s] TX  TURN(02)          value=-85
+[ 47.417s] TX  STRAIGHT(01)      value=64
+[ 47.419s] TGT green:103 x=554.5 y=565.4 dx=-85.5 dy=-64.6
+[ 47.514s] TX  STOP(08)          value=0
+[ 47.519s] TGT green:103 x=558.0 y=601.5 dx=-82.0 dy=-28.5
+[ 47.524s] RX  ANGLE             deg=318
+[ 47.629s] TX  STOP(08)          value=0
+[ 47.632s] TGT green:103 x=569.4 y=650.8 dx=-70.6 dy=+20.8
+[ 47.718s] TX  TURN(02)          value=0
+[ 47.720s] TX  STRAIGHT(01)      value=-75
+[ 47.722s] TGT green:103 x=580.5 y=705.5 dx=-59.5 dy=+75.5
+[ 47.818s] TX  TURN(02)          value=0
+[ 47.820s] TX  STRAIGHT(01)      value=-89
+[ 47.822s] TGT green:103 x=584.0 y=719.0 dx=-56.0 dy=+89.0
+[ 47.928s] TX  TURN(02)          value=0
+[ 47.931s] TX  STRAIGHT(01)      value=-87
+[ 47.932s] TGT green:103 x=579.0 y=717.5 dx=-61.0 dy=+87.5
+[ 48.021s] TX  TURN(02)          value=0
+[ 48.025s] TX  STRAIGHT(01)      value=-86
+[ 48.026s] TGT green:103 x=582.7 y=717.0 dx=-57.3 dy=+87.0
+[ 48.119s] TX  TURN(02)          value=0
+[ 48.122s] TX  STRAIGHT(01)      value=-82
+[ 48.124s] TGT green:103 x=585.6 y=712.9 dx=-54.4 dy=+82.9
+[ 48.233s] TX  STOP(08)          value=0
+[ 48.237s] TGT green:103 x=591.5 y=666.7 dx=-48.5 dy=+36.7
+[ 48.315s] TX  STOP(08)          value=0
+[ 48.318s] TGT green:103 x=595.7 y=620.5 dx=-44.3 dy=-9.5
+[ 48.449s] TX  TURN(02)          value=0
+[ 48.450s] TX  STRAIGHT(01)      value=52
+[ 48.450s] TGT green:103 x=599.1 y=577.0 dx=-40.9 dy=-53.0
+[ 48.466s] RX  ANGLE             deg=317
+[ 48.514s] TX  TURN(02)          value=0
+[ 48.515s] TX  STRAIGHT(01)      value=87
+[ 48.618s] TX  TURN(02)          value=0
+[ 48.620s] TX  STRAIGHT(01)      value=106
+[ 48.621s] TGT green:103 x=588.5 y=523.7 dx=-51.5 dy=-106.3
+[ 48.718s] TX  TURN(02)          value=0
+[ 48.720s] TX  STRAIGHT(01)      value=103
+[ 48.722s] TGT green:103 x=586.3 y=526.9 dx=-53.7 dy=-103.1
+[ 48.723s] RX  ANGLE             deg=318
+[ 48.822s] TX  TURN(02)          value=0
+[ 48.827s] TX  STRAIGHT(01)      value=80
+[ 48.829s] TGT green:103 x=583.7 y=549.3 dx=-56.3 dy=-80.7
+[ 48.923s] TX  STOP(08)          value=0
+[ 48.929s] TGT green:103 x=590.5 y=595.8 dx=-49.5 dy=-34.2
+[ 49.020s] TX  STOP(08)          value=0
+[ 49.026s] TGT green:103 x=591.0 y=636.6 dx=-49.0 dy=+6.6
+[ 49.130s] TX  TURN(02)          value=0
+[ 49.132s] TX  STRAIGHT(01)      value=-61
+[ 49.135s] TGT green:103 x=590.3 y=691.6 dx=-49.7 dy=+61.6
+[ 49.209s] TX  TURN(02)          value=0
+[ 49.212s] TX  STRAIGHT(01)      value=-84
+[ 49.224s] RX  ANGLE             deg=317
+[ 49.313s] TX  TURN(02)          value=-65
+[ 49.315s] TX  STRAIGHT(01)      value=-88
+[ 49.317s] TGT green:103 x=574.5 y=718.1 dx=-65.5 dy=+88.1
+[ 49.414s] TX  TURN(02)          value=-77
+[ 49.416s] TGT green:103 x=562.7 y=719.0 dx=-77.3 dy=+89.0
+[ 49.418s] TX  STRAIGHT(01)      value=-89
+[ 49.513s] TX  TURN(02)          value=-82
+[ 49.516s] TGT green:103 x=558.0 y=713.8 dx=-82.0 dy=+83.8
+[ 49.518s] TX  STRAIGHT(01)      value=-83
+[ 49.623s] RX  ANGLE             deg=318
+[ 49.631s] TX  STOP(08)          value=0
+[ 49.632s] TGT green:103 x=571.2 y=669.1 dx=-68.8 dy=+39.1
+[ 49.707s] TX  STOP(08)          value=0
+[ 49.743s] RX  ANGLE             deg=317
+[ 49.810s] TX  TURN(02)          value=0
+[ 49.812s] TX  STRAIGHT(01)      value=51
+[ 49.814s] TGT green:103 x=591.5 y=578.6 dx=-48.5 dy=-51.4
+[ 49.913s] TX  TURN(02)          value=0
+[ 49.916s] TX  STRAIGHT(01)      value=81
+[ 49.917s] TGT green:103 x=590.6 y=548.4 dx=-49.4 dy=-81.6
+[ 49.964s] RX  ANGLE             deg=318
+[ 50.050s] TX  TURN(02)          value=0
+[ 50.053s] TX  STRAIGHT(01)      value=97
+[ 50.058s] TGT green:103 x=589.7 y=533.0 dx=-50.3 dy=-97.0
+[ 50.117s] TX  TURN(02)          value=0
+[ 50.119s] TX  STRAIGHT(01)      value=86
+[ 50.214s] TX  TURN(02)          value=0
+[ 50.216s] TX  STRAIGHT(01)      value=52
+[ 50.219s] TGT green:103 x=597.3 y=577.0 dx=-42.7 dy=-53.0
+[ 50.305s] RX  ANGLE             deg=319
+[ 50.316s] TX  STOP(08)          value=0
+[ 50.319s] TGT green:103 x=605.7 y=623.0 dx=-34.3 dy=-7.0
+[ 50.428s] TX  STOP(08)          value=0
+[ 50.432s] TGT green:103 x=607.5 y=674.6 dx=-32.5 dy=+44.6
+[ 50.513s] TX  TURN(02)          value=0
+[ 50.514s] RX  ANGLE             deg=318
+[ 50.516s] TGT green:103 x=607.1 y=713.0 dx=-32.9 dy=+83.0
+[ 50.517s] TX  STRAIGHT(01)      value=-82
+[ 50.613s] TX  TURN(02)          value=0
+[ 50.616s] TX  STRAIGHT(01)      value=-88
+[ 50.618s] TGT green:103 x=603.5 y=718.1 dx=-36.5 dy=+88.1
+[ 50.725s] TX  TURN(02)          value=0
+[ 50.728s] TX  STRAIGHT(01)      value=-88
+[ 50.732s] TGT green:103 x=596.1 y=718.1 dx=-43.9 dy=+88.1
+[ 50.821s] TX  TURN(02)          value=0
+[ 50.823s] TX  STRAIGHT(01)      value=-87
+[ 50.824s] TGT green:103 x=591.6 y=717.5 dx=-48.4 dy=+87.5
+[ 50.914s] TX  TURN(02)          value=0
+[ 50.916s] TX  STRAIGHT(01)      value=-82
+[ 50.918s] TGT green:103 x=598.4 y=713.0 dx=-41.6 dy=+83.0
+[ 51.024s] TX  TURN(02)          value=0
+[ 51.026s] TX  STRAIGHT(01)      value=-47
+[ 51.027s] TGT green:103 x=601.6 y=677.2 dx=-38.4 dy=+47.2
+[ 51.113s] TX  STOP(08)          value=0
+[ 51.116s] TGT green:103 x=605.3 y=626.8 dx=-34.7 dy=-3.2
+[ 51.215s] TX  TURN(02)          value=0
+[ 51.217s] TX  STRAIGHT(01)      value=45
+[ 51.219s] TGT green:103 x=605.7 y=584.9 dx=-34.3 dy=-45.1
+[ 51.267s] RX  ANGLE             deg=317
+[ 51.339s] TX  TURN(02)          value=0
+[ 51.340s] TX  STRAIGHT(01)      value=84
+[ 51.341s] TGT green:103 x=601.1 y=545.1 dx=-38.9 dy=-84.9
+[ 51.363s] RX  ANGLE             deg=318
+[ 51.427s] TX  TURN(02)          value=0
+[ 51.428s] TX  STRAIGHT(01)      value=110
+[ 51.430s] TGT green:103 x=594.6 y=519.1 dx=-45.4 dy=-110.9
+[ 51.528s] TX  TURN(02)          value=0
+[ 51.529s] TX  STRAIGHT(01)      value=105
+[ 51.531s] TGT green:103 x=599.5 y=524.5 dx=-40.5 dy=-105.5
+[ 51.627s] TX  STOP(08)          value=0
+[ 51.628s] TX  STOP(08)          value=0
+[ 51.629s] TX  CAMERA(04)        value=30
+[ 51.631s] ST  search/- tgt=- | 追踪超时，重新搜寻
+[ 51.711s] RX  ANGLE             deg=319
+[ 52.118s] TX  STOP(08)          value=0
+[ 52.120s] ST  search/- tgt=- | 发现目标，停车分析画面
+[ 52.520s] TX  STOP(08)          value=0
+[ 52.522s] ST  track/- tgt=green:103 | 发现可用画面，停车进入追踪
+[ 52.524s] TGT green:103 x=616.4 y=715.6 dx=-23.6 dy=+85.6
+[ 52.628s] TX  STOP(08)          value=0
+[ 52.629s] TGT green:103 x=615.3 y=713.9 dx=-24.7 dy=+83.9
+[ 52.632s] ST  track/- tgt=green:103 | 目标未确认，停车等新帧
+[ 52.727s] TX  STOP(08)          value=0
+[ 52.731s] TGT green:103 x=617.4 y=713.9 dx=-22.6 dy=+83.9
+[ 52.819s] TX  TURN(02)          value=0
+[ 52.821s] TX  STRAIGHT(01)      value=-86
+[ 52.822s] ST  track/- tgt=green:103 | 追踪目标：前正后负、右正左负
+[ 52.823s] TGT green:103 x=617.7 y=716.6 dx=-22.3 dy=+86.6
+[ 52.920s] TX  TURN(02)          value=0
+[ 52.922s] TX  STRAIGHT(01)      value=-84
+[ 52.923s] TGT green:103 x=618.0 y=714.8 dx=-22.0 dy=+84.8
+[ 53.019s] TX  TURN(02)          value=0
+[ 53.021s] TX  STRAIGHT(01)      value=-85
+[ 53.023s] TGT green:103 x=615.8 y=715.8 dx=-24.2 dy=+85.8
+[ 53.119s] TX  TURN(02)          value=0
+[ 53.121s] TX  STRAIGHT(01)      value=-71
+[ 53.122s] TGT green:103 x=612.1 y=702.0 dx=-27.9 dy=+72.0
+[ 53.219s] TX  STOP(08)          value=0
+[ 53.221s] TGT green:103 x=616.6 y=660.4 dx=-23.4 dy=+30.4
+[ 53.266s] RX  ANGLE             deg=318
+[ 53.344s] TX  STOP(08)          value=0
+[ 53.345s] TGT green:103 x=617.6 y=611.5 dx=-22.4 dy=-18.5
+[ 53.424s] TX  TURN(02)          value=0
+[ 53.427s] TX  STRAIGHT(01)      value=53
+[ 53.428s] TGT green:103 x=615.7 y=576.3 dx=-24.3 dy=-53.7
+[ 53.507s] RX  ANGLE             deg=317
+[ 53.523s] TX  TURN(02)          value=0
+[ 53.526s] TX  STRAIGHT(01)      value=81
+[ 53.532s] TGT green:103 x=604.9 y=548.4 dx=-35.1 dy=-81.6
+[ 53.620s] TX  TURN(02)          value=0
+[ 53.623s] TX  STRAIGHT(01)      value=94
+[ 53.625s] TGT green:103 x=595.2 y=535.2 dx=-44.8 dy=-94.8
+[ 53.667s] RX  ANGLE             deg=318
+[ 53.723s] TX  TURN(02)          value=0
+[ 53.726s] TX  STRAIGHT(01)      value=81
+[ 53.729s] TGT green:103 x=588.8 y=548.4 dx=-51.2 dy=-81.6
+[ 53.852s] TX  TURN(02)          value=0
+[ 53.854s] TX  STRAIGHT(01)      value=46
+[ 53.857s] TGT green:103 x=593.1 y=584.0 dx=-46.9 dy=-46.0
+[ 53.930s] TX  STOP(08)          value=0
+[ 54.034s] TX  TURN(02)          value=0
+[ 54.041s] TX  STRAIGHT(01)      value=-48
+[ 54.043s] TGT green:103 x=599.6 y=678.2 dx=-40.4 dy=+48.2
+[ 54.126s] TX  TURN(02)          value=0
+[ 54.129s] TX  STRAIGHT(01)      value=-84
+[ 54.134s] TGT green:103 x=598.5 y=714.8 dx=-41.5 dy=+84.8
+[ 54.239s] TX  TURN(02)          value=0
+[ 54.241s] TX  STRAIGHT(01)      value=-87
+[ 54.245s] TGT green:103 x=594.1 y=717.5 dx=-45.9 dy=+87.5
+[ 54.322s] TX  TURN(02)          value=0
+[ 54.326s] TX  STRAIGHT(01)      value=-88
+[ 54.327s] TGT green:103 x=593.3 y=718.8 dx=-46.7 dy=+88.8
+[ 54.429s] TX  TURN(02)          value=0
+[ 54.431s] TX  STRAIGHT(01)      value=-88
+[ 54.433s] TGT green:103 x=596.5 y=718.4 dx=-43.5 dy=+88.4
+[ 54.528s] TX  TURN(02)          value=0
+[ 54.531s] TX  STRAIGHT(01)      value=-61
+[ 54.532s] TGT green:103 x=599.0 y=691.9 dx=-41.0 dy=+61.9
+[ 54.628s] TX  STOP(08)          value=0
+[ 54.631s] TGT green:103 x=603.9 y=637.2 dx=-36.1 dy=+7.2
+[ 54.743s] TX  STOP(08)          value=0
+[ 54.745s] TGT green:103 x=604.7 y=595.8 dx=-35.3 dy=-34.2
+[ 54.754s] RX  ANGLE             deg=317
+[ 54.818s] TX  TURN(02)          value=0
+[ 54.823s] TX  STRAIGHT(01)      value=79
+[ 54.929s] TX  TURN(02)          value=0
+[ 54.935s] TX  STRAIGHT(01)      value=105
+[ 54.937s] TGT green:103 x=595.5 y=524.6 dx=-44.5 dy=-105.4
+[ 55.025s] TX  TURN(02)          value=0
+[ 55.028s] TX  STRAIGHT(01)      value=119
+[ 55.029s] TGT green:103 x=590.3 y=510.4 dx=-49.7 dy=-119.6
+[ 55.122s] TX  TURN(02)          value=0
+[ 55.125s] TX  STRAIGHT(01)      value=112
+[ 55.126s] TGT green:103 x=583.4 y=517.3 dx=-56.6 dy=-112.7
+[ 55.154s] RX  ANGLE             deg=318
+[ 55.240s] TX  TURN(02)          value=0
+[ 55.241s] TGT green:103 x=585.8 y=551.1 dx=-54.2 dy=-78.9
+[ 55.244s] TX  STRAIGHT(01)      value=78
+[ 55.320s] TX  STOP(08)          value=0
+[ 55.321s] TGT green:103 x=590.9 y=591.3 dx=-49.1 dy=-38.7
+[ 55.430s] TX  STOP(08)          value=0
+[ 55.433s] TGT green:103 x=591.8 y=634.4 dx=-48.2 dy=+4.4
+[ 55.534s] TX  TURN(02)          value=0
+[ 55.536s] TX  STRAIGHT(01)      value=-61
+[ 55.539s] TGT green:103 x=593.9 y=691.7 dx=-46.1 dy=+61.7
+[ 55.643s] TX  TURN(02)          value=0
+[ 55.646s] TX  STRAIGHT(01)      value=-84
+[ 55.647s] TGT green:103 x=590.7 y=714.8 dx=-49.3 dy=+84.8
+[ 55.737s] TX  TURN(02)          value=0
+[ 55.740s] TX  STRAIGHT(01)      value=-89
+[ 55.743s] TGT green:103 x=582.6 y=719.0 dx=-57.4 dy=+89.0
+[ 55.827s] TX  TURN(02)          value=0
+[ 55.829s] TX  STRAIGHT(01)      value=-85
+[ 55.831s] TGT green:103 x=578.4 y=715.7 dx=-61.6 dy=+85.7
+[ 55.927s] TX  TURN(02)          value=0
+[ 55.929s] TX  STRAIGHT(01)      value=-61
+[ 55.931s] TGT green:103 x=581.2 y=691.6 dx=-58.8 dy=+61.6
+[ 56.016s] RX  ANGLE             deg=317
+[ 56.041s] TX  STOP(08)          value=0
+[ 56.044s] TGT green:103 x=586.9 y=644.4 dx=-53.1 dy=+14.4
+[ 56.124s] TX  STOP(08)          value=0
+[ 56.127s] TGT green:103 x=590.5 y=600.0 dx=-49.5 dy=-30.0
+[ 56.245s] TX  TURN(02)          value=0
+[ 56.247s] TX  STRAIGHT(01)      value=66
+[ 56.248s] TGT green:103 x=590.6 y=563.7 dx=-49.4 dy=-66.3
+[ 56.326s] TX  TURN(02)          value=0
+[ 56.328s] TX  STRAIGHT(01)      value=100
+[ 56.329s] TGT green:103 x=585.0 y=529.0 dx=-55.0 dy=-101.0
+[ 56.333s] RX  ANGLE             deg=316
+[ 56.353s] RX  ANGLE             deg=317
+[ 56.427s] TX  TURN(02)          value=0
+[ 56.430s] TX  STRAIGHT(01)      value=117
+[ 56.431s] TGT green:103 x=577.8 y=512.4 dx=-62.2 dy=-117.6
+[ 56.528s] TX  TURN(02)          value=-69
+[ 56.530s] TX  STRAIGHT(01)      value=113
+[ 56.532s] TGT green:103 x=570.5 y=516.4 dx=-69.5 dy=-113.6
+[ 56.633s] RX  ANGLE             deg=318
+[ 56.640s] TX  TURN(02)          value=0
+[ 56.642s] TX  STRAIGHT(01)      value=80
+[ 56.643s] TGT green:103 x=580.8 y=549.3 dx=-59.2 dy=-80.7
+[ 56.728s] TX  STOP(08)          value=0
+[ 56.730s] TGT green:103 x=582.3 y=588.5 dx=-57.7 dy=-41.5
+[ 56.832s] TX  STOP(08)          value=0
+[ 56.835s] TGT green:103 x=590.7 y=634.0 dx=-49.3 dy=+4.0
+[ 56.931s] TX  TURN(02)          value=0
+[ 56.934s] TX  STRAIGHT(01)      value=-65
+[ 56.935s] TGT green:103 x=598.9 y=695.2 dx=-41.1 dy=+65.2
+[ 57.042s] TX  TURN(02)          value=0
+[ 57.044s] TX  STRAIGHT(01)      value=-86
+[ 57.045s] TGT green:103 x=599.2 y=716.7 dx=-40.8 dy=+86.7
+[ 57.147s] TX  TURN(02)          value=0
+[ 57.149s] TX  STRAIGHT(01)      value=-88
+[ 57.153s] TGT green:103 x=592.3 y=718.1 dx=-47.7 dy=+88.1
+[ 57.233s] TX  TURN(02)          value=0
+[ 57.235s] TX  STRAIGHT(01)      value=-86
+[ 57.237s] TGT green:103 x=576.0 y=716.3 dx=-64.0 dy=+86.3
+[ 57.338s] TX  TURN(02)          value=0
+[ 57.342s] TX  STRAIGHT(01)      value=-74
+[ 57.344s] TGT green:103 x=585.7 y=704.7 dx=-54.3 dy=+74.7
+[ 57.439s] TX  STOP(08)          value=0
+[ 57.442s] TGT green:103 x=588.6 y=658.4 dx=-51.4 dy=+28.4
+[ 57.518s] RX  ANGLE             deg=317
+[ 57.536s] TX  STOP(08)          value=0
+[ 57.538s] TGT green:103 x=593.8 y=611.5 dx=-46.2 dy=-18.5
+[ 57.628s] TX  TURN(02)          value=0
+[ 57.631s] TX  STRAIGHT(01)      value=61
+[ 57.634s] TGT green:103 x=596.8 y=568.8 dx=-43.2 dy=-61.2
+[ 57.713s] RX  ANGLE             deg=316
+[ 57.752s] TX  TURN(02)          value=0
+[ 57.756s] TX  STRAIGHT(01)      value=91
+[ 57.758s] TGT green:103 x=587.9 y=538.0 dx=-52.1 dy=-92.0
+[ 57.856s] TX  TURN(02)          value=0
+[ 57.858s] TGT green:103 x=580.7 y=523.6 dx=-59.3 dy=-106.4
+[ 57.860s] TX  STRAIGHT(01)      value=106
+[ 57.938s] TX  TURN(02)          value=-75
+[ 57.940s] TX  STRAIGHT(01)      value=95
+[ 57.942s] TGT green:103 x=564.1 y=534.3 dx=-75.9 dy=-95.7
+[ 57.993s] RX  ANGLE             deg=317
+[ 58.038s] TX  TURN(02)          value=-80
+[ 58.039s] TGT green:103 x=559.1 y=567.1 dx=-80.9 dy=-62.9
+[ 58.040s] TX  STRAIGHT(01)      value=62
+[ 58.137s] TX  STOP(08)          value=0
+[ 58.138s] TGT green:103 x=560.6 y=607.6 dx=-79.4 dy=-22.4
+[ 58.174s] RX  ANGLE             deg=318
+[ 58.230s] TX  STOP(08)          value=0
+[ 58.234s] TGT green:103 x=567.4 y=653.4 dx=-72.6 dy=+23.4
+[ 58.329s] TX  TURN(02)          value=0
+[ 58.330s] TX  STRAIGHT(01)      value=-75
+[ 58.330s] TGT green:103 x=580.5 y=705.4 dx=-59.5 dy=+75.4
+[ 58.428s] TX  TURN(02)          value=0
+[ 58.429s] TX  STRAIGHT(01)      value=-89
+[ 58.429s] TGT green:103 x=587.8 y=719.0 dx=-52.2 dy=+89.0
+[ 58.531s] TX  TURN(02)          value=0
+[ 58.534s] TX  STRAIGHT(01)      value=-87
+[ 58.535s] TGT green:103 x=587.3 y=717.5 dx=-52.7 dy=+87.5
+[ 58.630s] TX  TURN(02)          value=0
+[ 58.632s] TX  STRAIGHT(01)      value=-87
+[ 58.634s] TGT green:103 x=593.5 y=717.5 dx=-46.5 dy=+87.5
+[ 58.731s] TX  TURN(02)          value=0
+[ 58.733s] TX  STRAIGHT(01)      value=-82
+[ 58.735s] TGT green:103 x=598.7 y=712.0 dx=-41.3 dy=+82.0
+[ 58.828s] TX  STOP(08)          value=0
+[ 58.831s] TGT green:103 x=600.8 y=670.2 dx=-39.2 dy=+40.2
+[ 58.942s] TX  STOP(08)          value=0
+[ 58.945s] TGT green:103 x=606.4 y=616.9 dx=-33.6 dy=-13.1
+[ 59.025s] TX  TURN(02)          value=0
+[ 59.027s] TX  STRAIGHT(01)      value=52
+[ 59.029s] TGT green:103 x=608.0 y=577.0 dx=-32.0 dy=-53.0
+[ 59.140s] TX  TURN(02)          value=0
+[ 59.142s] TX  STRAIGHT(01)      value=80
+[ 59.143s] TGT green:103 x=602.4 y=549.3 dx=-37.6 dy=-80.7
+[ 59.227s] TX  TURN(02)          value=0
+[ 59.229s] TX  STRAIGHT(01)      value=94
+[ 59.231s] TGT green:103 x=597.7 y=535.8 dx=-42.3 dy=-94.2
+[ 59.331s] TX  TURN(02)          value=0
+[ 59.333s] TX  STRAIGHT(01)      value=82
+[ 59.335s] TGT green:103 x=600.0 y=547.5 dx=-40.0 dy=-82.5
+[ 59.431s] TX  STOP(08)          value=0
+[ 59.434s] TGT green:103 x=601.0 y=589.4 dx=-39.0 dy=-40.6
+[ 59.553s] TX  STOP(08)          value=0
+[ 59.557s] TGT green:103 x=604.9 y=626.9 dx=-35.1 dy=-3.1
+[ 59.621s] TX  TURN(02)          value=0
+[ 59.623s] TX  STRAIGHT(01)      value=-50
+[ 59.743s] TX  TURN(02)          value=0
+[ 59.746s] TX  STRAIGHT(01)      value=-82
+[ 59.751s] TGT green:103 x=594.1 y=713.0 dx=-45.9 dy=+83.0
+[ 59.828s] TX  TURN(02)          value=0
+[ 59.830s] TX  STRAIGHT(01)      value=-89
+[ 59.832s] TGT green:103 x=580.8 y=719.0 dx=-59.2 dy=+89.0
+[ 59.894s] RX  ANGLE             deg=317
+[ 59.919s] RX  ANGLE             deg=318
+[ 59.932s] TX  TURN(02)          value=0
+[ 59.934s] TX  STRAIGHT(01)      value=-85
+[ 59.935s] TGT green:103 x=578.0 y=715.7 dx=-62.0 dy=+85.7
+[ 59.953s] RX  ANGLE             deg=317
+[ 59.974s] RX  ANGLE             deg=318
+[ 60.028s] TX  TURN(02)          value=0
+[ 60.030s] TX  STRAIGHT(01)      value=-61
+[ 60.031s] TGT green:103 x=580.7 y=691.1 dx=-59.3 dy=+61.1
+[ 60.180s] VID stopped frames=553
