@@ -9,7 +9,7 @@ from std_msgs.msg import UInt64
 from std_srvs.srv import Trigger
 
 from communication_pkg.my_cmd import MyCMD
-from robot_interfaces.msg import Command, Feedback, MatchState, Objects, SafetyDetection, SafetyRegions, State
+from robot_interfaces.msg import Command, Feedback, MatchState, Objects, SafetyDetection, State
 from ..task_controller import STOP, Task
 from ..utils.my_timer import _ticks_ms
 
@@ -25,16 +25,16 @@ class TaskNode(Node):
             'search_camera_1':30, 'search_camera_2':20, 'first':default_first, 'confirm_frames':3,
             'dx_thres':20, 'dy_thres':20,
             'camera_settle_ms':400, 'lost_move':200, 'lost_move_ms':1000,
-            'track_gate_px':150, 'lost_frames':8, 'corridor_half_m':0.06, 'search_confirm_frames':2,
+            'track_gate_px':150, 'lost_frames':8, 'corridor_half_m':0.025, 'search_stop_ms':650,
         }, 'trans.')
-        grab = self.parameters({'width':1280, 'height':720, 'camera_deg':55, 'camera_settle_ms':700,
-                                'near_camera_deg':67, 'near_y':575,
-                                'y_min':670, 'y_max':710,
-                                'align_px':20, 'forward_px':150, 'aim_forward_cm':8,
-                                'confirm_frames':3, 'lost_frames':8, 'settle_ms':500,
-                                'timeout_ms':25000, 'stuck_ms':4000, 'verify_deg':72, 'scatter_attempts':3,
-                                'scatter_back_cm':16, 'scatter_push_cm':17, 'scatter_sweep_deg':28,
-                                'scatter_drive_timeout_ms':3000}, 'grab.')
+        grab = self.parameters({'width':1280, 'height':720,
+                                'forward_cm':10, 'close_settle_ms':350, 'retreat_cm':5,
+                                'verify_deg':72, 'verify_min_y':200, 'verify_x_offset':0,
+                                'verify_half_top_ratio':.11, 'verify_half_bottom_ratio':.24,
+                                'verify_settle_ms':850, 'verify_timeout_ms':1600,
+                                'confirm_frames':5, 'scatter_attempts':3,
+                                'scatter_pre_back_cm':5, 'scatter_push_cm':12, 'scatter_back_cm':12, 'scatter_sweep_deg':28,
+                                'retreat_search_cm':12, 'drive_timeout_ms':5000, 'timeout_ms':25000}, 'grab.')
         delivery = self.parameters({
             'enabled':False, 'camera_deg':25, 'camera_settle_ms':700, 'timeout_ms':90000,
             'clear_enabled':True, 'check_remain_cm':15, 'check_camera_deg':43,
@@ -62,7 +62,6 @@ class TaskNode(Node):
             now_ms=now_ms,
         )
         self.safety = None
-        self.safety_regions = None
         self.serial_open = False
         self.robot = State()
         self.vision_timeout_s = self.declare_parameter('vision_timeout_s', .5).value
@@ -85,9 +84,7 @@ class TaskNode(Node):
         self.create_subscription(State, 'robot/state', self.robot_state, state_qos)
         self.create_subscription(Feedback, 'robot/feedback', self.feedback_callback, 10)
         self.create_subscription(Objects, 'vision/objects', self.on_frame, frames_qos)
-        self.create_subscription(SafetyRegions, 'vision/safety_regions_raw', self.safety_regions_callback, frames_qos)
-        if self.task.delivery:
-            self.create_subscription(SafetyDetection, 'vision/safety_detection', self.safety_callback, frames_qos)
+        self.create_subscription(SafetyDetection, 'vision/safety_detection', self.safety_callback, frames_qos)
         # 服务 callback：等外部明确请求才开始任务。定时 callback watchdog 每 0.1 秒检查一次。
         if service_prefix is None:
             self.create_service(Trigger, 'task/start', self.start)
@@ -131,9 +128,6 @@ class TaskNode(Node):
     def safety_callback(self, message):
         self.safety = message
 
-    def safety_regions_callback(self, message):
-        self.safety_regions = message
-
     def _is_camera_settled(self, capture_ns, target_deg, settle_ms):
         return (self.robot.camera_known and self.robot.camera_deg == target_deg and
                 capture_ns >= Time.from_msg(self.robot.camera_changed).nanoseconds + settle_ms * 1_000_000)
@@ -172,19 +166,15 @@ class TaskNode(Node):
         ]
         camera_ready = self._is_camera_settled(stamp, self.task.camera_deg, self.task.camera_settle_ms)
         safety = None
-        if self.safety is not None and self.task.delivery is not None:
+        safety_zones = None
+        if self.safety is not None:
             capture = Time.from_msg(self.safety.header.stamp).nanoseconds
             elapsed = self.get_clock().now().nanoseconds - capture
             if (0 <= elapsed <= self.vision_timeout_s * 1e9 and
-                    self._is_camera_settled(capture, self.task.delivery.camera_deg, self.task.delivery.settle_ms)):
+                    self._is_camera_settled(capture, self.task.camera_deg, self.task.camera_settle_ms)):
                 safety = self.safety
-        safety_zones = None
-        if self.safety_regions is not None:
-            reg_ns = Time.from_msg(self.safety_regions.header.stamp).nanoseconds
-            if (0 <= now - reg_ns <= self.vision_timeout_s * 1e9 and
-                    self._is_camera_settled(reg_ns, self.task.camera_deg, self.task.camera_settle_ms)):
-                safety_zones = [[(p.x, p.y) for p in region.polygon]
-                                for region in self.safety_regions.regions if len(region.polygon) >= 3]
+                if safety.flag in ('r_safety', 'b_safety') and len(safety.polygon) >= 3:
+                    safety_zones = [[(p.x, p.y) for p in safety.polygon]]
         task_time = self.sim_ns / 1e9 if self.use_sim_clock else received_at
         self.task.process_objects(objs, now=task_time, camera_ready=camera_ready, safety=safety, now_ns=now,
                                   safety_zones=safety_zones)
