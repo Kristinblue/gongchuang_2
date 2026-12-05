@@ -9,6 +9,8 @@ from vision_pkg.my_filter.bg_filter import CameraModel
 from .utils.move_runner import MoveRunner
 from .utils.my_timer import MyTimer, _ticks_ms
 
+STOP_SETTLE_MS = 250
+
 
 def fit_quad_pixels(pixels) -> np.ndarray | None:
     """在图像平面直接将安全区轮廓简化为 4 个原始角点（兼容 OpenCV 4.5+）。
@@ -53,7 +55,7 @@ def zone_pose(polygon, width, height, degrees, camera=(0.122, 0.149)):
     pixels = np.asarray(polygon, dtype=float)
     if len(pixels) < 4 or not np.isfinite(pixels).all():
         return None
-    if (pixels.min(axis=0) < 5).any() or (pixels.max(axis=0) > [width-6, height-6]).any():
+    if (pixels.min(axis=0) < 3).any() or (pixels.max(axis=0) > [width - 4, height - 4]).any():
         return None
     cam = CameraModel.from_config(camera)
     linear_pixels = cam.undistort_pixels(pixels, width, height)
@@ -65,28 +67,24 @@ def zone_pose(polygon, width, height, degrees, camera=(0.122, 0.149)):
         return None
     edges = np.roll(corners, -1, axis=0) - corners
     lengths = np.linalg.norm(edges, axis=1)
-    if np.any(lengths < .15):
+    pair0, pair1 = .5 * (lengths[0] + lengths[2]), .5 * (lengths[1] + lengths[3])
+    if np.any(lengths < .15) or abs(pair0 - pair1) <= .04:
         return None
     center = corners.mean(axis=0)
+    long_indices = (0, 2) if pair0 > pair1 else (1, 3)
     candidates = []
-    for i in range(4):
+    for i in long_indices:
         length = float(lengths[i])
-        adj_prev, adj_next = float(lengths[(i - 1) % 4]), float(lengths[(i + 1) % 4])
-        adj_max, adj_min = max(adj_prev, adj_next), min(adj_prev, adj_next)
-        opp_len = float(lengths[(i + 2) % 4])
-        if not (.48 < length < .87 and length > adj_max + .02 and adj_min > .18 and adj_max < .72):
+        if not .45 < length < .92:
             continue
-        if .5 * (length + opp_len) - .5 * (adj_prev + adj_next) <= .08:
-            continue
-        start, end = corners[i], corners[(i + 1) % 4]
-        middle = (start + end) / 2
+        middle = .5 * (corners[i] + corners[(i + 1) % 4])
         direction = np.array([-edges[i, 1], edges[i, 0]]) / length
         if (center - middle) @ direction < 0:
             direction = -direction
         # 前沿靠近地面，远侧围栏上沿会把投影的短边拉长。
         depth = float(np.max((corners - middle) @ direction))
         gap = float(middle @ direction)
-        if gap > 0 and .22 < depth < .65:
+        if gap > 0 and .20 < depth < .70:
             candidates.append((direction, gap, middle))
     return min(candidates, key=lambda candidate: candidate[1], default=None)
 
@@ -133,8 +131,6 @@ class Delivery:
         self.clear_clean_hits = 0
         self.clear_obs_hits = 0
         self.remain_drive_cm = 0
-        self.clear_advance_cm = 0
-        self.last_sweep_net_deg = 0
         self.timer.reset()
         self.clock.reset()
 
@@ -179,6 +175,12 @@ class Delivery:
         elif name == 'leave_turn':
             # 退车退出斜坡后先合爪再掉头，防止开爪下压前导铲挂地或扫到散落块。
             self.cmd.grab(1)
+        elif name == 'clear_center' and self.cmd.angle is not None and self.zone_heading is not None:
+            delta = round((self.cmd.angle - self.zone_heading + 180) % 360 - 180)
+            if abs(delta) < 2:
+                self.runner.steps.pop(0)
+            else:
+                self.runner.steps[0] = ('clear_center', 'turn', delta, 3000 + abs(delta) * 95)
         return True
 
     def _blocking_obstacle(self, objs):
@@ -242,56 +244,31 @@ class Delivery:
                 self.note = '投放转向超时，停车' if current_kind == 'turn' else '投放直行未收到到位回包，停车'
                 return 'delivery_timeout'
             if status == 'aborted':
-                return 'delivery_timeout'
+                self.camera_deg = self.default_camera_deg
+                self.cmd.camera(self.camera_deg)
+                self.phase, self.clear_stage = 'seek', ''
+                self.aligned_at = now_ns
+                self.runner.load([('realign_back', 'drive', -35, 3000 + 35 * 150)])
+                self.note = '投放前车头偏离，闭爪后退重新对准安全区'
+                return self.phase
             if status == 'done':
                 self.timer.restart()
+                self.aligned_at = now_ns
                 if self.phase == 'align_zone':
-                    self.aligned_at = now_ns
                     self.note = '对准动作结束，停车等新画面复核'
-                elif self.phase == 'seek' and current_name == 'clear_abort_back':
-                    self.aligned_at = now_ns
-                    self.note = '已退回安全区外，重新寻找并对准安全区'
+                elif self.phase == 'seek':
+                    self.note = '已退开拉开视野，继续寻找安全区'
                 elif self.phase == 'clear_check':
-                    if self.clear_stage == 'approach':
-                        self.camera_deg = self.check_camera_deg
-                        self.cmd.camera(self.camera_deg)
-                        self.clear_stage = 'inspect'
-                        self.clear_clean_hits = 0
-                        self.clear_obs_hits = 0
-                        self.note = f'已行至距开爪点 {self.remain_drive_cm} cm 检查位，压低相机检查干扰物'
-                    elif self.clear_stage == 'sweep':
-                        angle = self.cmd.angle
-                        if angle is not None and self.zone_heading is not None:
-                            delta = round((angle - self.zone_heading + 180) % 360 - 180)
-                        else:
-                            delta = -self.last_sweep_net_deg
-                        ret_steps = []
-                        if abs(delta) >= 2:
-                            ret_steps.append(('clear_center', 'turn', delta, 3000 + abs(delta) * 95))
-                        if self.clear_advance_cm >= 2:
-                            ret_steps.append(('clear_back', 'drive', -self.clear_advance_cm,
-                                              3000 + self.clear_advance_cm * 150))
-                        if ret_steps:
-                            self.clear_stage = 'center'
-                            self.runner.load(ret_steps)
-                            self.note = '侧拨完成，回正车头并退回检查位'
-                        else:
-                            self.clear_stage = 'inspect'
-                            self.clear_clean_hits = 0
-                            self.clear_obs_hits = 0
-                            self.note = '侧拨后已正对安全区，复查前方干扰物'
-                    elif self.clear_stage == 'center':
-                        self.clear_advance_cm = 0
-                        self.clear_stage = 'inspect'
-                        self.clear_clean_hits = 0
-                        self.clear_obs_hits = 0
-                        self.note = '已回正至安全区方向，复查前方干扰物'
+                    self.clear_stage = 'inspect'
+                    self.clear_clean_hits = 0
+                    self.clear_obs_hits = 0
+                    self.note = f'已就位（距开爪点 {self.remain_drive_cm} cm），检查爪前干扰物'
             return self.phase
         if self.phase == 'deliver':
             self.note = '投放和退车动作结束'
             return 'delivery_done'
         if self.phase == 'clear_check' and self.clear_stage == 'inspect':
-            if not camera_ready or not self.timer.is_timeout(self.settle_ms):
+            if not camera_ready or not self.timer.is_timeout(STOP_SETTLE_MS):
                 return self.phase
             obs = self._blocking_obstacle(objs)
             if obs is None:
@@ -315,39 +292,35 @@ class Delivery:
                         self.clear_attempts += 1
                         self.clear_obs_hits = 0
                         obs_fwd, obs_right, _ = obs
-                        if obs_right < -0.02:
-                            sweep_left = True
-                        elif obs_right > 0.02:
-                            sweep_left = False
-                        else:
-                            sweep_left = self.slot < 0
+                        sweep_left = obs_right < -0.02 if abs(obs_right) > 0.02 else (self.slot < 0)
                         advance_cm = max(0, min(max(0, self.remain_drive_cm + 3),
                                                 round((obs_fwd - self.clear_sweep_reach_m) * 100)))
+                        back_cm = round(advance_cm * math.cos(math.radians(self.clear_pre_turn_deg)))
                         pre = self.clear_pre_turn_deg if sweep_left else -self.clear_pre_turn_deg
                         sweep = -self.clear_sweep_deg if sweep_left else self.clear_sweep_deg
-                        self.last_sweep_net_deg = pre + sweep
                         self.clear_stage = 'sweep'
-                        steps = []
-                        if abs(obs_right) < 0.04:
-                            # 居中障碍先摆开爪头再斜向上步，防止直行先把它顶进安全区。
-                            self.clear_advance_cm = round(advance_cm * math.cos(math.radians(self.clear_pre_turn_deg)))
-                            steps.append(('clear_pre', 'turn', pre, 3000 + abs(pre) * 95))
-                            if advance_cm >= 2:
-                                steps.append(('clear_advance', 'drive', advance_cm, 3000 + advance_cm * 150))
-                        else:
-                            self.clear_advance_cm = advance_cm
-                            if advance_cm >= 2:
-                                steps.append(('clear_advance', 'drive', advance_cm, 3000 + advance_cm * 150))
-                            steps.append(('clear_pre', 'turn', pre, 3000 + abs(pre) * 95))
+                        steps = [('clear_pre', 'turn', pre, 3000 + abs(pre) * 95)]
+                        if advance_cm >= 2:
+                            steps.append(('clear_advance', 'drive', advance_cm, 3000 + advance_cm * 150))
                         steps.append(('clear_sweep', 'turn', sweep, 3000 + abs(sweep) * 95))
+                        steps.append(('clear_center', 'turn', -(pre + sweep), 3000 + abs(pre + sweep) * 95))
+                        if back_cm >= 2:
+                            steps.append(('clear_back', 'drive', -back_cm, 3000 + back_cm * 150))
                         self.runner.load(steps)
                         self.note = (f'发现前方{"偏左" if sweep_left else "偏右"}干扰物（{obs_fwd:.2f} m），'
-                                     f'第 {self.clear_attempts} 次上步 {advance_cm} cm 并闭爪向{"左" if sweep_left else "右"}侧拨开')
+                                     f'第 {self.clear_attempts} 次闭爪向{"左" if sweep_left else "右"}侧拨清障')
                     self.timer.restart()
             return self.phase
-        if not self.timer.is_timeout(self.settle_ms):
+        if not camera_ready:
+            if not self.aligned_at:
+                self.timer.restart()
+            return self.phase
+        if self.aligned_at and not self.timer.is_timeout(STOP_SETTLE_MS):
             return self.phase
 
+        capture = (detection.header.stamp.sec * 1_000_000_000 + detection.header.stamp.nanosec) if detection is not None else 0
+        if detection is not None and self.last_frame is not None and capture <= self.last_frame:
+            return self.phase
         pose = self.read_pose(detection)
         if pose is None:
             self.samples.clear()
@@ -363,10 +336,6 @@ class Delivery:
             return self.phase
 
         self.cmd.move_stop()
-        stamp = detection.header.stamp
-        capture = stamp.sec * 1_000_000_000 + stamp.nanosec
-        if self.last_frame is not None and capture <= self.last_frame:
-            return self.phase
         self.last_frame = capture
         direction, gap, middle = pose
         right = np.array([-direction[1], direction[0]])
@@ -400,14 +369,13 @@ class Delivery:
                 self.clear_attempts = 0
                 self.clear_clean_hits = 0
                 self.clear_obs_hits = 0
-                self.last_sweep_net_deg = 0
+                self.camera_deg = self.check_camera_deg
+                self.cmd.camera(self.camera_deg)
                 if approach_cm >= 3:
                     self.clear_stage = 'approach'
                     self.runner.load([('approach_clear', 'drive', approach_cm, 3000 + approach_cm * 150)])
                     self.note = f'新画面确认安全区已对准，先直行 {approach_cm} cm 至距开爪点 {self.remain_drive_cm} cm 处检查干扰物'
                 else:
-                    self.camera_deg = self.check_camera_deg
-                    self.cmd.camera(self.camera_deg)
                     self.clear_stage = 'inspect'
                     self.note = '已接近开爪检查位，压低相机检查前方干扰物'
             else:
