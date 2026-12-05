@@ -58,6 +58,19 @@ public:
     const auto point_x = declare_parameter("point.x0", 640.0);
     const auto point_y = declare_parameter("point.y0", 630.0);
     const int verify_min_y = declare_parameter("grab.verify_min_y", 200);
+    const double corridor_half_m = declare_parameter("trans.corridor_half_m", 0.025);
+    SafetyCalib calib;
+    calib.width = static_cast<double>(declare_parameter("calibration.calib_width", 1280));
+    calib.height = static_cast<double>(declare_parameter("calibration.calib_height", 720));
+    calib.fx = declare_parameter("calibration.fx", 0.0);
+    calib.fy = declare_parameter("calibration.fy", 0.0);
+    calib.cx = declare_parameter("calibration.cx", 0.0);
+    calib.cy = declare_parameter("calibration.cy", 0.0);
+    calib.dist_coeffs = declare_parameter("calibration.dist_coeffs", std::vector<double>{0.0, 0.0, 0.0, 0.0, 0.0});
+    calib.forward_m = declare_parameter("calibration.forward_m", 0.122);
+    calib.right_m = declare_parameter("calibration.right_m", 0.0);
+    calib.height_m = declare_parameter("calibration.height_m", 0.149);
+    calib.pitch_offset_deg = declare_parameter("calibration.pitch_offset_deg", 0.0);
     if (source != "usb" && source != "http") throw std::invalid_argument("camera_source");
     const auto width = declare_parameter("preview_width", 640);
     const auto height = declare_parameter("preview_height", 360);
@@ -226,7 +239,7 @@ public:
         }, [this](bool) { --viewers_; });
     });
     safety_http_ = std::make_unique<SafetyHttp>(*this, server_,
-      declare_parameter("yolo_enabled", false), point_x, point_y, [this] {
+      declare_parameter("yolo_enabled", false), point_x, point_y, verify_min_y, corridor_half_m, calib, [this] {
         std::lock_guard lock(mutex_);
         return (stage_ == "track" || stage_ == "grab") ? selected_ : Objects::ConstSharedPtr{};
       }, [this] {
@@ -235,6 +248,9 @@ public:
       }, [this] {
         std::lock_guard lock(mutex_);
         return track_error_;
+      }, [this] {
+        std::lock_guard lock(mutex_);
+        return camera_angle_;
       });
     if (!server_.bind_to_port(host, port)) throw std::runtime_error("无法监听 HTTP 端口");
     // HTTP 接请求和图像压缩各跑各的，ROS 的 spin 在 main() 里继续接话题和参数服务回复。

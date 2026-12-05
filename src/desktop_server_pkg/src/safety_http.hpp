@@ -9,7 +9,9 @@
 #include <future>
 #include <iomanip>
 #include <mutex>
+#include <optional>
 #include <sstream>
+#include <vector>
 
 #include <httplib.h>
 #include <opencv2/imgcodecs.hpp>
@@ -40,6 +42,13 @@ typename Service::Response::SharedPtr call_service(
   return {};
 }
 
+// 客户端俯视通道投影所需的标定外参。
+struct SafetyCalib {
+  double width{1280.0}, height{720.0}, fx{0.0}, fy{0.0}, cx{0.0}, cy{0.0};
+  double forward_m{0.122}, right_m{0.0}, height_m{0.149}, pitch_offset_deg{0.0};
+  std::vector<double> dist_coeffs;
+};
+
 // 主界面接收原图及同帧检测坐标，阈值以 ROS 安全区节点为准。
 class SafetyHttp {
   using Image = sensor_msgs::msg::Image;
@@ -48,10 +57,12 @@ class SafetyHttp {
 
 public:
   SafetyHttp(rclcpp::Node &node, httplib::Server &server, bool yolo_enabled, double point_x, double point_y,
+             int verify_min_y, double corridor_half_m, SafetyCalib calib,
              std::function<Objects::ConstSharedPtr()> target, std::function<std::string()> stage,
-             std::function<TrackError::ConstSharedPtr()> track)
+             std::function<TrackError::ConstSharedPtr()> track, std::function<std::optional<int>()> angle)
     : node_(node), yolo_enabled_(yolo_enabled), point_x_(point_x), point_y_(point_y),
-      target_(std::move(target)), stage_(std::move(stage)), track_(std::move(track)) {
+      verify_min_y_(verify_min_y), corridor_half_m_(corridor_half_m), calib_(std::move(calib)),
+      target_(std::move(target)), stage_(std::move(stage)), track_(std::move(track)), angle_(std::move(angle)) {
     read_ = node_.create_client<Read>("safety_detector_node/get_parameters");
     write_ = node_.create_client<Write>("safety_detector_node/set_parameters_atomically");
     server.Get("/safety/hsv", [this](const auto &, auto &response) { read_hsv(response); });
@@ -202,6 +213,19 @@ private:
       }
       json << '}';
     }
+    json << ",\"verify_min_y\":" << verify_min_y_
+         << ",\"corridor_half_m\":" << corridor_half_m_
+         << ",\"calib\":{\"w\":" << calib_.width << ",\"h\":" << calib_.height
+         << ",\"fx\":" << calib_.fx << ",\"fy\":" << calib_.fy
+         << ",\"cx\":" << calib_.cx << ",\"cy\":" << calib_.cy
+         << ",\"fwd\":" << calib_.forward_m << ",\"right\":" << calib_.right_m
+         << ",\"z\":" << calib_.height_m << ",\"pitch_off\":" << calib_.pitch_offset_deg << ",\"dist\":[";
+    for (std::size_t i = 0; i < calib_.dist_coeffs.size(); ++i) {
+      if (i) json << ',';
+      json << calib_.dist_coeffs[i];
+    }
+    json << "]}";
+    if (const auto ang = angle_()) json << ",\"cam_angle\":" << *ang;
     json << ",\"stage\":" << std::quoted(stage_()) << '}';
     return json.str();
   }
@@ -250,9 +274,13 @@ private:
   rclcpp::Node &node_;
   bool yolo_enabled_;
   double point_x_, point_y_;
+  int verify_min_y_;
+  double corridor_half_m_;
+  SafetyCalib calib_;
   std::function<Objects::ConstSharedPtr()> target_;
   std::function<std::string()> stage_;
   std::function<TrackError::ConstSharedPtr()> track_;
+  std::function<std::optional<int>()> angle_;
   rclcpp::Client<Read>::SharedPtr read_;
   rclcpp::Client<Write>::SharedPtr write_;
   rclcpp::Subscription<Image>::SharedPtr camera_;

@@ -69,7 +69,9 @@ def nodes(context):
         if value(name):
             preview[name] = int(value(name))
     actions = [
-        node('desktop_server_pkg', 'desktop_server_node', camera_source=source, mode=mode, yolo_enabled=bool(model), port=int(value('port')), **{'point.x0': point_x, 'point.y0': point_y, 'grab.verify_min_y': verify_min_y, **preview}),
+        node('desktop_server_pkg', 'desktop_server_node', camera_source=source, mode=mode, yolo_enabled=bool(model), port=int(value('port')),
+             **{'point.x0': point_x, 'point.y0': point_y, 'grab.verify_min_y': verify_min_y,
+                'trans.corridor_half_m': float(trans.get('corridor_half_m', 0.025)), **calib_overrides, **preview}),
         node('vision_pkg', 'perception_node', detect=bool(model), pair_safety=bool(model),
              camera_settle_ms=trans.get('camera_settle_ms', 400), **calib_overrides),
         node('vision_pkg', 'camera_node', device=value('camera_device'),
